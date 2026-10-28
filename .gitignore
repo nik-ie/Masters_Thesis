@@ -29,7 +29,7 @@ __pycache__/
 .venv/
 
 # Experiment data, checkpoints and raw outputs (run metadata in runs/ IS tracked)
-06-experiments/data/
+06-experiments/data/*/
 06-experiments/vendor/
 06-experiments/runs/*/ckpt.pt
 06-experiments/runs/*/stdout.log
