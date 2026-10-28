@@ -1,0 +1,2 @@
+{"type": "eval", "iter": 0, "train_loss": 10.9141, "val_loss": 10.9167, "t": 5.48}
+{"type": "train", "iter": 0, "loss": 10.9193, "ms": 4405.09, "t": 5.8}
