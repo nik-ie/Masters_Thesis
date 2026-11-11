@@ -6,8 +6,9 @@
 | `search/search-log.csv` | Every search and snowball step that was run: date, source, exact query, hit count |
 | `search/screening.csv` | All 2,127 de-duplicated records. Fill the `decision` (include/exclude/maybe) and `reason` columns. `ai_proposal` is Claude's first-pass suggestion only |
 | `search/results/*.csv` | Raw results, one file per search / snowball step |
-| `extraction-table.csv` | One row per proposed include. Bibliographic columns prefilled; the rest is for your full-text reading |
-| `references.bib` | BibTeX for the CS6513 paper's references, from arXiv metadata. Import into Zotero |
+| `extraction-table.csv` | One row per proposed include. Bibliographic columns + `bibkey` (the `\cite` key) prefilled; the rest is for your full-text reading |
+| `protocol-one-page.md` | One-page summary of `protocol.md` (for supervisors) |
+| `../07-thesis/references.bib` | The bibliography (moved to the thesis folder 10/11/2026): CS6513 references + every extraction-table paper. Import into Zotero |
 | `citation-check.md` | Errors found in the CS6513 paper's references |
 | `qknorm-research-findings.md` | Earlier (July/Aug) prior-art notes |
 | `tools/` | Scripts (Python stdlib only, no installs) |
@@ -21,7 +22,8 @@ python3 tools/search.py arxiv 'abs:"qk norm"' --out A1-arxiv-qknorm
 python3 tools/s2.py refs 2309.14322 --out snowball-back-wortsman2024     # backward snowball
 python3 tools/s2.py cites 2309.14322 --out snowball-fwd-wortsman2024     # forward snowball
 python3 tools/merge.py          # rebuilds screening.csv, keeps your decisions
-python3 tools/arxiv2bib.py key=2309.14322 >> references.bib
+python3 tools/arxiv2bib.py key=2309.14322 >> ../07-thesis/references.bib
+python3 tools/candidates2bib.py --write   # BibTeX + bibkey for new extraction-table rows
 ```
 
 Semantic Scholar rate-limits unauthenticated use badly. A free key
@@ -30,6 +32,8 @@ Semantic Scholar rate-limits unauthenticated use badly. A free key
 ## Zotero
 
 1. Install Zotero + the **Better BibTeX** plugin.
-2. File → Import → `references.bib`.
-3. Better BibTeX → right-click the collection → Export → "Keep updated" → `references.bib`,
-   so Zotero becomes the source of truth from then on.
+2. File → Import → `07-thesis/references.bib`.
+3. Better BibTeX → right-click the collection → Export → "Keep updated" → `07-thesis/references.bib`,
+   so Zotero becomes the source of truth from then on. Better BibTeX keeps the imported citation
+   keys, so `\citep{...}` in the thesis and the `bibkey` column stay valid. After this switch, add new
+   papers through Zotero rather than by appending to the file (an auto-export would overwrite it).
