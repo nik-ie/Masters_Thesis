@@ -1,0 +1,67 @@
+% MSc thesis — main file. Build: ./build.sh  (or upload this folder to Overleaf, main = thesis.tex)
+%
+% Class + macros: University of Limerick thesis template by Giuseppe Torre (2013, based on
+% Bhanderi / Suckale), CC-BY 4.0, https://doi.org/10.5281/zenodo.3908239 . Only the class and
+% macro files were taken; everything else here is new. References: natbib + agsm (Harvard),
+% the style UL's template uses for "Cite it Right".
+\documentclass[twoside,12pt]{Latex/Classes/PhDthesisPSnPDF}
+
+\usepackage{natbib}
+\usepackage{url}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\input{Latex/Macros/MacroFile1}
+
+% \todo{...} shows unfinished bits in red. Remove the definition's body before submission
+% to check none are left (they will then print nothing).
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{When Does a Small Language Model Need QK-Norm? \\[0.5em]
+  \large An Isolated Learning-Rate Characterization of Query--Key Normalization at $<$100M Parameters}
+\author{Cormac Shannon}
+\researchcentre{}
+\faculty{\todo{faculty}}
+\department{\todo{department}}
+\university{University of Limerick}
+\crest{}  % UL crest: add the official logo file here if the programme requires it
+\degree{\todo{programme name, e.g. MSc in ...}}
+\degreedate{\todo{month year}}
+
+\hbadness=10000
+\hfuzz=50pt
+
+\begin{document}
+\renewcommand\baselinestretch{1.2}
+\baselineskip=18pt plus1pt
+
+\maketitle
+
+\frontmatter
+\include{frontmatter/abstract}
+\include{frontmatter/declaration}
+\include{frontmatter/acknowledgement}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\listoftables
+\listoffigures
+
+\mainmatter
+\include{chapters/1-introduction}
+\include{chapters/2-literature-review}
+\include{chapters/3-method}
+\include{chapters/4-results}
+\include{chapters/5-discussion}
+\include{chapters/6-conclusion}
+
+\appendix
+\include{chapters/A-reproducibility}
+
+\bibliographystyle{agsm}
+\renewcommand{\bibname}{References}
+\bibliography{references}
+
+\end{document}

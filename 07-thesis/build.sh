@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Build thesis.pdf. Uses latexmk (MacTeX/TeX Live) if installed, else Tectonic (brew install tectonic).
+set -euo pipefail
+cd "$(dirname "$0")"
+for d in /Library/TeX/texbin /usr/local/texlive/*/bin/*; do [ -d "$d" ] && PATH="$d:$PATH"; done
+if command -v latexmk >/dev/null; then
+  latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build thesis.tex && cp build/thesis.pdf .
+elif command -v tectonic >/dev/null; then
+  mkdir -p build && tectonic -X compile thesis.tex --outdir build --keep-logs && cp build/thesis.pdf .
+else
+  echo "No LaTeX found: brew install tectonic (small) or install MacTeX" >&2; exit 1
+fi
+echo "$(cat thesis.tex chapters/*.tex frontmatter/*.tex | grep -o '\\todo{' | wc -l | tr -d ' ') \\todo markers left"

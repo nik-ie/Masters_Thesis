@@ -36,3 +36,6 @@ __pycache__/
 
 # Literature-search API cache
 02-literature/search/.cache/
+
+# Thesis build output (thesis.pdf itself is tracked)
+07-thesis/build/
