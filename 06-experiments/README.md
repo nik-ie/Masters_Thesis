@@ -11,6 +11,7 @@ and every run logged automatically.
 | `nanogpt/` | Vendored nanoGPT; `README-thesis.md` lists every change from upstream |
 | `data/prepare_tinystories.py` | Downloads + tokenises TinyStories, records SHA-256 checksums |
 | `runs/` | One folder per run (`run.json`, `config.json`, `metrics.jsonl` tracked; checkpoints and raw stdout ignored) |
+| `tests/` | pytest suite incl. snapshot tests (see Tests below) |
 | `runs/index.csv` | One row per run: status, QK-norm, LR, depth, seed, best val loss, diverged-at, commit |
 
 ## Setup (once)
@@ -32,6 +33,50 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requi
 **Habit:** commit before running. `run.py` records the commit SHA. If there are uncommitted
 changes, it saves them as `diff.patch` in the run folder, so a result can always be traced back
 to the exact code, but a clean commit is easier to cite.
+
+## Tests
+
+```sh
+uv pip install --python .venv/bin/python -r requirements-dev.txt   # once
+.venv/bin/python -m pytest                                          # ~10 s, CPU only, no downloads
+```
+
+What they check:
+- **QK-off is exactly upstream nanoGPT**: same weights and same output, bit for bit, as the vendored
+  `model.py` at commit 971caa8.
+- **QK-on and QK-off start from identical weights** for the same seed (only the norm scales are added),
+  so the comparison is fair.
+- QK-norm normalises each head's q and k, adds `2 × head_dim` params per layer, and keeps the loss
+  unchanged when W_q, W_k are scaled up (QK-off doesn't).
+- `run.py` writes a complete `run.json`, `metrics.jsonl` and index row; overrides reach nanoGPT;
+  the divergence stop works; same seed gives the same losses, a different seed different ones.
+- Data prep splits stories correctly and the `.bin` files round-trip.
+- Attention metrics: the logits measured are exactly the ones the model uses; QK-norm bounds the max
+  logit; entropy collapses when logits blow up; kurtosis is right on known distributions; turning
+  metrics on leaves training losses identical; MPS agrees with CPU (only runs on a Mac).
+- **Snapshot tests** (`tests/snapshots/*.json`) lock the exact initial loss/logits and a 20-step
+  tiny-CPU loss curve, QK on and off. If one fails, the training maths changed. If that was
+  intended, run `UPDATE_SNAPSHOTS=1 .venv/bin/python -m pytest` and commit the new snapshot along
+  with the reason.
+
+Run the tests before any batch of real runs; the commit SHA in `run.json` then points at tested code.
+
+## Mechanism metrics (optional)
+
+Add `attn_metrics=True` to a run to log, at every eval, per layer: **max attention logit**, **mean
+attention entropy** and **activation kurtosis**, measured on a fixed batch of validation text
+(`nanogpt/attn_metrics.py` has the exact definitions). They go into `metrics.jsonl` as `"type": "attn"`
+lines and the last value into `run.json`. Turning them on doesn't change training (tested: identical
+losses). It costs one extra forward pass per eval.
+
+```sh
+.venv/bin/python run.py my-run configs/spike.py attn_metrics=True --note "..."
+```
+
+Pipeline check, 10/11/2026 (40 steps, spike config, LR 0.1, one seed, not logged as a run, **not a
+result**): by step 40, layer-1 max logit was ~31,000 with QK-norm off vs ~15 with it on, and layer-1
+attention entropy fell to ~0.003 nats with QK-norm off. So the metrics show the expected mechanism and
+are worth pre-registering. `[Your call: which ones, and their exact definitions.]`
 
 ## What gets logged (`run.json`)
 

@@ -13,7 +13,9 @@ shows them all. Summary:
 | `train.py` | `qk_norm`, `seed`, `data_root` config options | QK-norm toggle; seeds for repeat runs (upstream hard-codes 1337); data path |
 | `train.py` | `configurator.py` loaded relative to the script | so runs can launch from any directory |
 | `train.py` | writes resolved `config.json` into `out_dir` | run logging |
-| `train.py` | resume reads `qk_norm` from checkpoint | so resumed runs keep the same architecture |
+| `train.py` | `attn_metrics` (off by default), `attn_metrics_batch`: at each eval, print per-layer metrics from `attn_metrics.py` | mechanism metrics. Read-only; uses no RNG, so training is unchanged |
+| `attn_metrics.py` | new file: max attention logit, attention entropy, activation kurtosis | mechanism metrics |
+| `train.py` | resume reads `qk_norm` from checkpoint (defaults to off only for pre-thesis checkpoints) | so resumed runs keep the same architecture |
 
 **Design choice to confirm:** QK-norm here is LayerNorm-style, as in Dehghani et al. (2023) and
 Wortsman et al. (2023). Henry et al. (2020) used L2-normalisation with a learnable scale instead,

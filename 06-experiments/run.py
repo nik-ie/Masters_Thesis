@@ -11,7 +11,7 @@ Creates runs/<YYYYmmdd-HHMMSS>_<NAME>/ containing:
     run.json       what was run and how: git commit (+ dirty flag), nanoGPT upstream commit,
                    full resolved config, dataset checksums, hardware/software, outcome, summary
     config.json    every hyperparameter nanoGPT actually used (written by train.py)
-    metrics.jsonl  one line per logged iteration / eval
+    metrics.jsonl  one line per logged iteration / eval (+ attention metrics if attn_metrics=True)
     diff.patch     uncommitted changes at launch time (only if the repo was dirty)
     stdout.log     raw output (git-ignored)
     ckpt.pt        checkpoint (git-ignored)
@@ -40,6 +40,7 @@ UPSTREAM_NANOGPT = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"  # see nanogpt/REA
 ITER_RE = re.compile(r"^iter (\d+): loss ([-\w.]+), time ([\d.]+)ms")
 EVAL_RE = re.compile(r"^step (\d+): train loss ([-\w.]+), val loss ([-\w.]+)")
 PARAMS_RE = re.compile(r"number of parameters: ([\d.]+)M")
+ATTN_RE = re.compile(r"^attn step (\d+): (\{.*\})$")  # only with attn_metrics=True
 
 
 def sh(*cmd):
@@ -74,11 +75,11 @@ def env_info():
     }
 
 
-def data_info(dataset):
-    path = os.path.join(HERE, "data", dataset, "prep.json")
+def data_info(dataset, data_root):
+    path = os.path.join(data_root, dataset, "prep.json")
     info = json.load(open(path)) if os.path.exists(path) else {"warning": "no prep.json found"}
     for split in ("train", "val"):
-        p = os.path.join(HERE, "data", dataset, f"{split}.bin")
+        p = os.path.join(data_root, dataset, f"{split}.bin")
         if os.path.exists(p):
             info[f"{split}_bin_bytes"] = os.path.getsize(p)
     return info
@@ -144,7 +145,7 @@ def main(argv):
         "config_requested": cfg,
         "git": git_info(run_dir),
         "nanogpt_upstream_commit": UPSTREAM_NANOGPT,
-        "data": data_info(cfg.get("dataset", "?")),
+        "data": data_info(cfg.get("dataset", "?"), cfg.get("data_root", os.path.join(HERE, "data"))),
         "environment": env_info(),
     }
     rec_path = os.path.join(run_dir, "run.json")
@@ -160,7 +161,7 @@ def main(argv):
     t0 = time.time()
     status, diverged_at, params_m = "completed", None, None
     first_loss = last_loss = None
-    best_val, last_eval = math.inf, None
+    best_val, last_eval, last_attn = math.inf, None, None
     proc = subprocess.Popen(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
                             env={**os.environ, "PYTHONUNBUFFERED": "1"})  # stream lines so divergence stops the run early
     try:
@@ -188,6 +189,9 @@ def main(argv):
                 if math.isfinite(va):
                     best_val = min(best_val, va)
                 print(f"  step {it}: train {tr:.4f}  val {va:.4f}")
+            elif m := ATTN_RE.match(line):
+                last_attn = {"iter": int(m.group(1)), **json.loads(m.group(2))}
+                metrics.write(json.dumps({"type": "attn", **last_attn, "t": round(time.time() - t0, 2)}) + "\n")
             metrics.flush()
         proc.wait()
         if status == "completed" and proc.returncode != 0:
@@ -212,6 +216,7 @@ def main(argv):
             "last_eval": last_eval,
             "best_val_loss": best_val if math.isfinite(best_val) else None,
             "diverged_at_iter": diverged_at,
+            "last_attn_metrics": last_attn,
             "returncode": proc.returncode,
         },
     })

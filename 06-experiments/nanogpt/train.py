@@ -57,6 +57,8 @@ bias = False # do we use bias inside LayerNorm and Linear layers?
 qk_norm = False # [thesis] QK-norm on/off: the independent variable
 seed = 1337 # [thesis] base RNG seed (upstream hard-codes 1337)
 data_root = 'data' # [thesis] where dataset folders live
+attn_metrics = False # [thesis] log max attention logit / entropy / kurtosis at each eval (see attn_metrics.py)
+attn_metrics_batch = 8 # [thesis] number of fixed val sequences those metrics are measured on
 # adamw optimizer
 learning_rate = 6e-4 # max learning rate
 max_iters = 600000 # total number of training iterations
@@ -168,8 +170,9 @@ elif init_from == 'resume':
     checkpoint_model_args = checkpoint['model_args']
     # force these config attributes to be equal otherwise we can't even resume training
     # the rest of the attributes (e.g. dropout) can stay as desired from command line
-    for k in ['n_layer', 'n_head', 'n_embd', 'block_size', 'bias', 'vocab_size', 'qk_norm']:
-        model_args[k] = checkpoint_model_args.get(k, False)
+    for k in ['n_layer', 'n_head', 'n_embd', 'block_size', 'bias', 'vocab_size']:
+        model_args[k] = checkpoint_model_args[k]
+    model_args['qk_norm'] = checkpoint_model_args.get('qk_norm', False) # [thesis] pre-thesis checkpoints have no qk_norm key
     # create the model
     gptconf = GPTConfig(**model_args)
     model = GPT(gptconf)
@@ -268,6 +271,14 @@ while True:
     if iter_num % eval_interval == 0 and master_process:
         losses = estimate_loss()
         print(f"step {iter_num}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}")
+        if attn_metrics: # [thesis] read-only measurement on a fixed batch; uses no RNG
+            import json
+            from attn_metrics import attention_metrics, fixed_batch
+            if 'attn_X' not in globals():
+                attn_X = fixed_batch(os.path.join(data_dir, 'val.bin'), block_size, attn_metrics_batch, device)
+            with ctx:
+                am = attention_metrics(raw_model, attn_X)
+            print(f"attn step {iter_num}: {json.dumps(am)}")
         if wandb_log:
             wandb.log({
                 "iter": iter_num,

@@ -33,7 +33,7 @@ literature in `02-literature/`; the choices are yours.
 |---|---|---|
 | **Diverged** | loss NaN/inf, or final loss above the initial loss (Wortsman et al. use a final-loss threshold) | `[ ]` |
 | **Max stable LR** | largest grid LR where all seeds finish without diverging | `[ ]` |
-| **LR-sensitivity** | Wortsman et al. (2023): expected deviation of final loss from the optimum over an LR range, `E_η[min(ℓ(η), ℓ₀) − ℓ*]` — **check the exact formula in the paper** | `[ ]` |
+| **LR-sensitivity** | Wortsman et al. (2023, §2.2), checked against arXiv:2309.14322v2 on 10/11/2026: `E_{η∈[a,b]}[min(ℓ(𝒜(η)), ℓ₀) − ℓ*]`, where ℓ = final val loss, ℓ₀ = loss at initialisation, ℓ* = best loss over the range. They use AdamW, η ∈ {3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1} | `[ ]` |
 | **Becomes necessary** | lowest LR where QK-off diverges (or is worse by > X) and QK-on doesn't | `[ ]` |
 | **Convergence speed** | steps to reach val loss L* | `[ ]` |
 | Model sizes / depths | e.g. depth ∈ {2, 4, 8, 12} at fixed width; report non-embedding params | `[ ]` |
@@ -41,7 +41,7 @@ literature in `02-literature/`; the choices are yours.
 | Seeds | ≥ 2 per cell (notebook says 2); 3 if time allows | `[ ]` |
 | Tokens / steps per run | fixed across all cells; constrained by the ~1–1.5 h/run budget | `[ ]` |
 | Held fixed | AdamW (β=0.9, 0.95), wd 0.1, warmup, cosine schedule, batch, grad-clip 1.0, μP off, fp32 | `[ ]` |
-| Mechanism metrics | max attention logit, attention entropy, activation kurtosis (needs logging hooks, not built yet) | `[ ]` |
+| Mechanism metrics | max attention logit, attention entropy, activation kurtosis. Logging built and tested 10/11/2026 (`attn_metrics=True`, definitions in `nanogpt/attn_metrics.py`) | `[ ]` |
 
 ## Analysis plan
 
