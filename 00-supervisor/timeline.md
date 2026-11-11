@@ -7,8 +7,7 @@ known yet, so get them from the handbook / supervisor, then fill in the dates.*
 
 | Milestone | Date | Source |
 |---|---|---|
-| Interim report / review 1 | `[ ]` | |
-| Interim report / review 2 | `[ ]` | |
+| **Interim report** — "@ 20%" `[confirm: 20% of the grade, or 20% progress expected?]` | **1 December 2026** | supervisor, Nov 2026 |
 | Thesis submission | `[ ]` | |
 | Viva / presentation | `[ ]` | |
 
@@ -23,11 +22,23 @@ known yet, so get them from the handbook / supervisor, then fill in the dates.*
 | Lit: extraction table | full-text read of includes, "how mine differs" for each `*` | not started | `[ ]` |
 | Revisit research questions | after extraction | | `[ ]` |
 | Tech spike | nanoGPT + TinyStories on MPS, run logging | ✅ 28/10 (smoke tests only) | |
+| Writing framework | LaTeX thesis skeleton (`07-thesis/`), bibliography, Zotero | ✅ skeleton 10/11; Zotero + Overleaf yours | |
 | Pre-registration | `06-experiments/preregistration.md` decisions filled + committed | draft ✅ | `[ ]` before main runs |
 | Pilot | time one full-size run; fix per-run budget | | `[ ]` |
-| Mechanism logging | attention-logit / entropy / kurtosis hooks | | `[ ]` |
+| Mechanism logging | attention-logit / entropy / kurtosis hooks | ✅ built + tested 10/11; which to use is a pre-reg decision | |
 | Main sweep | QK on/off × LR grid × depth × seeds | | `[ ]` |
 | Analysis + write-up | | | `[ ]` |
+
+## Run-up to the interim (1 Dec) — suggestion only, the dates are your call
+
+Interim content (supervisor): what you've done so far, what you're planning, and results so far
+(no conclusions expected). Facts to draw on: `interim-report-inputs.md`.
+
+| Week | Suggested focus |
+|---|---|
+| 10–16 Nov | Screening decisions in `screening.csv` (237 + 243 records); pick the snowball round-2 seeds |
+| 17–23 Nov | Full-text read + extraction table for the `*` papers first; fill the pre-registration decisions and commit it |
+| 24–30 Nov | One pilot run at full size (timing → per-run budget); write the interim; send it to Chris/Eoin a few days early |
 
 ## Next meeting
 

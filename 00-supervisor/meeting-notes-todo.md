@@ -67,3 +67,55 @@ Goal for next day:
 - maybe I want to do tech spike later/earlier
 — chat about that the next day
 - if theres something I want him to read, send it onto him (early)
+
+---
+
+# Meeting 2 notes / to-do
+
+*Copied verbatim from Cormac's notes, 10/11/2026.*
+
+Interim report, find out dates
+- December 1st @ 20%
+
+Review work, patch bullet holes
+- what have you done so far
+- what are you planning to do
+- wont have anything for conclusions, but what you have so far
+
+- toss in some tests for the project
+- snapshot tests
+
+- check ai perms for ul papers
+
+**Status 10/11/2026:** interim date → `timeline.md`; facts for the report → `interim-report-inputs.md`;
+tests → `06-experiments/tests/`; AI permission (Chris, 10/11) and UL policy → `AI-USE-LOG.md`.
+
+---
+
+# Eoin O'Brien — email after first meeting (earlier; date not recorded)
+
+*Copied verbatim, 10/11/2026.*
+
+For next time (not that these have to be fully finished by then):
+
+- A one-page (or less) protocol for your lit review plus one snowballing iteration.
+- The start of your bibliography/extraction table with papers, RQs and your annotation for what the paper is claiming.
+- Revised intro (probably iterative as you research, read and synthesise) with RQs plus hypotheses for each.
+- Framework set up with LaTeX/Overleaf for writing, Zotero/EndNote/Bibtex etc for citations/bibliography, and a GitHub repo for experimental code and results.
+- A technical spike in the repo (time-boxed) to get something running, e.g. getting nanoGPT running on your target dataset and/or setting up the metrics/measurements you'll need.
+
+Resources:
+
+- Wohlin's snowballing paper: https://dl.acm.org/doi/10.1145/2601248.2601268
+- SLR GitBook: https://drshahizan.gitbook.io/slr
+- UNC Writing Centre guide to Latin abbreviations: https://writingcenter.unc.edu/tips-and-tools/latin-terms-and-abbreviations/
+
+**Status 10/11/2026:**
+
+| Item | Status |
+|---|---|
+| One-page protocol + one snowball iteration | ✅ `02-literature/protocol-one-page.md/.pdf`; iteration 1 done 28/10 |
+| Bibliography / extraction table | ✅ 65-entry `07-thesis/references.bib`, `bibkey` column. **Your annotations (claims, RQs asked) pending** |
+| Revised intro with RQs + hypotheses | Skeleton ✅ `07-thesis/chapters/1-introduction.tex` (your CS6513 intro + RQ/H table). **Revision is yours; map each H to its RQ** |
+| LaTeX/Overleaf, Zotero, repo | LaTeX ✅ `07-thesis/`; repo ✅ (git.nik.ie, not GitHub). **Zotero install/import and Overleaf upload are yours** |
+| Technical spike + metrics | ✅ spike 28/10; attention metrics 10/11 |
