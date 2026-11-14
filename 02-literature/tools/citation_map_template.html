@@ -1,0 +1,279 @@
+<title>QK-norm Citation Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: header with counts, then map (wide) beside the ranking table; stacks on phones. */
+:root {
+  --bg: #f7f8f6; --surface: #ffffff; --ink: #15171a; --ink-2: #4c5157; --muted: #7a7f86;
+  --line: #dfe2e0; --edge: rgba(40, 52, 66, 0.07); --edge-hi: rgba(21, 23, 26, 0.55);
+  --seed: #eb6834; --screen: #2a78d6; --excluded: #b6bab8; --focus: #2a78d6;
+  --display: "Source Serif 4", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121416; --surface: #1a1d20; --ink: #eef0f1; --ink-2: #b9bec3; --muted: #8b9197;
+  --line: #2c3135; --edge: rgba(200, 214, 228, 0.06); --edge-hi: rgba(238, 240, 241, 0.6);
+  --seed: #d95926; --screen: #3987e5; --excluded: #4f5559; --focus: #3987e5; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121416; --surface: #1a1d20; --ink: #eef0f1; --ink-2: #b9bec3; --muted: #8b9197;
+  --line: #2c3135; --edge: rgba(200, 214, 228, 0.06); --edge-hi: rgba(238, 240, 241, 0.6);
+  --seed: #d95926; --screen: #3987e5; --excluded: #4f5559; --focus: #3987e5; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--body); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+header { display: grid; gap: 6px; }
+h1 { font: 650 clamp(24px, 3.2vw, 34px)/1.15 var(--display); margin: 0; text-wrap: balance; }
+.lede { color: var(--ink-2); max-width: 70ch; margin: 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 500 13px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.stats b { color: var(--ink); font-weight: 500; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.mapbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.size-key { color: var(--muted); font-size: 12px; }
+.tools { margin-left: auto; display: flex; gap: 6px; }
+button, input { font: inherit; color: var(--ink); }
+button { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.canvas-box { position: relative; height: min(72vh, 760px); min-height: 380px; touch-action: none; }
+canvas { display: block; width: 100%; height: 100%; cursor: grab; border-radius: 0 0 10px 10px; }
+canvas.dragging { cursor: grabbing; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; max-width: 320px; box-shadow: 0 6px 18px rgba(0,0,0,.12); font-size: 13px; }
+.tip .t { font-weight: 600; line-height: 1.3; }
+.tip .m { color: var(--ink-2); font: 12px var(--mono); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+aside { display: grid; gap: 0; }
+.detail { padding: 14px 16px; border-bottom: 1px solid var(--line); min-height: 108px; }
+.detail h2 { font: 650 16px/1.3 var(--display); margin: 0 0 6px; }
+.detail .m { font: 12px/1.6 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.detail a { color: var(--screen); }
+.detail .empty { color: var(--muted); }
+.rank-head { padding: 12px 16px 8px; display: grid; gap: 8px; }
+.rank-head h3 { margin: 0; font: 600 12px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+#q { width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.table-box { max-height: 520px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { position: sticky; top: 0; background: var(--surface); text-align: left; font: 500 11px var(--body); letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n { text-align: right; font: 12px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+th.n { text-align: right; }
+tr { cursor: pointer; }
+tr:hover td, tr.sel td { background: var(--bg); }
+.ttl { display: flex; gap: 8px; align-items: baseline; }
+.ttl .dot { flex: none; width: 8px; height: 8px; transform: translateY(-1px); }
+.note { color: var(--muted); font-size: 12px; max-width: 90ch; margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Who cites whom in the QK-norm search corpus</h1>
+    <p class="lede">Every paper from the literature searches and the first snowball round. A line means one paper cites the other; both are in the corpus. Bigger circles are cited by more papers in the corpus.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-label="Citation map">
+      <div class="mapbar">
+        <div class="legend">
+          <span><i class="dot" style="background:var(--seed)"></i>Seed paper</span>
+          <span><i class="dot" style="background:var(--screen)"></i>To screen (title/abstract)</span>
+          <span><i class="dot" style="background:var(--excluded)"></i>Auto-excluded (off-topic or pre-2020)</span>
+          <span class="size-key">Size = cited by corpus papers</span>
+        </div>
+        <div class="tools">
+          <button id="zin" aria-label="Zoom in">+</button>
+          <button id="zout" aria-label="Zoom out">−</button>
+          <button id="reset">Reset</button>
+        </div>
+      </div>
+      <div class="canvas-box" id="box">
+        <canvas id="cv" aria-label="Force-directed citation graph. Use the table for an accessible list."></canvas>
+        <div class="tip" id="tip" hidden></div>
+        <div class="hint">Drag to pan · scroll to zoom · click a paper to see its links</div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="detail" id="detail"><p class="empty">Click a circle or a row to see a paper's details and highlight its citations.</p></div>
+      <div class="rank-head">
+        <h3>Most cited inside the corpus</h3>
+        <div class="filters" role="group" aria-label="Filter the ranking">
+          <button data-f="all" aria-pressed="true">All</button>
+          <button data-f="screen" aria-pressed="false">To screen</button>
+          <button data-f="seed" aria-pressed="false">Seeds</button>
+          <button data-f="excluded" aria-pressed="false">Auto-excluded</button>
+        </div>
+        <input id="q" type="search" placeholder="Find a title or author" aria-label="Find a title or author">
+      </div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th>#</th><th>Paper</th><th class="n" title="Cited by papers in the corpus">In corpus</th><th class="n" title="Total citations on Semantic Scholar">Total</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+
+<script>
+const D = /*DATA*/null;
+const N = D.nodes.map((n, i) => ({ i, x: n[0], y: n[1], title: n[2], author: n[3], year: n[4], group: n[5],
+  citedBy: n[6], cites: n[7], total: n[8], venue: n[9], url: n[10], seedName: n[11] }));
+const out = N.map(() => []), inc = N.map(() => []);
+D.edges.forEach(([a, b]) => { out[a].push(b); inc[b].push(a); });
+const fmt = new Intl.NumberFormat("en-GB");
+const nScreen = N.filter(n => n.group === "screen").length;
+document.getElementById("stats").innerHTML =
+  `<span><b>${fmt.format(D.total)}</b> papers</span><span><b>${fmt.format(D.n_edges)}</b> citations between them</span>` +
+  `<span><b>${fmt.format(N.length)}</b> linked to at least one other</span><span><b>${fmt.format(nScreen)}</b> linked papers still to screen</span>`;
+document.getElementById("note").textContent =
+  `Citation links from Semantic Scholar on 12 Nov 2026, plus the links the snowball searches found. ${fmt.format(D.unlinked)} papers have no link to any other corpus paper (or no reference data) and are not drawn. ` +
+  `Seed papers' "in corpus" counts are high partly by construction: every forward-snowball paper was found because it cites a seed.`;
+
+const cv = document.getElementById("cv"), box = document.getElementById("box"), ctx = cv.getContext("2d");
+const tip = document.getElementById("tip");
+let W = 0, H = 0, dpr = 1, view = { k: 1, x: 0, y: 0 }, hover = -1, sel = -1, matches = null;
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+let C = {};
+function readColors() { C = { edge: css("--edge"), edgeHi: css("--edge-hi"), seed: css("--seed"), screen: css("--screen"),
+  excluded: css("--excluded"), surface: css("--surface"), ink: css("--ink"), ink2: css("--ink-2") }; }
+const radius = n => 2 + Math.sqrt(n.citedBy) * 0.6;
+function fit() {
+  const r = box.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; W = r.width; H = r.height;
+  cv.width = W * dpr; cv.height = H * dpr; view = { k: 1, x: 0, y: 0 }; draw();
+}
+const pad = 28;
+function sx(n) { const s = Math.min(W, H) - 2 * pad; return ((n.x - 0.5) * s) * view.k + W / 2 + view.x; }
+function sy(n) { const s = Math.min(W, H) - 2 * pad; return ((n.y - 0.5) * s) * view.k + H / 2 + view.y; }
+const order = [...N].sort((a, b) => ({ excluded: 0, screen: 1, seed: 2 }[a.group] - { excluded: 0, screen: 1, seed: 2 }[b.group]) || a.citedBy - b.citedBy);
+
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const focus = sel >= 0 ? sel : -1;
+  ctx.lineWidth = 0.6; ctx.strokeStyle = focus >= 0 ? C.edge : C.edge; ctx.beginPath();
+  for (const [a, b] of D.edges) { ctx.moveTo(sx(N[a]), sy(N[a])); ctx.lineTo(sx(N[b]), sy(N[b])); }
+  ctx.globalAlpha = focus >= 0 ? 0.35 : 1; ctx.stroke(); ctx.globalAlpha = 1;
+  let near = null;
+  if (focus >= 0) {
+    near = new Set([focus, ...out[focus], ...inc[focus]]);
+    ctx.lineWidth = 1; ctx.strokeStyle = C.edgeHi; ctx.beginPath();
+    for (const b of out[focus]) { ctx.moveTo(sx(N[focus]), sy(N[focus])); ctx.lineTo(sx(N[b]), sy(N[b])); }
+    for (const a of inc[focus]) { ctx.moveTo(sx(N[a]), sy(N[a])); ctx.lineTo(sx(N[focus]), sy(N[focus])); }
+    ctx.stroke();
+  }
+  for (const n of order) {
+    const dim = (near && !near.has(n.i)) || (matches && !matches.has(n.i));
+    ctx.globalAlpha = dim ? 0.18 : 1;
+    ctx.beginPath(); ctx.arc(sx(n), sy(n), radius(n) * Math.sqrt(view.k), 0, 2 * Math.PI);
+    ctx.fillStyle = C[n.group]; ctx.fill();
+    if (n.group !== "excluded" || n.i === sel || n.i === hover) { ctx.lineWidth = n.i === sel || n.i === hover ? 2.5 : 1; ctx.strokeStyle = n.i === sel || n.i === hover ? C.ink : C.surface; ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  // direct labels for the seeds only, stacked in a column to the right of the seeds with leader lines
+  ctx.font = `500 12px ${css("--body")}`; ctx.textBaseline = "middle";
+  const seeds = N.filter(n => n.group === "seed").sort((a, b) => sy(a) - sy(b));
+  const lx = Math.max(...seeds.map(n => sx(n) + radius(n) * Math.sqrt(view.k))) + 36;
+  let lastY = -Infinity;
+  for (const n of seeds) {
+    const y = Math.max(sy(n), lastY + 17); lastY = y;
+    ctx.lineWidth = 1; ctx.strokeStyle = C.ink2; ctx.globalAlpha = 0.7; ctx.beginPath();
+    ctx.moveTo(sx(n) + radius(n) * Math.sqrt(view.k) + 2, sy(n)); ctx.lineTo(lx - 4, y); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.lineWidth = 3; ctx.strokeStyle = C.surface; ctx.strokeText(n.seedName, lx, y); ctx.fillStyle = C.ink; ctx.fillText(n.seedName, lx, y);
+  }
+}
+
+function pick(px, py) {
+  let best = -1, bd = Infinity;
+  for (const n of order) { const d = (sx(n) - px) ** 2 + (sy(n) - py) ** 2, r = Math.max(6, radius(n) * Math.sqrt(view.k) + 3);
+    if (d < r * r && d <= bd) { bd = d; best = n.i; } }
+  return best;
+}
+function showTip(i, px, py) {
+  if (i < 0) { tip.hidden = true; return; }
+  const n = N[i]; tip.hidden = false;
+  tip.innerHTML = `<div class="t"></div><div class="m"></div>`;
+  tip.querySelector(".t").textContent = n.title;
+  tip.querySelector(".m").textContent = `${n.author || "?"} · ${n.year || "n.d."} · cited by ${n.citedBy} in corpus · ${n.total ? fmt.format(+n.total) + " total" : "total n/a"}`;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.min(px + 14, W - tw - 8) + "px"; tip.style.top = Math.min(py + 14, H - th - 8) + "px";
+}
+function select(i, center) {
+  sel = i; const d = document.getElementById("detail");
+  if (i < 0) { d.innerHTML = `<p class="empty">Click a circle or a row to see a paper's details and highlight its citations.</p>`; }
+  else {
+    const n = N[i];
+    d.innerHTML = `<h2></h2><div class="m"></div>`;
+    d.querySelector("h2").textContent = n.title;
+    const m = d.querySelector(".m");
+    m.append(`${n.author || "?"} · ${n.year || "n.d."}${n.venue ? " · " + n.venue : ""}`, document.createElement("br"),
+      `Cited by ${n.citedBy} corpus papers · cites ${n.cites} · ${n.total ? fmt.format(+n.total) : "n/a"} citations in total`, document.createElement("br"),
+      `Group: ${{ seed: "seed paper", screen: "to screen", excluded: "auto-excluded" }[n.group]}  `);
+    if (n.url) { const a = document.createElement("a"); a.href = n.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open paper ↗"; m.append(a); }
+    if (center) { view.x -= sx(n) - W / 2; view.y -= sy(n) - H / 2; }
+  }
+  document.querySelectorAll("#rows tr").forEach(tr => tr.classList.toggle("sel", +tr.dataset.i === i));
+  draw();
+}
+
+// pan / zoom
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; cv.setPointerCapture(e.pointerId); cv.classList.add("dragging"); });
+cv.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    view.x = drag.vx + dx; view.y = drag.vy + dy; tip.hidden = true; draw(); return; }
+  const i = pick(px, py); if (i !== hover) { hover = i; draw(); } showTip(i, px, py);
+});
+cv.addEventListener("pointerup", e => { cv.classList.remove("dragging");
+  if (drag && !drag.moved) { const r = cv.getBoundingClientRect(); select(pick(e.clientX - r.left, e.clientY - r.top), false); } drag = null; });
+cv.addEventListener("pointerleave", () => { hover = -1; tip.hidden = true; draw(); });
+function zoom(f, px = W / 2, py = H / 2) { const k = Math.max(0.6, Math.min(25, view.k * f)); f = k / view.k;
+  view.x = px - W / 2 - (px - W / 2 - view.x) * f; view.y = py - H / 2 - (py - H / 2 - view.y) * f; view.k = k; draw(); }
+cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+document.getElementById("zin").onclick = () => zoom(1.5);
+document.getElementById("zout").onclick = () => zoom(1 / 1.5);
+document.getElementById("reset").onclick = () => { view = { k: 1, x: 0, y: 0 }; select(-1); };
+
+// ranking table
+let filter = "all";
+const q = document.getElementById("q");
+function renderRows() {
+  const s = q.value.trim().toLowerCase();
+  matches = s ? new Set(N.filter(n => n.title.toLowerCase().includes(s) || (n.author || "").toLowerCase().includes(s)).map(n => n.i)) : null;
+  const list = [...N].filter(n => (filter === "all" || n.group === filter) && (!matches || matches.has(n.i)))
+    .sort((a, b) => b.citedBy - a.citedBy || (+b.total || 0) - (+a.total || 0)).slice(0, 150);
+  const tb = document.getElementById("rows"); tb.textContent = "";
+  list.forEach((n, j) => {
+    const tr = document.createElement("tr"); tr.dataset.i = n.i; tr.tabIndex = 0; if (n.i === sel) tr.className = "sel";
+    tr.innerHTML = `<td class="n">${j + 1}</td><td><div class="ttl"><i class="dot" style="background:var(--${n.group})"></i><span></span></div></td><td class="n">${n.citedBy}</td><td class="n">${n.total ? fmt.format(+n.total) : "–"}</td>`;
+    tr.querySelector("span").textContent = `${n.title} (${n.year || "n.d."})`;
+    tr.onclick = () => select(n.i, true);
+    tr.onkeydown = e => { if (e.key === "Enter") select(n.i, true); };
+    tb.append(tr);
+  });
+  draw();
+}
+document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => {
+  filter = b.dataset.f; document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderRows(); });
+q.addEventListener("input", renderRows);
+
+readColors();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); });
+new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+new ResizeObserver(fit).observe(box);
+renderRows(); fit();
+</script>

@@ -9,6 +9,9 @@
 | `extraction-table.csv` | One row per proposed include. Bibliographic columns + `bibkey` (the `\cite` key) prefilled; the rest is for your full-text reading |
 | `protocol-one-page.md` | One-page summary of `protocol.md` (for supervisors) |
 | `../07-thesis/references.bib` | The bibliography (moved to the thesis folder 10/11/2026): CS6513 references + every extraction-table paper. Import into Zotero |
+| `search/paper-attributes.csv` | One row per paper: venue, citation counts, cited by / cites within the corpus, seed flag, screening stage. For ranking papers (`venue_rank` column is yours) |
+| `search/citation-edges.csv` | Who cites whom inside the corpus (from Semantic Scholar + the snowball searches) |
+| `citation-map.html` | Interactive map of those citations, seeds highlighted. Open in a browser |
 | `citation-check.md` | Errors found in the CS6513 paper's references |
 | `qknorm-research-findings.md` | Earlier (July/Aug) prior-art notes |
 | `tools/` | Scripts (Python stdlib only, no installs) |
@@ -24,6 +27,8 @@ python3 tools/s2.py cites 2309.14322 --out snowball-fwd-wortsman2024     # forwa
 python3 tools/merge.py          # rebuilds screening.csv, keeps your decisions
 python3 tools/arxiv2bib.py key=2309.14322 >> ../07-thesis/references.bib
 python3 tools/candidates2bib.py --write   # BibTeX + bibkey for new extraction-table rows
+python3 tools/citation_graph.py           # paper-attributes.csv + citation-edges.csv (re-run after merge.py)
+../06-experiments/.venv/bin/python tools/citation_map.py   # citation-map.html (needs numpy)
 ```
 
 Semantic Scholar rate-limits unauthenticated use badly. A free key
