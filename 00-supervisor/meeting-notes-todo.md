@@ -1,6 +1,128 @@
-# Supervisor meeting notes / to-do
+# Supervisor meetings: notes and actions
 
-*Copied verbatim from Cormac's notes, 28/10/2026. Meeting date: [fill in].*
+Newest first. Each meeting's notes are copied **verbatim** from Cormac's notes. The status tables
+under them track what has been done. Supervisors: Chris Exton, Eoin O'Brien.
+
+## Open actions (all meetings)
+
+These need you. Anything Claude can do has been done (see the status tables).
+
+| Action | From | Where |
+|---|---|---|
+| Title/abstract screening decisions: 0 of 480 done | Meeting 1 | `02-literature/search/screening.csv` (order by `02-literature/search/paper-attributes.csv` if useful) |
+| Decide how to rank papers: which attributes and weights (venue rank / impact factor, citation count, in-corpus citations) | Meeting 3 | `02-literature/search/paper-attributes.csv` (`venue_rank` column is empty for you) |
+| Extraction-table annotations: claim, question asked, `*`, how mine differs | Meeting 1, Eoin's email | `02-literature/extraction-table.csv` |
+| Cite Rybakov et al. (2024) in the intro and say which variant this study tests | Meeting 3 | `\todo` in `07-thesis/chapters/1-introduction.tex` |
+| Write predictions ("what I think will happen") for H1–H3 before the main runs | Meeting 1, Meeting 3 | `06-experiments/preregistration.md` → Predictions |
+| Fill the other pre-registration decisions, incl. whether to add a softmax-capping arm | Meeting 1, Meeting 3 | `06-experiments/preregistration.md` |
+| Revise the intro; revisit the RQs after reading ("how", not "if") | Meeting 1, Eoin's email | `07-thesis/chapters/1-introduction.tex` |
+| Decide whether to take the large-logit probe further (more seeds, more checkpoints) | Meeting 3 | `06-experiments/analysis/README.md` |
+| Confirm what "@ 20%" means; write the interim report (due 1 Dec) | Meeting 2 | `00-supervisor/interim-report-inputs.md` |
+| Install Zotero + Better BibTeX, import the bib; upload `07-thesis/` to Overleaf if wanted | Eoin's email | `07-thesis/README.md` |
+| Forward Chris's AI-use approval to Eoin | Meeting 2 | `AI-USE-LOG.md` |
+| Send things to read early | Meeting 1 | |
+
+---
+
+## Meeting 3: 12/11/2026
+
+*Copied verbatim from Cormac's notes, 12/11/2026.*
+
+The 31000 logit value, what does it do? What happens if you knock it out? What is the next highest value in that logit?
+- may not be relevant to my paper, but I would like to investigate
+
+How to pick a paper from the domain?
+- Impact factor, ieee relevance
+- Other proxy is citation count (weak)
+
+Perhaps create a table of each paper with columns of various attributes, then stack rank
+
+Literature review is very good
+
+Take a look at the 2100 domain papers, its incredible likely thats it a graph of citations.
+Get Claude to plot whats being cited by others papers.
+Also highlight the seed papers in said plot.
+
+There is a missing citation (perhaps wortsman)
+Ribacov (whether the qk norm is softmax plus nothing or plus softmax capping or plus baseline qk-norm)
+
+Look into preregistration hypothesis,
+Preregister on what you think will happen
+—> helps in defence
+
+**Status 12/11/2026:**
+
+| Item | Status |
+|---|---|
+| The ~31,000 logit: what it does, knock it out, next-highest value | ✅ Probe script + results: `06-experiments/analysis/README.md`. The logged re-run gives 28,708. The next-highest logit in the same row is 26,420, and the whole layer is scaled up (90th percentile ~5,300). At that size softmax is a hard argmax (99% of rows one-hot). Knocking out the max changes the loss by 0.0000, because attention moves to the next key. Two new runs logged (`runs/20261112-*_probe-*`). **Whether to take it further is yours** |
+| Rank papers by attributes | Table ✅ `02-literature/search/paper-attributes.csv`: venue, venue type, total and influential citations (Semantic Scholar), cited by / cites within the corpus, seed flag, screening stage. Sorted by in-corpus citations. **Ranking rule is yours**; impact factor / venue rank isn't available from an API, so `venue_rank` is left for you |
+| Citation graph of the ~2,100 papers, seeds highlighted | ✅ Interactive map: `02-literature/citation-map.html` ([online copy](https://claude.ai/artifact/LPySZwifmESNSMHSWXJFZ8), private). 1,968 of 2,127 papers are linked by 14,392 in-corpus citations, so it is indeed one connected citation graph. Built by `tools/citation_graph.py` + `tools/citation_map.py` |
+| Missing citation (Wortsman / Rybakov) | Wortsman: already cited in the thesis intro at the two places the CS6513 draft named him without a citation. Rybakov et al. 2024 (a seed, already in `references.bib`) is not cited in the intro: `\todo` added where the alternatives are discussed. Pre-registration gets a "conditions compared" row (QK-norm alone vs + softmax capping). **Wording and decision are yours** |
+| Pre-register what you think will happen | "Predictions" section added to `06-experiments/preregistration.md`, empty. **Predictions are yours** |
+
+---
+
+## Meeting 2: 10/11/2026
+
+*Copied verbatim from Cormac's notes, 10/11/2026.*
+
+Interim report, find out dates
+- December 1st @ 20%
+
+Review work, patch bullet holes
+- what have you done so far
+- what are you planning to do
+- wont have anything for conclusions, but what you have so far
+
+- toss in some tests for the project
+- snapshot tests
+
+- check ai perms for ul papers
+
+**Status 10/11/2026:**
+
+| Item | Status |
+|---|---|
+| Interim date | ✅ 1 Dec in `timeline.md`. **"@ 20%" meaning to confirm** |
+| What's done / planned / have so far | ✅ Fact sheet `interim-report-inputs.md` (no prose). **Report is yours** |
+| Tests, snapshot tests | ✅ `06-experiments/tests/` (33 tests) |
+| AI permissions for UL | ✅ Chris approved 10/11; UL policy summarised in `AI-USE-LOG.md` |
+
+---
+
+## Eoin O'Brien: email after meeting 1 (date not recorded)
+
+*Copied verbatim, 10/11/2026.*
+
+For next time (not that these have to be fully finished by then):
+
+- A one-page (or less) protocol for your lit review plus one snowballing iteration.
+- The start of your bibliography/extraction table with papers, RQs and your annotation for what the paper is claiming.
+- Revised intro (probably iterative as you research, read and synthesise) with RQs plus hypotheses for each.
+- Framework set up with LaTeX/Overleaf for writing, Zotero/EndNote/Bibtex etc for citations/bibliography, and a GitHub repo for experimental code and results.
+- A technical spike in the repo (time-boxed) to get something running, e.g. getting nanoGPT running on your target dataset and/or setting up the metrics/measurements you'll need.
+
+Resources:
+
+- Wohlin's snowballing paper: https://dl.acm.org/doi/10.1145/2601248.2601268
+- SLR GitBook: https://drshahizan.gitbook.io/slr
+- UNC Writing Centre guide to Latin abbreviations: https://writingcenter.unc.edu/tips-and-tools/latin-terms-and-abbreviations/
+
+**Status 10/11/2026:**
+
+| Item | Status |
+|---|---|
+| One-page protocol + one snowball iteration | ✅ `02-literature/protocol-one-page.md/.pdf`; iteration 1 done 28/10 |
+| Bibliography / extraction table | ✅ 65-entry `07-thesis/references.bib`, `bibkey` column. **Your annotations (claims, RQs asked) pending** |
+| Revised intro with RQs + hypotheses | Skeleton ✅ `07-thesis/chapters/1-introduction.tex` (your CS6513 intro + RQ/H table). **Revision is yours; map each H to its RQ** |
+| LaTeX/Overleaf, Zotero, repo | LaTeX ✅ `07-thesis/`; repo ✅ (git.nik.ie, not GitHub). **Zotero install/import and Overleaf upload are yours** |
+| Technical spike + metrics | ✅ spike 28/10; attention metrics 10/11 |
+
+---
+
+## Meeting 1: date not recorded (notes copied 28/10/2026)
+
+*Copied verbatim from Cormac's notes.*
 
 SLR
 MLR
@@ -68,54 +190,19 @@ Goal for next day:
 — chat about that the next day
 - if theres something I want him to read, send it onto him (early)
 
----
-
-# Meeting 2 notes / to-do
-
-*Copied verbatim from Cormac's notes, 10/11/2026.*
-
-Interim report, find out dates
-- December 1st @ 20%
-
-Review work, patch bullet holes
-- what have you done so far
-- what are you planning to do
-- wont have anything for conclusions, but what you have so far
-
-- toss in some tests for the project
-- snapshot tests
-
-- check ai perms for ul papers
-
-**Status 10/11/2026:** interim date → `timeline.md`; facts for the report → `interim-report-inputs.md`;
-tests → `06-experiments/tests/`; AI permission (Chris, 10/11) and UL policy → `AI-USE-LOG.md`.
-
----
-
-# Eoin O'Brien — email after first meeting (earlier; date not recorded)
-
-*Copied verbatim, 10/11/2026.*
-
-For next time (not that these have to be fully finished by then):
-
-- A one-page (or less) protocol for your lit review plus one snowballing iteration.
-- The start of your bibliography/extraction table with papers, RQs and your annotation for what the paper is claiming.
-- Revised intro (probably iterative as you research, read and synthesise) with RQs plus hypotheses for each.
-- Framework set up with LaTeX/Overleaf for writing, Zotero/EndNote/Bibtex etc for citations/bibliography, and a GitHub repo for experimental code and results.
-- A technical spike in the repo (time-boxed) to get something running, e.g. getting nanoGPT running on your target dataset and/or setting up the metrics/measurements you'll need.
-
-Resources:
-
-- Wohlin's snowballing paper: https://dl.acm.org/doi/10.1145/2601248.2601268
-- SLR GitBook: https://drshahizan.gitbook.io/slr
-- UNC Writing Centre guide to Latin abbreviations: https://writingcenter.unc.edu/tips-and-tools/latin-terms-and-abbreviations/
-
-**Status 10/11/2026:**
+**Status (as of 12/11/2026):**
 
 | Item | Status |
 |---|---|
-| One-page protocol + one snowball iteration | ✅ `02-literature/protocol-one-page.md/.pdf`; iteration 1 done 28/10 |
-| Bibliography / extraction table | ✅ 65-entry `07-thesis/references.bib`, `bibkey` column. **Your annotations (claims, RQs asked) pending** |
-| Revised intro with RQs + hypotheses | Skeleton ✅ `07-thesis/chapters/1-introduction.tex` (your CS6513 intro + RQ/H table). **Revision is yours; map each H to its RQ** |
-| LaTeX/Overleaf, Zotero, repo | LaTeX ✅ `07-thesis/`; repo ✅ (git.nik.ie, not GitHub). **Zotero install/import and Overleaf upload are yours** |
-| Technical spike + metrics | ✅ spike 28/10; attention metrics 10/11 |
+| Pared-down SLR protocol: review questions, seeds, search strings, exclusion criteria, pre-2020 cut-off | ✅ `02-literature/protocol.md` (+ one-page version) |
+| Search arXiv / Google Scholar | arXiv ✅. Google Scholar not used (no API; scraping breaks its terms). OpenAlex and Semantic Scholar used instead (`search-log.csv`) |
+| Snowballing | ✅ Iteration 1 for all 6 seeds. Iteration 2 waits on screening |
+| Extraction table (claim, question, `*`, how mine differs) | Template ✅ `extraction-table.csv`. **Annotations are yours** |
+| "This is how I found these papers" | ✅ `protocol.md` §7 flow + `search-log.csv` |
+| Paper backing LLM-assisted search | ✅ `protocol.md` §9 |
+| Review/update RQs after reading; ask "how" not "if" | Suggested rewrite in `protocol.md` §1. **Yours, after extraction** |
+| Pre-register hypotheses | Draft ✅ `06-experiments/preregistration.md`. **Decisions yours** |
+| Log every run with commit SHA | ✅ `06-experiments/run.py` → `runs/index.csv` |
+| Technical spike (nanoGPT, TinyStories) | ✅ 28/10 |
+| Interim dates | ✅ 1 Dec (meeting 2) |
+| Goals: survey done / snowball started / timeline | Screening **not started**; snowball ✅; timeline ✅ `timeline.md` |

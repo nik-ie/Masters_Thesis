@@ -42,8 +42,11 @@ Interim content (supervisor): what you've done so far, what you're planning, and
 
 ## Next meeting
 
-- [ ] survey for lit done (screening decisions)
-- [ ] started on snowball (round 1 done; show the flow table in protocol.md section 7)
-- [ ] timeline (this file, with dates)
-- [ ] tech spike: done early, discuss
+Open actions from all meetings are listed at the top of `meeting-notes-todo.md`.
+
+- [ ] survey for lit done (screening decisions); `search/paper-attributes.csv` can set the order
+- [x] started on snowball (round 1 done; flow table in protocol.md section 7)
+- [x] timeline (this file, with dates)
+- [x] tech spike: done early, discussed 12/11 (large-logit probe follow-up in `06-experiments/analysis/`)
+- [ ] predictions written into the pre-registration (12/11)
 - [ ] send anything for him to read **early**, e.g. `protocol.md`

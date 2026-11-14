@@ -24,6 +24,18 @@ would count against it, so a surprise is recognisable as a surprise.
 | H2 | QK-norm raises the maximum stable LR and lowers LR-sensitivity | `[e.g. max stable LR(on) > max stable LR(off) across all seeds; LR-sensitivity(on) < (off)]` | `[…]` |
 | H3 | The LR at which QK-norm becomes necessary falls as depth increases | `[e.g. the threshold LR decreases monotonically over the depths tested]` | `[…]` |
 
+## Predictions (what I think will happen)
+
+Supervisor, 12/11/2026: "Preregister on what you think will happen — helps in defence." Write the
+expected *numbers* down before the main sweep, so the results can be compared against them.
+
+| | Prediction | Why (paper / pilot evidence) |
+|---|---|---|
+| H1 | `[Your call: e.g. the LR below which on/off differ by < X nats, and the LR above which only QK-on finishes]` | `[ ]` |
+| H2 | `[Your call: expected max stable LR with and without QK-norm, and the expected LR-sensitivity ratio]` | `[ ]` |
+| H3 | `[Your call: expected threshold LR at each depth]` | `[ ]` |
+| Mechanism | `[Your call: e.g. whether QK-off max logit grows before loss diverges, and by how much]` | `[ ]` |
+
 ## Definitions to fix before running
 
 These need to be decided up front, because they change the answer. Suggestions follow the
@@ -42,6 +54,7 @@ literature in `02-literature/`; the choices are yours.
 | Tokens / steps per run | fixed across all cells; constrained by the ~1–1.5 h/run budget | `[ ]` |
 | Held fixed | AdamW (β=0.9, 0.95), wd 0.1, warmup, cosine schedule, batch, grad-clip 1.0, μP off, fp32 | `[ ]` |
 | Mechanism metrics | max attention logit, attention entropy, activation kurtosis. Logging built and tested 10/11/2026 (`attn_metrics=True`, definitions in `nanogpt/attn_metrics.py`) | `[ ]` |
+| Conditions compared | QK-norm alone vs nothing (as now). Rybakov et al. (2024), flagged by Eoin 12/11/2026, also test softmax capping and QK-norm + capping. Include a capping arm, or state why not? | `[ ]` |
 
 ## Analysis plan
 
@@ -52,6 +65,9 @@ literature in `02-literature/`; the choices are yours.
 ## Exploratory (not pre-registered)
 
 Anything noticed during the runs that isn't H1–H3 goes here, clearly labelled as exploratory.
+
+- 12/11/2026: large-logit probe on the spike checkpoints (Eoin's question: what does the ~31,000
+  logit do, what happens if you knock it out?). Script and results: `analysis/README.md`.
 
 ## Amendments
 
