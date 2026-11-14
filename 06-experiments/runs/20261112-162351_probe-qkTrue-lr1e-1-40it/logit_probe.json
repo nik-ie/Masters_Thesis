@@ -1,0 +1,500 @@
+{
+ "run": "20261112-162351_probe-qkTrue-lr1e-1-40it",
+ "iter": 40,
+ "qk_norm": true,
+ "batch_loss": 6.0208,
+ "layers": [
+  {
+   "layer": 1,
+   "max_logit": 14.83,
+   "top": [
+    {
+     "logit": 14.83,
+     "head": 1,
+     "batch": 2,
+     "query_pos": 178,
+     "key_pos": 0,
+     "query_token": " magic",
+     "key_token": " Sam"
+    },
+    {
+     "logit": 14.8,
+     "head": 1,
+     "batch": 2,
+     "query_pos": 176,
+     "key_pos": 0,
+     "query_token": " am",
+     "key_token": " Sam"
+    },
+    {
+     "logit": 14.64,
+     "head": 0,
+     "batch": 2,
+     "query_pos": 176,
+     "key_pos": 0,
+     "query_token": " am",
+     "key_token": " Sam"
+    },
+    {
+     "logit": 14.63,
+     "head": 1,
+     "batch": 2,
+     "query_pos": 247,
+     "key_pos": 0,
+     "query_token": " bug",
+     "key_token": " Sam"
+    },
+    {
+     "logit": 14.62,
+     "head": 0,
+     "batch": 5,
+     "query_pos": 244,
+     "key_pos": 0,
+     "query_token": " They",
+     "key_token": " don"
+    }
+   ],
+   "percentiles": {
+    "p50": -7.98,
+    "p90": 0.98,
+    "p99": 8.9,
+    "p99.9": 13.07
+   },
+   "max_row": {
+    "logit": 14.83,
+    "head": 1,
+    "batch": 2,
+    "query_pos": 178,
+    "key_pos": 0,
+    "query_token": " magic",
+    "key_token": " Sam",
+    "second_highest_logit": -6.47,
+    "gap_to_second": 21.3,
+    "prob_on_max_key": 1.0
+   },
+   "per_head_max_logit": [
+    14.64,
+    14.83,
+    13.29,
+    13.89
+   ],
+   "share_rows_one_hot": 0.778,
+   "argmax_key_per_head": [
+    {
+     "most_common_key_pos": 0,
+     "share": 0.8841,
+     "share_self": 0.0045,
+     "share_pos0": 0.8841
+    },
+    {
+     "most_common_key_pos": 0,
+     "share": 0.9219,
+     "share_self": 0.0015,
+     "share_pos0": 0.9219
+    },
+    {
+     "most_common_key_pos": 0,
+     "share": 0.9572,
+     "share_self": 0.0,
+     "share_pos0": 0.9572
+    },
+    {
+     "most_common_key_pos": 0,
+     "share": 0.9062,
+     "share_self": 0.0005,
+     "share_pos0": 0.9062
+    }
+   ],
+   "share_rows_one_hot_per_head": [
+    0.8125,
+    0.8228,
+    0.8472,
+    0.6294
+   ]
+  },
+  {
+   "layer": 2,
+   "max_logit": 8.52,
+   "top": [
+    {
+     "logit": 8.52,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 191,
+     "key_pos": 16,
+     "query_token": " the",
+     "key_token": "Do"
+    },
+    {
+     "logit": 8.52,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 191,
+     "key_pos": 21,
+     "query_token": " the",
+     "key_token": " again"
+    },
+    {
+     "logit": 8.52,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 191,
+     "key_pos": 72,
+     "query_token": " the",
+     "key_token": " laughed"
+    },
+    {
+     "logit": 8.52,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 191,
+     "key_pos": 168,
+     "query_token": " the",
+     "key_token": "Blue"
+    },
+    {
+     "logit": 8.52,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 191,
+     "key_pos": 126,
+     "query_token": " the",
+     "key_token": "Blue"
+    }
+   ],
+   "percentiles": {
+    "p50": -3.0,
+    "p90": 6.96,
+    "p99": 7.38,
+    "p99.9": 8.47
+   },
+   "max_row": {
+    "logit": 8.52,
+    "head": 3,
+    "batch": 5,
+    "query_pos": 191,
+    "key_pos": 16,
+    "query_token": " the",
+    "key_token": "Do",
+    "second_highest_logit": 8.52,
+    "gap_to_second": 0.0,
+    "prob_on_max_key": 0.0053
+   },
+   "per_head_max_logit": [
+    -4.14,
+    -2.6,
+    -2.24,
+    8.52
+   ],
+   "share_rows_one_hot": 0.0039,
+   "argmax_key_per_head": [
+    {
+     "most_common_key_pos": 2,
+     "share": 0.122,
+     "share_self": 0.0252,
+     "share_pos0": 0.0136
+    },
+    {
+     "most_common_key_pos": 17,
+     "share": 0.1452,
+     "share_self": 0.0156,
+     "share_pos0": 0.1205
+    },
+    {
+     "most_common_key_pos": 8,
+     "share": 0.128,
+     "share_self": 0.0116,
+     "share_pos0": 0.0
+    },
+    {
+     "most_common_key_pos": 35,
+     "share": 0.1114,
+     "share_self": 0.0166,
+     "share_pos0": 0.0
+    }
+   ],
+   "share_rows_one_hot_per_head": [
+    0.0039,
+    0.0039,
+    0.0039,
+    0.0039
+   ]
+  },
+  {
+   "layer": 3,
+   "max_logit": 7.07,
+   "top": [
+    {
+     "logit": 7.07,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 245,
+     "key_pos": 1,
+     "query_token": " also",
+     "key_token": "'t"
+    },
+    {
+     "logit": 7.07,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 245,
+     "key_pos": 0,
+     "query_token": " also",
+     "key_token": " don"
+    },
+    {
+     "logit": 7.07,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 245,
+     "key_pos": 126,
+     "query_token": " also",
+     "key_token": "Blue"
+    },
+    {
+     "logit": 7.07,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 245,
+     "key_pos": 121,
+     "query_token": " also",
+     "key_token": " but"
+    },
+    {
+     "logit": 7.07,
+     "head": 3,
+     "batch": 5,
+     "query_pos": 245,
+     "key_pos": 129,
+     "query_token": " also",
+     "key_token": " Kitty"
+    }
+   ],
+   "percentiles": {
+    "p50": 6.48,
+    "p90": 6.97,
+    "p99": 7.05,
+    "p99.9": 7.06
+   },
+   "max_row": {
+    "logit": 7.07,
+    "head": 3,
+    "batch": 5,
+    "query_pos": 245,
+    "key_pos": 1,
+    "query_token": " also",
+    "key_token": "'t",
+    "second_highest_logit": 7.07,
+    "gap_to_second": 0.0,
+    "prob_on_max_key": 0.0042
+   },
+   "per_head_max_logit": [
+    -5.87,
+    -2.86,
+    6.7,
+    7.07
+   ],
+   "share_rows_one_hot": 0.0039,
+   "argmax_key_per_head": [
+    {
+     "most_common_key_pos": 1,
+     "share": 0.188,
+     "share_self": 0.0151,
+     "share_pos0": 0.1845
+    },
+    {
+     "most_common_key_pos": 1,
+     "share": 0.1845,
+     "share_self": 0.0222,
+     "share_pos0": 0.0
+    },
+    {
+     "most_common_key_pos": 14,
+     "share": 0.1946,
+     "share_self": 0.0156,
+     "share_pos0": 0.003
+    },
+    {
+     "most_common_key_pos": 1,
+     "share": 0.25,
+     "share_self": 0.0091,
+     "share_pos0": 0.1285
+    }
+   ],
+   "share_rows_one_hot_per_head": [
+    0.0039,
+    0.0039,
+    0.0039,
+    0.0039
+   ]
+  },
+  {
+   "layer": 4,
+   "max_logit": 7.45,
+   "top": [
+    {
+     "logit": 7.45,
+     "head": 3,
+     "batch": 6,
+     "query_pos": 252,
+     "key_pos": 245,
+     "query_token": " microphone",
+     "key_token": " start"
+    },
+    {
+     "logit": 7.45,
+     "head": 3,
+     "batch": 6,
+     "query_pos": 255,
+     "key_pos": 245,
+     "query_token": " record",
+     "key_token": " start"
+    },
+    {
+     "logit": 7.45,
+     "head": 3,
+     "batch": 6,
+     "query_pos": 248,
+     "key_pos": 245,
+     "query_token": " and",
+     "key_token": " start"
+    },
+    {
+     "logit": 7.45,
+     "head": 3,
+     "batch": 6,
+     "query_pos": 250,
+     "key_pos": 245,
+     "query_token": " over",
+     "key_token": " start"
+    },
+    {
+     "logit": 7.45,
+     "head": 3,
+     "batch": 6,
+     "query_pos": 247,
+     "key_pos": 245,
+     "query_token": " shout",
+     "key_token": " start"
+    }
+   ],
+   "percentiles": {
+    "p50": 1.71,
+    "p90": 6.9,
+    "p99": 6.94,
+    "p99.9": 7.08
+   },
+   "max_row": {
+    "logit": 7.45,
+    "head": 3,
+    "batch": 6,
+    "query_pos": 252,
+    "key_pos": 245,
+    "query_token": " microphone",
+    "key_token": " start",
+    "second_highest_logit": 7.42,
+    "gap_to_second": 0.03,
+    "prob_on_max_key": 0.007
+   },
+   "per_head_max_logit": [
+    -2.17,
+    -1.85,
+    2.27,
+    7.45
+   ],
+   "share_rows_one_hot": 0.0039,
+   "argmax_key_per_head": [
+    {
+     "most_common_key_pos": 7,
+     "share": 0.1845,
+     "share_self": 0.0323,
+     "share_pos0": 0.0
+    },
+    {
+     "most_common_key_pos": 1,
+     "share": 0.25,
+     "share_self": 0.0086,
+     "share_pos0": 0.0252
+    },
+    {
+     "most_common_key_pos": 7,
+     "share": 0.1845,
+     "share_self": 0.0307,
+     "share_pos0": 0.0
+    },
+    {
+     "most_common_key_pos": 7,
+     "share": 0.185,
+     "share_self": 0.0323,
+     "share_pos0": 0.0
+    }
+   ],
+   "share_rows_one_hot_per_head": [
+    0.0039,
+    0.0039,
+    0.0039,
+    0.0039
+   ]
+  }
+ ],
+ "knockouts": {
+  "layer": 1,
+  "results": [
+   {
+    "experiment": "baseline",
+    "batch_loss": 6.0208,
+    "change": 0.0
+   },
+   {
+    "experiment": "knock out the max entry",
+    "batch_loss": 6.0208,
+    "change": 0.0
+   },
+   {
+    "experiment": "control: knock out a random entry in the same row",
+    "batch_loss": 6.0208,
+    "change": 0.0
+   },
+   {
+    "experiment": "knock out every query's top key in this layer",
+    "batch_loss": 6.0276,
+    "change": 0.0068
+   },
+   {
+    "experiment": "control: knock out a random key in every row",
+    "batch_loss": 6.0208,
+    "change": -0.0
+   },
+   {
+    "experiment": "cap layer logits at 50",
+    "batch_loss": 6.0208,
+    "change": 0.0
+   },
+   {
+    "experiment": "cap layer logits at 15 (about QK-on's max)",
+    "batch_loss": 6.0208,
+    "change": 0.0
+   },
+   {
+    "experiment": "uniform attention in head 2 (the max's head)",
+    "batch_loss": 6.0216,
+    "change": 0.0008
+   },
+   {
+    "experiment": "control: uniform attention in head 3",
+    "batch_loss": 6.0216,
+    "change": 0.0008
+   },
+   {
+    "experiment": "uniform attention in every head of this layer",
+    "batch_loss": 6.0359,
+    "change": 0.0151
+   },
+   {
+    "experiment": "reference: uniform attention in every layer",
+    "batch_loss": 6.036,
+    "change": 0.0152
+   }
+  ]
+ }
+}

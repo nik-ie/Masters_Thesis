@@ -1,0 +1,45 @@
+number of parameters: 16.03M
+run 20261112-162351_probe-qkTrue-lr1e-1-40it  iter 40  qk_norm=True  batch loss 6.0208
+
+layer 1: max 14.83 (head 2, query 178 ' magic' -> key 0 ' Sam')
+  percentiles {'p50': -7.98, 'p90': 0.98, 'p99': 8.9, 'p99.9': 13.07}
+  in that row: 2nd highest -6.47, gap 21.3, prob on max key 1.0
+  attends to (per head): h1 key 0 in 88% of rows (self 0%, pos0 88%); h2 key 0 in 92% of rows (self 0%, pos0 92%); h3 key 0 in 96% of rows (self 0%, pos0 96%); h4 key 0 in 91% of rows (self 0%, pos0 91%)
+  per-head max [14.64, 14.83, 13.29, 13.89]; one-hot rows 77.8% (per head [0.8125, 0.8228, 0.8472, 0.6294])
+  top: 14.83 h2 ' magic'->' Sam' (k0); 14.8 h2 ' am'->' Sam' (k0); 14.64 h1 ' am'->' Sam' (k0); 14.63 h2 ' bug'->' Sam' (k0); 14.62 h1 ' They'->' don' (k0)
+
+layer 2: max 8.52 (head 4, query 191 ' the' -> key 16 'Do')
+  percentiles {'p50': -3.0, 'p90': 6.96, 'p99': 7.38, 'p99.9': 8.47}
+  in that row: 2nd highest 8.52, gap 0.0, prob on max key 0.0053
+  attends to (per head): h1 key 2 in 12% of rows (self 3%, pos0 1%); h2 key 17 in 15% of rows (self 2%, pos0 12%); h3 key 8 in 13% of rows (self 1%, pos0 0%); h4 key 35 in 11% of rows (self 2%, pos0 0%)
+  per-head max [-4.14, -2.6, -2.24, 8.52]; one-hot rows 0.4% (per head [0.0039, 0.0039, 0.0039, 0.0039])
+  top: 8.52 h4 ' the'->'Do' (k16); 8.52 h4 ' the'->' again' (k21); 8.52 h4 ' the'->' laughed' (k72); 8.52 h4 ' the'->'Blue' (k168); 8.52 h4 ' the'->'Blue' (k126)
+
+layer 3: max 7.07 (head 4, query 245 ' also' -> key 1 "'t")
+  percentiles {'p50': 6.48, 'p90': 6.97, 'p99': 7.05, 'p99.9': 7.06}
+  in that row: 2nd highest 7.07, gap 0.0, prob on max key 0.0042
+  attends to (per head): h1 key 1 in 19% of rows (self 2%, pos0 18%); h2 key 1 in 18% of rows (self 2%, pos0 0%); h3 key 14 in 19% of rows (self 2%, pos0 0%); h4 key 1 in 25% of rows (self 1%, pos0 13%)
+  per-head max [-5.87, -2.86, 6.7, 7.07]; one-hot rows 0.4% (per head [0.0039, 0.0039, 0.0039, 0.0039])
+  top: 7.07 h4 ' also'->"'t" (k1); 7.07 h4 ' also'->' don' (k0); 7.07 h4 ' also'->'Blue' (k126); 7.07 h4 ' also'->' but' (k121); 7.07 h4 ' also'->' Kitty' (k129)
+
+layer 4: max 7.45 (head 4, query 252 ' microphone' -> key 245 ' start')
+  percentiles {'p50': 1.71, 'p90': 6.9, 'p99': 6.94, 'p99.9': 7.08}
+  in that row: 2nd highest 7.42, gap 0.03, prob on max key 0.007
+  attends to (per head): h1 key 7 in 18% of rows (self 3%, pos0 0%); h2 key 1 in 25% of rows (self 1%, pos0 3%); h3 key 7 in 18% of rows (self 3%, pos0 0%); h4 key 7 in 18% of rows (self 3%, pos0 0%)
+  per-head max [-2.17, -1.85, 2.27, 7.45]; one-hot rows 0.4% (per head [0.0039, 0.0039, 0.0039, 0.0039])
+  top: 7.45 h4 ' microphone'->' start' (k245); 7.45 h4 ' record'->' start' (k245); 7.45 h4 ' and'->' start' (k245); 7.45 h4 ' over'->' start' (k245); 7.45 h4 ' shout'->' start' (k245)
+
+knockouts in layer 1 (batch loss; change vs baseline)
+    6.0208   +0.0000  baseline
+    6.0208   +0.0000  knock out the max entry
+    6.0208   +0.0000  control: knock out a random entry in the same row
+    6.0276   +0.0068  knock out every query's top key in this layer
+    6.0208   -0.0000  control: knock out a random key in every row
+    6.0208   +0.0000  cap layer logits at 50
+    6.0208   +0.0000  cap layer logits at 15 (about QK-on's max)
+    6.0216   +0.0008  uniform attention in head 2 (the max's head)
+    6.0216   +0.0008  control: uniform attention in head 3
+    6.0359   +0.0151  uniform attention in every head of this layer
+    6.0360   +0.0152  reference: uniform attention in every layer
+
+written: runs/20261112-162351_probe-qkTrue-lr1e-1-40it/logit_probe.json

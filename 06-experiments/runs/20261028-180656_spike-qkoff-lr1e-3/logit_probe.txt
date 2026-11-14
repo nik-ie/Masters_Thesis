@@ -1,0 +1,45 @@
+number of parameters: 16.03M
+run 20261028-180656_spike-qkoff-lr1e-3  iter 300  qk_norm=False  batch loss 3.5063
+
+layer 1: max 15.03 (head 2, query 254 ',' -> key 252 'H')
+  percentiles {'p50': -0.4, 'p90': 1.56, 'p99': 4.74, 'p99.9': 7.79}
+  in that row: 2nd highest 13.94, gap 1.09, prob on max key 0.43
+  attends to (per head): h1 key 8 in 2% of rows (self 2%, pos0 1%); h2 key 14 in 2% of rows (self 5%, pos0 1%); h3 key 135 in 3% of rows (self 2%, pos0 1%); h4 key 75 in 5% of rows (self 6%, pos0 2%)
+  per-head max [7.94, 15.03, 6.38, 9.18]; one-hot rows 0.4% (per head [0.0039, 0.0039, 0.0039, 0.0039])
+  top: 15.03 h2 ','->'H' (k252); 13.99 h2 ','->'"' (k241); 13.94 h2 ','->' says' (k243); 13.9 h2 ','->'Look' (k238); 13.85 h2 ','->'"' (k251)
+
+layer 2: max 19.86 (head 2, query 255 ',' -> key 246 '.')
+  percentiles {'p50': -0.82, 'p90': 1.81, 'p99': 5.4, 'p99.9': 9.14}
+  in that row: 2nd highest 18.97, gap 0.89, prob on max key 0.6875
+  attends to (per head): h1 key 29 in 2% of rows (self 31%, pos0 0%); h2 key 12 in 3% of rows (self 10%, pos0 0%); h3 key 133 in 3% of rows (self 14%, pos0 0%); h4 key 160 in 2% of rows (self 19%, pos0 1%)
+  per-head max [8.08, 19.86, 14.47, 14.39]; one-hot rows 0.4% (per head [0.0039, 0.0039, 0.0039, 0.0039])
+  top: 19.86 h2 ','->'.' (k246); 18.97 h2 ','->'.' (k233); 17.29 h2 ','->'.' (k233); 16.84 h2 ' Tom'->'.' (k233); 16.11 h2 ' trees'->'.' (k246)
+
+layer 3: max 14.49 (head 3, query 249 ' around' -> key 224 ' Lily')
+  percentiles {'p50': -1.32, 'p90': 0.98, 'p99': 3.75, 'p99.9': 6.9}
+  in that row: 2nd highest 14.29, gap 0.2, prob on max key 0.2809
+  attends to (per head): h1 key 39 in 4% of rows (self 7%, pos0 1%); h2 key 29 in 2% of rows (self 10%, pos0 0%); h3 key 38 in 3% of rows (self 5%, pos0 2%); h4 key 160 in 3% of rows (self 9%, pos0 2%)
+  per-head max [10.78, 10.0, 14.49, 9.22]; one-hot rows 0.4% (per head [0.0039, 0.0039, 0.0044, 0.0039])
+  top: 14.49 h3 ' around'->' Lily' (k224); 14.32 h3 ' around'->' Lily' (k224); 14.29 h3 ' around'->' Lily' (k213); 14.11 h3 ' around'->' Lily' (k213); 14.05 h3 ' around'->' she' (k241)
+
+layer 4: max 19.87 (head 1, query 255 ' hurry' -> key 249 '!"')
+  percentiles {'p50': -1.73, 'p90': 0.95, 'p99': 4.52, 'p99.9': 8.84}
+  in that row: 2nd highest 19.74, gap 0.13, prob on max key 0.2787
+  attends to (per head): h1 key 166 in 4% of rows (self 6%, pos0 1%); h2 key 147 in 5% of rows (self 4%, pos0 1%); h3 key 160 in 3% of rows (self 2%, pos0 1%); h4 key 38 in 5% of rows (self 4%, pos0 2%)
+  per-head max [19.87, 13.32, 10.24, 11.02]; one-hot rows 0.4% (per head [0.0044, 0.0039, 0.0039, 0.0039])
+  top: 19.87 h1 ' hurry'->'!"' (k249); 19.74 h1 ' hurry'->'"' (k251); 19.24 h1 ' hurry'->'He' (k246); 19.2 h1 ' hurry'->' "' (k245); 18.95 h1 ' hurry'->'!"' (k241)
+
+knockouts in layer 4 (batch loss; change vs baseline)
+    3.5063   +0.0000  baseline
+    3.5060   -0.0003  knock out the max entry
+    3.5063   +0.0000  control: knock out a random entry in the same row
+    3.5653   +0.0590  knock out every query's top key in this layer
+    3.5091   +0.0028  control: knock out a random key in every row
+    3.5063   +0.0000  cap layer logits at 50
+    3.5073   +0.0010  cap layer logits at 15 (about QK-on's max)
+    3.5401   +0.0338  uniform attention in head 1 (the max's head)
+    3.5181   +0.0118  control: uniform attention in head 2
+    3.5948   +0.0885  uniform attention in every head of this layer
+    3.9545   +0.4482  reference: uniform attention in every layer
+
+written: runs/20261028-180656_spike-qkoff-lr1e-3/logit_probe.json

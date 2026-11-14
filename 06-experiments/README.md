@@ -12,6 +12,7 @@ and every run logged automatically.
 | `data/prepare_tinystories.py` | Downloads + tokenises TinyStories, records SHA-256 checksums |
 | `runs/` | One folder per run (`run.json`, `config.json`, `metrics.jsonl` tracked; checkpoints and raw stdout ignored) |
 | `tests/` | pytest suite incl. snapshot tests (see Tests below) |
+| `analysis/` | Exploratory analysis, not pre-registered (e.g. the large-logit probe); see its README |
 | `runs/index.csv` | One row per run: status, QK-norm, LR, depth, seed, best val loss, diverged-at, commit |
 
 ## Setup (once)

@@ -1,0 +1,114 @@
+{
+  "run_id": "20261112-162351_probe-qkTrue-lr1e-1-40it",
+  "name": "probe-qkTrue-lr1e-1-40it",
+  "note": "exploratory: large-logit probe requested by Eoin 12/11/2026 (not an experiment)",
+  "status": "completed",
+  "started": "2026-11-12T16:23:51+00:00",
+  "command": "/Users/nik/ISE/thesis/06-experiments/.venv/bin/python /Users/nik/ISE/thesis/06-experiments/nanogpt/train.py configs/spike.py --out_dir=/Users/nik/ISE/thesis/06-experiments/runs/20261112-162351_probe-qkTrue-lr1e-1-40it --data_root=/Users/nik/ISE/thesis/06-experiments/data --max_iters=40 --lr_decay_iters=40 --eval_interval=20 --learning_rate=0.1 --qk_norm=True --attn_metrics=True --always_save_checkpoint=True",
+  "config_file": "configs/spike.py",
+  "overrides": [
+    "max_iters=40",
+    "lr_decay_iters=40",
+    "eval_interval=20",
+    "learning_rate=0.1",
+    "qk_norm=True",
+    "attn_metrics=True",
+    "always_save_checkpoint=True"
+  ],
+  "config_requested": {
+    "dataset": "tinystories_spike",
+    "device": "mps",
+    "dtype": "float32",
+    "compile": false,
+    "n_layer": 4,
+    "n_head": 4,
+    "n_embd": 256,
+    "block_size": 256,
+    "bias": false,
+    "dropout": 0.0,
+    "qk_norm": true,
+    "batch_size": 32,
+    "gradient_accumulation_steps": 1,
+    "learning_rate": 0.1,
+    "max_iters": 40,
+    "lr_decay_iters": 40,
+    "min_lr": 0.0001,
+    "warmup_iters": 30,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "eval_interval": 20,
+    "eval_iters": 20,
+    "log_interval": 10,
+    "always_save_checkpoint": true,
+    "seed": 1337,
+    "attn_metrics": true
+  },
+  "git": {
+    "commit": "e25b7cce16100ef08b116db2bfe30ab999f120fc",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "diff.patch"
+  },
+  "nanogpt_upstream_commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+  "data": {
+    "dataset": "TinyStories V2 (GPT-4)",
+    "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/",
+    "tokenizer": "tiktoken gpt2",
+    "files": {
+      "TinyStoriesV2-GPT4-valid.txt": "6874bae9a4c1a4e7edcf0e53b86c17817e9cf881fc75ff2368da457b80c0585d"
+    },
+    "split": "valid file split 90/10 by story order: 24867 train / 2763 val stories",
+    "tokens": {
+      "train": 4920360,
+      "val": 548664
+    },
+    "train_bin_bytes": 9840720,
+    "val_bin_bytes": 1097328
+  },
+  "environment": {
+    "host": "Cormacs-MacBook-Pro.local",
+    "platform": "macOS-15.8.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu": "Apple M4 Pro",
+    "python": "3.12.14",
+    "torch": "2.15.0",
+    "mps_available": true,
+    "cuda_available": false
+  },
+  "finished": "2026-11-12T16:24:18+00:00",
+  "wall_seconds": 26.8,
+  "summary": {
+    "params_millions_nanogpt_count": 16.03,
+    "first_train_loss": 10.9141,
+    "last_train_loss": 5.8908,
+    "last_eval": {
+      "iter": 40,
+      "train_loss": 5.9433,
+      "val_loss": 5.9543
+    },
+    "best_val_loss": 5.9543,
+    "diverged_at_iter": null,
+    "last_attn_metrics": {
+      "iter": 40,
+      "max_logit": [
+        15.1653,
+        8.506,
+        7.0311,
+        7.4087
+      ],
+      "entropy": [
+        0.217,
+        4.5541,
+        4.5592,
+        4.5592
+      ],
+      "kurtosis": [
+        9.8015,
+        4.7609,
+        5.1096,
+        5.2449
+      ]
+    },
+    "returncode": 0
+  }
+}

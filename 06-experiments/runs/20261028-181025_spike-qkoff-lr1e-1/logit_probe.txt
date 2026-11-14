@@ -1,0 +1,46 @@
+number of parameters: 16.03M
+run 20261028-181025_spike-qkoff-lr1e-1  iter 300  qk_norm=False  batch loss 5.3191
+
+layer 1: max 97099.9 (head 4, query 0 '\n' -> key 0 '\n')
+  percentiles {'p50': 12.68, 'p90': 15903.46, 'p99': 38408.76, 'p99.9': 57225.96}
+  (max is at query 0, which can only attend to itself; largest with a choice: 84533.8, head 4, query 95 '.' -> key 40 ' and')
+  in that row: 2nd highest 68245.93, gap 16287.89, prob on max key 1.0
+  attends to (per head): h1 key 17 in 23% of rows (self 1%, pos0 0%); h2 key 35 in 19% of rows (self 1%, pos0 2%); h3 key 17 in 14% of rows (self 2%, pos0 0%); h4 key 18 in 21% of rows (self 2%, pos0 10%)
+  per-head max [80679.9, 78426.12, 83302.45, 97099.93]; one-hot rows 99.8% (per head [0.999, 0.9985, 0.9971, 0.9976])
+  top: 97099.9 h4 '\n'->'\n' (k0); 84533.8 h4 '.'->' and' (k40); 83747.6 h4 '\n'->' and' (k40); 83678 h4 '.'->'"' (k7); 83302.4 h3 ' and'->' and' (k38)
+
+layer 2: max 29413.5 (head 3, query 224 ' are' -> key 203 "'s")
+  percentiles {'p50': 1547.92, 'p90': 8514.61, 'p99': 14723.11, 'p99.9': 18917.81}
+  in that row: 2nd highest 25641.81, gap 3771.65, prob on max key 1.0
+  attends to (per head): h1 key 19 in 16% of rows (self 2%, pos0 5%); h2 key 67 in 9% of rows (self 2%, pos0 0%); h3 key 19 in 21% of rows (self 2%, pos0 1%); h4 key 19 in 8% of rows (self 1%, pos0 0%)
+  per-head max [17148.03, 16543.05, 29413.46, 20926.31]; one-hot rows 93.9% (per head [0.9546, 0.9033, 0.9604, 0.939])
+  top: 29413.5 h3 ' are'->"'s" (k203); 26494.1 h3 ' trumpet'->"'s" (k203); 26202.3 h3 ' Ben'->' in' (k19); 25641.8 h3 ' are'->' big' (k58); 25319.6 h3 ' said'->' sun' (k19)
+
+layer 3: max 26505.7 (head 2, query 110 ' clean' -> key 72 ' each')
+  percentiles {'p50': -899.52, 'p90': 9488.71, 'p99': 18093.21, 'p99.9': 22057.44}
+  in that row: 2nd highest 25416.38, gap 1089.29, prob on max key 1.0
+  attends to (per head): h1 key 19 in 12% of rows (self 2%, pos0 1%); h2 key 41 in 11% of rows (self 2%, pos0 0%); h3 key 36 in 14% of rows (self 2%, pos0 0%); h4 key 68 in 19% of rows (self 2%, pos0 0%)
+  per-head max [13588.32, 26505.67, 14358.35, 6316.22]; one-hot rows 90.1% (per head [0.8477, 0.9951, 0.7656, 0.9966])
+  top: 26505.7 h2 ' clean'->' each' (k72); 26432.4 h2 ' nice'->' not' (k154); 26366.7 h2 'H'->' is' (k188); 26222.2 h2 ' rock'->' each' (k72); 26153.9 h2 'He'->' is' (k188)
+
+layer 4: max 8035.81 (head 2, query 148 ' She' -> key 84 ' on')
+  percentiles {'p50': 1602.82, 'p90': 4237.26, 'p99': 5904.04, 'p99.9': 6840.08}
+  in that row: 2nd highest 7715.84, gap 319.97, prob on max key 1.0
+  attends to (per head): h1 key 98 in 9% of rows (self 2%, pos0 0%); h2 key 83 in 16% of rows (self 2%, pos0 0%); h3 key 96 in 20% of rows (self 2%, pos0 0%); h4 key 45 in 11% of rows (self 2%, pos0 0%)
+  per-head max [3102.27, 8035.81, 8015.67, 5744.49]; one-hot rows 94.4% (per head [0.8784, 0.9565, 0.9565, 0.9844])
+  top: 8035.81 h2 ' She'->' on' (k84); 8015.67 h3 '!"'->' around' (k77); 7870.38 h3 ' and'->' around' (k77); 7865.48 h3 ' "'->' around' (k77); 7818.28 h3 ' "'->' his' (k202)
+
+knockouts in layer 1 (batch loss; change vs baseline)
+    5.3191   +0.0000  baseline
+    5.3193   +0.0001  knock out the max entry
+    5.3191   +0.0000  control: knock out a random entry in the same row
+    5.3723   +0.0532  knock out every query's top key in this layer
+    5.3228   +0.0037  control: knock out a random key in every row
+    5.4625   +0.1434  cap layer logits at 50
+    5.4627   +0.1436  cap layer logits at 15 (about QK-on's max)
+    5.4659   +0.1467  uniform attention in head 4 (the max's head)
+    5.5465   +0.2274  control: uniform attention in head 1
+    6.2306   +0.9114  uniform attention in every head of this layer
+    6.2275   +0.9083  reference: uniform attention in every layer
+
+written: runs/20261028-181025_spike-qkoff-lr1e-1/logit_probe.json

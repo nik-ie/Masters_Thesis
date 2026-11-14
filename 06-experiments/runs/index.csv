@@ -4,3 +4,5 @@ run_id,status,qk_norm,learning_rate,n_layer,n_embd,seed,max_iters,params_M,best_
 20261028-181025_spike-qkoff-lr1e-1,completed,False,0.1,4,256,1337,300,16.03,5.2948,,103.4,55ba128dcc,False,tech spike smoke test (not an experiment); divergence-detection check
 20261028-181209_spike-qkon-lr1e-1,completed,True,0.1,4,256,1337,300,16.03,3.9026,,105.7,55ba128dcc,False,tech spike smoke test (not an experiment); divergence-detection check
 20261028-181408_test-divergence-stop,diverged,False,0.1,4,256,1337,60,16.03,10.9167,0,5.8,55ba128dcc,False,plumbing test of the divergence stop (threshold set artificially low); not an experiment
+20261112-162323_probe-qkFalse-lr1e-1-40it,completed,False,0.1,4,256,1337,40,16.03,5.9443,,26.6,e25b7cce16,False,exploratory: large-logit probe requested by Eoin 12/11/2026 (not an experiment)
+20261112-162351_probe-qkTrue-lr1e-1-40it,completed,True,0.1,4,256,1337,40,16.03,5.9543,,26.8,e25b7cce16,True,exploratory: large-logit probe requested by Eoin 12/11/2026 (not an experiment)
