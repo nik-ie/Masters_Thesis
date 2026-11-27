@@ -75,3 +75,50 @@ Possible next steps if you want to take this further (`[Your call]`): repeat on 
 the same probe over training (save checkpoints at more steps), and check whether the one-hot heads
 lock onto fixed positions. Per-head "attends to" stats are in the `.txt` files; at step 40, QK-off
 heads each favour one position, e.g. key 8 for 22% of rows in head 1.
+
+## `weight_plot.py`: logits next to the weights behind them (asked for 26/11/2026)
+
+Supervisor: *"Interesting to plot the logits and their weights, visualise if most weights are exploding."*
+
+```sh
+.venv/bin/python analysis/weight_plot.py runs/<run_id> [runs/<run_id> ...]   # matplotlib: `uv sync` (plots group)
+```
+
+For each checkpoint and layer, on the same fixed batch as `logit_probe.py`: the attention-logit
+distribution; the distribution of |w| over the entries of W_q, W_k (and W_v, which never enters the
+logits, as a control) in units of the init std (0.02); and the norms of the query and key vectors.
+Writes `figures/logits-weights.{png,pdf,json}`.
+
+### Results, 27/11/2026
+
+Five of the six probe checkpoints (all spike config, one seed; **a look, not evidence**). Figure:
+`figures/logits-weights.png`. Numbers below are ranges over the 4 layers, from `figures/logits-weights.json`.
+
+| Checkpoint | Logit max | W_q, W_k Frobenius norm vs init | Entries beyond 3 init stds | Top 1% of entries' share of ‖W‖² | Median \|q\|, \|k\| |
+|---|---|---|---|---|---|
+| QK-off, LR 0.1, step 40 | 2,000–28,700 | 11.5–15.1× | 88–98% | 3–7% | 98–288 |
+| QK-off, LR 0.1, step 300 | 8,000–97,100 | 9.1–23.3× | 72–90% | 8–15% | 115–335 |
+| QK-on, LR 0.1, step 300 | 14–20 | 12.3–22.2× | 77–85% | 10–13% | 111–302 |
+| QK-off, LR 1e-3, step 300 | 15–20 | 1.1–1.2× | 1% | 8–9% | 4–6 |
+| QK-on, LR 1e-3, step 300 | 7–8 | 1.1× | 1% | 8–9% | 3–5 |
+
+Reference point: for weights still Gaussian (as at init), the top 1% of entries hold about 8–9% of ‖W‖²,
+which is what the LR 1e-3 models show.
+
+### Observations (for you to interpret)
+
+- **At LR 0.1 most weights grow, not a few.** W_q and W_k are 9–23× their init norm and 72–98% of
+  entries sit beyond 3 init stds. The top 1% of entries hold 3–15% of the squared norm, close to the
+  Gaussian 8–9%. So the growth is spread across the matrix rather than concentrated in a handful of
+  exploding weights. At step 40 it is even flatter than Gaussian (3–7%).
+- **W_v grows too** (4.6–16.6× in QK-off, 9.1–11.5× in QK-on), so the growth is not specific to the
+  weights that make the logits.
+- **QK-norm does not stop the weights growing.** The QK-on LR 0.1 model has W_q/W_k as large as QK-off
+  (12–22× init) and |q| up to ~300, but its logits stay at 14–20 because the norm divides the scale out.
+  The logits differ by 3–4 orders of magnitude while the weights look alike.
+- At LR 1e-3 the weights barely move from init (1.1–1.2×), with or without QK-norm.
+- Logit size follows |q|·|k|: the QK-off LR 0.1 models have |q|, |k| of ~100–300 per head (vs ~5 at
+  LR 1e-3), so dot products of order 10⁴ follow without any single weight being extreme.
+
+`[Your call]`: whether this goes in the interim as an exploratory figure, and whether to pre-register
+weight-norm growth as a mechanism metric alongside the max logit.
