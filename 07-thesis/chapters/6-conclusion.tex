@@ -1,6 +1,37 @@
 % Answers to the RQs; future work.
+%
+% SCAFFOLD (27/11/2026): headings + candidate future-work items already raised in the project.
+% The answers and their wording are Cormac's (AI-USE-LOG.md).
 
 \chapter{Conclusion}
 \label{chap:conclusion}
 
-\todo{Answers to the RQs; future work.}
+\section{Summary}
+\begin{itemize}
+  \item \you{the problem, what was done, in 1 paragraph}
+\end{itemize}
+
+\section{Answers to the research questions}
+\begin{description}
+  \item[RQ1] \you{one or two sentences}
+  \item[RQ2] \you{}
+  \item[RQ3] \you{}
+\end{description}
+
+\section{Contributions}
+\begin{itemize}
+  \item \todo{e.g.\ a dense, isolated LR characterisation of QK-norm at $<$100M; the threshold LR vs depth; a laptop-reproducible apparatus with every run logged and public; a scripted, logged literature review}
+\end{itemize}
+
+\section{Future work}
+\begin{itemize}
+  \item Candidates raised during the project \todo{keep the ones the results justify}:
+  \begin{itemize}
+    \item softmax-capping arm and QK-norm + capping \citep{rybakov2024methods}
+    \item other QK-norm variants (L2 + scale, RMSNorm)
+    \item widths and sizes towards 100M; other datasets and tokenizers
+    \item $\mu$P on: does QK-norm still matter when LR transfers?
+    \item the probe follow-up: track the large logit over training; whether one-hot heads matter to the loss
+    \item mixed precision (bf16) on GPU, where logit overflow is more likely
+  \end{itemize}
+\end{itemize}

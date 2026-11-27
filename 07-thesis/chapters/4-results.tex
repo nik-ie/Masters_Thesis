@@ -1,6 +1,108 @@
 % Results per hypothesis, then exploratory results (labelled as such).
+%
+% SCAFFOLD (27/11/2026): structure + the numbers that already exist (tech spike, probe, weight plot).
+% Main-sweep results don't exist yet. Interpretation is Cormac's (AI-USE-LOG.md). Numbers are from
+% 06-experiments/runs/index.csv and 06-experiments/analysis/README.md (figures/logits-weights.json).
 
 \chapter{Results}
 \label{chap:results}
 
-\todo{Results per hypothesis, then exploratory results (labelled as such).}
+\you{1 paragraph: what was run (grid, number of runs, compute used), then the order: pre-registered results per hypothesis, then exploratory.}
+
+\section{Runs completed}
+\label{sec:runs}
+\begin{itemize}
+  \item \todo{main sweep: number of runs, completed / diverged / stopped, total wall time (from \path{runs/index.csv})}
+  \item \todo{any deviation from the pre-registration (amendments table)}
+\end{itemize}
+
+\section{H1: is the effect of QK-norm learning-rate-conditional?}
+\label{sec:results-h1}
+\begin{itemize}
+  \item \todo{figure: final val loss vs LR (log axis), QK on/off, one panel per depth, seeds as points}
+  \item \todo{on/off difference at the lowest vs highest LRs, against the H1 criterion}
+  \item \you{supported / not supported, by the pre-registered criterion; compare with your prediction}
+\end{itemize}
+
+\section{H2: maximum stable learning rate and LR-sensitivity}
+\label{sec:results-h2}
+\begin{itemize}
+  \item \todo{table: max stable LR (on, off) and LR-sensitivity (on, off) per depth, with seed spread}
+  \item \todo{divergence counts per cell}
+  \item \you{verdict vs criterion and prediction}
+\end{itemize}
+
+\section{H3: how the threshold shifts with depth}
+\label{sec:results-h3}
+\begin{itemize}
+  \item \todo{figure: threshold LR vs depth}
+  \item \you{verdict vs criterion and prediction}
+\end{itemize}
+
+\section{Mechanism metrics}
+\label{sec:results-mechanism}
+\begin{itemize}
+  \item \todo{max attention logit, attention entropy, activation kurtosis over training, QK on/off, at LRs either side of the threshold}
+  \item \todo{does the QK-off max logit grow before the loss diverges? (the mechanism prediction)}
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Exploratory results (not pre-registered)}
+\label{sec:results-exploratory}
+\emph{Labelled exploratory: done before the pre-registration, on the tech-spike configuration, one seed. Not evidence for or against H1--H3.} \todo{decide whether this stays here, moves to an appendix, or becomes a "pilot" section in the method}
+
+\subsection{Tech spike}
+4 layers $\times$ 256 wide, 4 heads (16.03M parameters), seed 1337, 300 steps on a 4.9M-token subset.
+\begin{table}[htbp]\centering\small
+\caption{Tech-spike and probe runs (\protect\path{06-experiments/runs/index.csv}).}
+\label{tab:spike}
+\begin{tabular}{@{}lccrr@{}}\toprule
+Run & QK-norm & LR & Steps & Best val loss \\\midrule
+spike & off & 1e-3 & 300 & 3.459 \\
+spike & on  & 1e-3 & 300 & 3.430 \\
+spike & off & 1e-1 & 300 & 5.295 \\
+spike & on  & 1e-1 & 300 & 3.903 \\
+probe & off & 1e-1 & 40  & 5.944 \\
+probe & on  & 1e-1 & 40  & 5.954 \\\bottomrule
+\end{tabular}
+\end{table}
+\begin{itemize}
+  \item At LR 0.1, QK-off was clearly worse but did not produce NaN/inf: gradient clipping kept the loss finite $\to$ the ``diverged'' definition (Section~\ref{sec:metrics}).
+  \item Re-running a config gave the same val loss (3.4590); MPS is not bit-exact in general (an unlogged 31,000 max logit re-ran as 28,708).
+  \item Per-run cost: $\sim$103--106\,s for 300 steps; QK-norm $\sim$+2\% wall time (single runs, not a benchmark).
+\end{itemize}
+
+\subsection{The large attention logit}
+Supervisor question (meeting 3): what does the $\sim$31,000 logit do, and what happens if it's knocked out? (\path{analysis/logit_probe.py})
+\begin{itemize}
+  \item QK-off, LR 0.1: layer-1 max logit 28,708 at step 40 and 97,100 at step 300, vs $\le$20 with QK-norm.
+  \item 99--100\% of layer-1 attention rows are effectively one-hot; the next-highest logit in the same row is close (26,420 vs 28,708 at step 40).
+  \item Knocking out the single max logit changes the batch loss by $\le$0.001 nats; the row switches to its next-highest key, also near-certain. Knocking out every query's top key costs 0.002--0.059 nats.
+  \item \you{interpretation; keep it hedged (one seed, one config)}
+\end{itemize}
+
+\subsection{Logits and weights}
+Supervisor action (meeting 4): plot the logits and their weights; are most weights exploding? (\path{analysis/weight_plot.py})
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{logits-weights.pdf}
+\caption{Exploratory: attention logits, $|w|$ of $W_q, W_k, W_v$ relative to init, and $|q|, |k|$ per layer for five spike-size checkpoints. \todo{caption in your words}}
+\label{fig:logits-weights}
+\end{figure}
+\begin{table}[htbp]\centering\small
+\caption{Ranges over the 4 layers (\protect\path{analysis/figures/logits-weights.json}). For Gaussian weights the top 1\% of entries hold $\sim$8--9\% of $\lVert W\rVert^2$.}
+\label{tab:weights}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}\toprule
+Checkpoint & Logit max & $\lVert W_{q,k}\rVert_F$ / init & $>$3 init std & Top-1\% share \\\midrule
+QK-off, LR 0.1, step 40  & 2,000--28,700 & 11.5--15.1$\times$ & 88--98\% & 3--7\% \\
+QK-off, LR 0.1, step 300 & 8,000--97,100 & 9.1--23.3$\times$ & 72--90\% & 8--15\% \\
+QK-on, LR 0.1, step 300  & 14--20 & 12.3--22.2$\times$ & 77--85\% & 10--13\% \\
+QK-off, LR 1e-3, step 300 & 15--20 & 1.1--1.2$\times$ & 1\% & 8--9\% \\
+QK-on, LR 1e-3, step 300 & 7--8 & 1.1$\times$ & 1\% & 8--9\% \\\bottomrule
+\end{tabularx}
+\end{table}
+\begin{itemize}
+  \item At LR 0.1 the growth is spread across most of each matrix, not concentrated in a few weights; $W_v$ grows too.
+  \item QK-norm does not stop $W_q, W_k$ growing; it keeps the growth out of the logits (3--4 orders of magnitude apart with similar weights).
+  \item At LR 1e-3 the weights barely move from init.
+  \item \you{interpretation}
+\end{itemize}

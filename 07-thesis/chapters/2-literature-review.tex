@@ -1,6 +1,156 @@
 % Method and findings of the review: protocol (02-literature/protocol.md), flow counts, synthesis of the extraction table, and how this study differs from the closest (*) papers.
+%
+% SCAFFOLD (27/11/2026): bullet points drafted with Claude Code from the repo, the interim scaffold
+% (08-interim-report/interim.tex) and Cormac's notes (00-supervisor/interim-author-notes.md). They show
+% WHERE each point goes. The prose, the synthesis and every screening / extraction judgement are
+% Cormac's (AI-USE-LOG.md). Red [TODO] = decision or text still needed; blue [Cormac] = your writing.
 
 \chapter{Literature Review}
 \label{chap:lit}
 
-\todo{Method and findings of the review: protocol (02-literature/protocol.md), flow counts, synthesis of the extraction table, and how this study differs from the closest (*) papers.}
+\you{1 paragraph: what this chapter does (how the review was done, what the literature says, where the gap is). Structure follows the review questions RQ-L1..L4.}
+
+\section{Review method}
+\label{sec:lit-method}
+
+\begin{itemize}
+  \item Pared-down systematic literature review following \citet{xiao2019guidance} (Kitchenham-style), plus forward and backward snowballing \citep{wohlin2014snowballing}. Full protocol: \path{02-literature/protocol.md} (Appendix~\ref{chap:repro}).
+  \item Why an SLR and not a narrative review: \you{reproducibility, defensibility in the viva, the domain is small enough to enumerate}
+  \item \textbf{Review questions} (``how'', not ``if'', per supervisor advice):
+  \begin{description}
+    \item[RQ-L1] How has QK-norm (and related attention-logit control) been evaluated with respect to training stability and LR-sensitivity, and at what model scales? $\to$ is $<$100M covered?
+    \item[RQ-L2] How do reported benefits depend on learning rate, depth and model size? $\to$ H1--H3
+    \item[RQ-L3] How do existing studies isolate QK-norm from confounds ($\mu$P, z-loss, soft-capping, optimiser, precision)? $\to$ the ``isolated'' claim
+    \item[RQ-L4] How do authors explain why QK-norm stabilises training? $\to$ which mechanism metrics to log
+  \end{description}
+  \item \textbf{Sources:} OpenAlex and arXiv (keyword search), Semantic Scholar (snowballing). Google Scholar: no API, scraping against its terms $\to$ manual spot-check only. Deviation logged: Semantic Scholar search was rate-limited (HTTP 429).
+  \item \textbf{Seed set} (the ``foundational 6''): \citet{henry2020} (origin); \citet{vit22b} (popularised at 22B); \citet{zhai2023} (entropy-collapse mechanism); \citet{wortsman2024} (method template, LR-sensitivity); \citet{imu1} (closest small-scale evidence, 70M); \citet{rybakov2024methods} (QK-norm vs softmax capping). \todo{one line each on why it's a seed}
+  \item \textbf{Search strings:} \todo{table of the logged query strings from protocol.md \S4 / search-log.csv}
+  \item \textbf{Inclusion:} I1 published 2020 or later (QK-norm introduced Oct 2020; earlier work cited as background only); I2 transformers + QK-norm / attention-logit control / training stability or LR-sensitivity; I3 English, full text.
+  \item \textbf{Exclusion codes:} E1 other domain, QK-norm incidental; E2 inference/systems only; E3 ``entropy collapse'' in the RL sense; E4 duplicate/fragment; E5 off-topic; E6 (LLM set) LLMs as subject, not tool.
+  \item \textbf{Include codes:} SEED, IC (evaluates QK-norm), IA (alternative method), IM (mechanism), IS (small-scale ablation precedent), BG (background/confound), LLM; \texttt{*} = close to the thesis RQ.
+  \item \textbf{Every step is a script and a log entry} (supervisor, meeting 4):
+\end{itemize}
+
+\begin{table}[htbp]\centering\small
+\caption{Review steps and the scripts that perform them (\protect\path{02-literature/tools/}).}
+\label{tab:lit-scripts}
+\begin{tabularx}{\textwidth}{@{}XlX@{}}\toprule
+Step & Script & Output \\\midrule
+Keyword search, OpenAlex + arXiv & \path{search.py} & results CSV + row in \path{search-log.csv} \\
+Snowballing, Semantic Scholar & \path{s2.py} & results CSV + log row \\
+De-duplicate, date + keyword filters & \path{merge.py} & \path{screening.csv} \\
+AI first-pass suggestion & \path{ai_first_pass.py} & separate \path{ai_proposal} column \\
+Citation graph + attributes & \path{citation_graph.py} & \path{paper-attributes.csv}, \path{citation-edges.csv} \\
+Order for screening & \path{rank.py} & \path{screening-ranked.csv} \\
+Map / figure & \path{citation_map.py}, \path{citation_figure.py} & interactive map, Fig.~\ref{fig:citation-graph} \\
+BibTeX & \path{arxiv2bib.py}, \path{candidates2bib.py} & \path{references.bib} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Reproducibility of the search:} query strings, dates and hit counts logged; API responses cached so the merge re-runs identically. \todo{the cache is git-ignored (25\,MB): archive it with the submission, or state it's local only}
+  \item \textbf{Screening order} (\path{02-literature/ranking.md}): the 480 records are ranked by six signals -- in-corpus citations, PageRank, links to the seeds, number of searches that found it, citations per year, topic keywords -- combined as a weighted mean of percentiles, one vote each for centrality, seed closeness, impact and topic. The rank sets the \emph{order} of reading; it excludes nothing. Sanity check: seeds rank 1--4, 27, 52.
+  \begin{itemize}
+    \item \todo{if screening stops below some rank, that is a criterion: say so here and in the deviations log}
+  \end{itemize}
+  \item \textbf{Use of LLMs in the review:} an AI first-pass suggestion is kept in a separate column; every decision is the author's \citep{kitchenham2026guest}. Evidence on LLM screening accuracy is mixed \citep{khraisha2024llm}; LLMs can help draft search strings \citep{wang2023chatgpt}. \you{why this level of use is defensible; agreement between your decisions and the AI pass, once screened}
+  \item \textbf{Extraction:} one row per included paper (\path{extraction-table.csv}): sizes, data, question asked, main claim, what's varied/fixed, QK-norm isolated?, $\mu$P?, LR sweep (points, range), depth varied?, metrics, close to RQ, \textbf{how this study differs}.
+\end{itemize}
+
+\section{Search and screening results}
+\label{sec:lit-flow}
+
+\begin{table}[htbp]\centering\small
+\caption{Study flow (iteration 1). \todo{fill the pending rows after screening; consider a PRISMA-style diagram (figures/diagrams/2-literature-pipeline.mmd)}}
+\label{tab:lit-flow}
+\begin{tabular}{@{}lrr@{}}\toprule
+Stage & QK-norm set & LLM-for-review set \\\midrule
+Logged searches / snowball steps & \multicolumn{2}{c}{19 (5 OpenAlex, 2 arXiv, 12 Semantic Scholar)} \\
+Unique records after de-duplication & \multicolumn{2}{c}{2,127} \\
+\quad excluded: before 2020 & \multicolumn{2}{c}{129} \\
+\quad excluded: keyword filter & \multicolumn{2}{c}{1,518} \\
+Title/abstract screened & 237 & 243 \\
+Included at title/abstract & \todo{} & \todo{} \\
+Full text read / extracted & \todo{} & \todo{} \\
+Added by snowball iteration 2 & \todo{} & -- \\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.9\textwidth]{citation-graph.pdf}
+\caption{In-corpus citation graph: 1,968 of the 2,127 records linked by 14,392 citations; the six seeds are labelled. \todo{caption in your words; say what the reader should see (seed clusters, the titans in the middle)}}
+\label{fig:citation-graph}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\maybefig{2-literature-pipeline.pdf}{0.85\textwidth}{\path{figures/diagrams/2-literature-pipeline.mmd}}
+\caption{Literature pipeline with counts. \todo{caption}}
+\label{fig:lit-pipeline}
+\end{figure}
+
+\begin{itemize}
+  \item The domain: $\sim$2,000 records, $\sim$480 after automatic filters; most of the corpus is reached by snowballing from the seeds.
+  \item \textbf{The titans:} the most-cited papers in the corpus are background reached by backward snowballing, not search results, e.g.\ \citet{vaswani2017attention} (cited by 778 papers in the corpus). \todo{name the others you want: Adam, ViT, BatchNorm/LayerNorm, \ldots}
+  \item \todo{AI-vs-human agreement table once screened (evidence for the LLM-use paragraph)}
+  \item \todo{snowball iteration 2: from which includes (suggest the \texttt{*} ones), and whether it reached saturation}
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------
+% Synthesis sections: one per theme. Points below are what the CS6513 intro already cites (so you know
+% where existing material lands); the synthesis itself comes from the extraction table.
+
+\section{QK-norm: origin and variants}
+\label{sec:lit-qknorm}
+\begin{itemize}
+  \item Origin: \citet{henry2020}, low-resource NMT; L2-normalise q and k, learnable scale replaces $1/\sqrt{d}$.
+  \item Popularised by ViT-22B \citep{vit22b}: LayerNorm on q and k (``qk-layernorm'') to stop attention-logit divergence at 22B.
+  \item Adopted in frontier LMs: OLMo~2 (RMSNorm on q, k; stability and loss gains) \citep{olmo2}; Gemma~2/3, Qwen3, Chameleon. \todo{citations for Gemma 3, Qwen3, Chameleon}
+  \item Variants: L2 + scale / LayerNorm / RMSNorm; per-head vs shared weights; before or after RoPE. \todo{which variant this thesis uses and why -- links to Section~\ref{sec:qknorm-impl}}
+  \item \you{synthesis: RQ-L1 -- at what scales has it been evaluated?}
+\end{itemize}
+
+\section{Why attention logits grow: mechanism}
+\label{sec:lit-mechanism}
+\begin{itemize}
+  \item Unbounded logit growth $\to$ near one-hot softmax $\to$ vanishing gradients, loss spikes, divergence \citep{zhai2023, wortsman2024}.
+  \item Attention entropy collapse as the measurable symptom \citep{zhai2023}.
+  \item Massive activations and attention sinks: a few tokens with extreme activations dominate the keys \citep{sun_massive, attnsink}.
+  \item Activation kurtosis as a proxy \citep{imu1}.
+  \item \you{synthesis: RQ-L4 -- do the explanations agree? which metrics follow (max logit, entropy, kurtosis are logged)}
+\end{itemize}
+
+\section{Alternative and complementary logit controls}
+\label{sec:lit-alternatives}
+\begin{itemize}
+  \item Soft-capping of attention logits (Gemma 2) \citep{softcap}; z-loss \citep{zloss}; NormFormer's extra norms \citep{normformer}.
+  \item \citet{rybakov2024methods}: QK-norm alone vs softmax capping alone vs both (830M); QK-norm allows $\sim$1.5$\times$ higher LR before divergence. \todo{check the number and setup against the full text}
+  \item These are usually studied together $\to$ the effect of QK-norm alone is hard to read off.
+  \item \you{synthesis: RQ-L3 -- how (if at all) does each study isolate QK-norm?}
+\end{itemize}
+
+\section{Small-scale and proxy studies}
+\label{sec:lit-smallscale}
+\begin{itemize}
+  \item \citet{wortsman2024}: large-scale instabilities reproduced in small models at high LR; qk-layernorm (with z-loss) mitigates; LR-sensitivity metric; dense LR sweeps across sizes. Closest method template. \todo{check what is bundled and the size range against the full text}
+  \item \citet{imu1}: at 70M, QK-norm the single biggest architectural gain (activation kurtosis), but alongside $\mu$P, NorMuon and value residuals; one depth, no LR sweep.
+  \item \citet{slmtradeoffs}: some of the same components (RMSNorm, RoPE, GQA) don't transfer to $\sim$70M at a compute-optimal budget; doesn't isolate QK-norm or sweep LR.
+  \item LR transfer and $\mu$P \citep{mup}: why $\mu$P is switched off here.
+  \item Small-model feasibility: TinyStories \citep{tinystories}; Cramming \citep{cramming}.
+  \item \you{synthesis: RQ-L2 -- what is known about dependence on LR, depth, size}
+\end{itemize}
+
+\section{LLMs as literature-review tools}
+\label{sec:lit-llm}
+\begin{itemize}
+  \item Kept short: supports the method in Section~\ref{sec:lit-method}, not a research question of the thesis.
+  \item \citet{kitchenham2026guest}; \citet{khraisha2024llm}; \citet{wang2023chatgpt}. \todo{findings from the screened LLM-for-review set (243 records)}
+\end{itemize}
+
+\section{Gap and how this study differs}
+\label{sec:lit-gap}
+\begin{itemize}
+  \item Gap (from the intro, to be backed by the extraction table): no dense LR-sensitivity measurement of \emph{isolated} QK-norm at 10--100M; how its necessity shifts with depth is uncharted; most evidence needs large GPUs.
+  \item \todo{table: one row per \texttt{*} paper -- scale, QK-norm isolated?, LR points, depth varied?, $\mu$P? -- and two sentences on how this study differs (from the extraction table)}
+  \item \you{closing paragraph: the gap, stated once, leading into the method}
+\end{itemize}

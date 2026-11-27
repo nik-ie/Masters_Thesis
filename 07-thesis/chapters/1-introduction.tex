@@ -160,3 +160,42 @@ and logs distributed.
     H3 & The LR at which QK-norm becomes necessary falls as model depth increases. & \todo{} \\ \hline
   \end{tabular}
 \end{table}
+
+% ---------------------------------------------------------------------------------------------------
+% SCAFFOLD (27/11/2026, Claude Code): bullet points for sections the final intro needs. Your prose.
+
+\section{Aim and objectives}
+\label{sec:objectives}
+\begin{itemize}
+  \item \textbf{Aim:} characterise when (at which learning rates and depths) isolated QK-norm becomes necessary for training stability in $<$100M-parameter language models.
+  \item Objectives (candidates, measurable) \todo{choose and word}:
+  \begin{enumerate}
+    \item Complete the literature review through screening and full-text extraction (Chapter~\ref{chap:lit}).
+    \item Fix and commit the pre-registration before the main sweep (Section~\ref{sec:prereg}).
+    \item Run QK on/off $\times$ LR grid $\times$ depths $\times$ seeds (Section~\ref{sec:grid}).
+    \item Report max stable LR and LR-sensitivity per depth, QK on vs off (Chapter~\ref{chap:results}).
+    \item Release code, configs and run logs so every number re-runs (Appendix~\ref{chap:repro}).
+  \end{enumerate}
+  \item \todo{keep the RQ wording above, or switch to the ``how'' rewrite in protocol.md \S1; explain any change since the proposal}
+\end{itemize}
+
+\section{Contributions}
+\begin{itemize}
+  \item \todo{e.g.\ isolated, dense-LR characterisation of QK-norm at $<$100M; threshold LR vs depth; laptop-reproducible, public, fully logged apparatus; scripted and logged literature review. Match Chapter~\ref{chap:conclusion}.}
+\end{itemize}
+
+\section{Structure of the thesis}
+\begin{figure}[htbp]\centering
+\maybefig{1-project-overview.pdf}{\textwidth}{\path{figures/diagrams/1-project-overview.mmd}}
+\caption{Project overview: literature, experiment and writing strands, joined by the pre-registration; human decision points marked. \todo{caption}}
+\label{fig:overview}
+\end{figure}
+\begin{itemize}
+  \item Figure~\ref{fig:overview}: how the strands of the project fit together.
+  \item Chapter~\ref{chap:lit}: review method, flow, themes, gap.
+  \item Chapter~\ref{chap:method}: setup, QK-norm implementation, grid, pre-registered definitions, analysis plan, apparatus and tests.
+  \item Chapter~\ref{chap:results}: results per hypothesis; exploratory results separate.
+  \item Chapter~\ref{chap:discussion}: meaning per RQ, validity, limitations, ethics.
+  \item Chapter~\ref{chap:conclusion}: answers and future work. Appendix~\ref{chap:repro}: how to re-run everything.
+  \item \you{one paragraph}
+\end{itemize}

@@ -17,6 +17,15 @@
 % \todo{...} shows unfinished bits in red. Remove the definition's body before submission
 % to check none are left (they will then print nothing).
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\you}[1]{\textcolor{blue}{[Cormac: #1]}}  % your prose / argument goes here
+\usepackage{tabularx}
+\usepackage{amsmath}
+\graphicspath{{figures/}{figures/diagrams/}{../06-experiments/analysis/figures/}}
+% Include a figure if it has been rendered, else a placeholder box saying where its source is.
+% (\IfFileExists ignores \graphicspath, hence the explicit folder.)
+% Capped at 0.75 of the text height so tall diagrams leave room for the caption.
+\newcommand{\maybefig}[3]{\IfFileExists{figures/diagrams/#1}{\includegraphics[width=#2,height=0.75\textheight,keepaspectratio]{#1}}%
+  {\fbox{\parbox{0.8\textwidth}{\centering\small Not rendered yet: #3}}}}
 
 \title{When Does a Small Language Model Need QK-Norm? \\[0.5em]
   \large An Isolated Learning-Rate Characterization of Query--Key Normalization at $<$100M Parameters}

@@ -10,4 +10,5 @@ elif command -v tectonic >/dev/null; then
 else
   echo "No LaTeX found: brew install tectonic (small) or install MacTeX" >&2; exit 1
 fi
-echo "$(cat thesis.tex chapters/*.tex frontmatter/*.tex | grep -o '\\todo{' | wc -l | tr -d ' ') \\todo markers left"
+n() { cat thesis.tex chapters/*.tex frontmatter/*.tex | grep -oF "\\$1{" | wc -l | tr -d ' '; }
+echo "$(n todo) \\todo and $(n you) \\you markers left"

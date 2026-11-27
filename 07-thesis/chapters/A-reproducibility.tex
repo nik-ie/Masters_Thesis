@@ -1,6 +1,60 @@
 % Repository, commit SHAs, run index (06-experiments/runs/index.csv), software versions, how to re-run.
+%
+% SCAFFOLD (27/11/2026): facts from the repo. Update the SHAs, counts and versions at submission.
 
 \chapter{Reproducibility}
 \label{chap:repro}
 
-\todo{Repository, commit SHAs, run index (06-experiments/runs/index.csv), software versions, how to re-run.}
+\section{Repository}
+\begin{itemize}
+  \item Public mirror: \url{https://github.com/nik-ie/Masters_Thesis} (primary: \path{git.nik.ie}). \todo{tag the submitted commit and give its SHA here}
+  \item Layout: \path{00-supervisor/} meeting notes; \path{02-literature/} protocol, search logs, scripts; \path{06-experiments/} model, configs, runs, tests, analysis; \path{07-thesis/} this document.
+  \item Pre-registration: \path{06-experiments/preregistration.md}, committed at \todo{SHA, date}; amendments table at its end.
+\end{itemize}
+
+\section{Software and hardware}
+\begin{table}[htbp]\centering\small
+\caption{Versions used. \todo{confirm at submission}}
+\label{tab:versions}
+\begin{tabularx}{\textwidth}{@{}llX@{}}\toprule
+Component & Choice & Version \\\midrule
+Language & Python (via uv) & 3.12 \\
+ML framework & PyTorch, MPS backend, fp32 & 2.15.0 \\
+Model & nanoGPT, vendored (MIT) & upstream \texttt{3adf61e}, +32/$-$4 lines \\
+Tokenizer & GPT-2 BPE (tiktoken) & 0.14.0 \\
+Numerics / plots & numpy, matplotlib & 2.5.4, 3.11.2 \\
+Testing & pytest & 9.2.0 \\
+Data & TinyStories V2, GPT-4 subset & CDLA-Sharing-1.0 \\
+Literature APIs & OpenAlex, arXiv, Semantic Scholar & responses cached \\
+Hardware & Apple M4 Pro & \todo{memory} \\
+AI assistant & Claude Code, Claude Opus 5.5 & sessions in \path{AI-USE-LOG.md} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Re-running the experiments}
+\begin{verbatim}
+cd 06-experiments
+uv sync                             # .venv from uv.lock
+.venv/bin/python data/prepare_tinystories.py
+.venv/bin/python -m pytest          # ~10 s, CPU
+.venv/bin/python run.py <name> configs/<config>.py \
+    qk_norm=True learning_rate=3e-3 seed=1 --note "..."
+\end{verbatim}
+\begin{itemize}
+  \item Each run writes \path{runs/<id>/run.json}, \path{config.json}, \path{metrics.jsonl} and a row in \path{runs/index.csv} (commit SHA, dirty flag, status, best val loss, diverged-at, wall time).
+  \item \todo{the sweep driver / config for the main grid, once written}
+  \item MPS is not bit-exact run to run; expect small differences.
+\end{itemize}
+
+\section{Re-running the literature search}
+\begin{verbatim}
+cd 02-literature
+python3 tools/merge.py   # rebuild screening.csv
+python3 tools/rank.py    # -> search/screening-ranked.csv
+\end{verbatim}
+\begin{itemize}
+  \item Query strings, dates and hit counts: \path{search/search-log.csv}. \todo{exact search commands; the API cache (git-ignored) and how to get it}
+\end{itemize}
+
+\section{Run index}
+\todo{table of all runs from \path{runs/index.csv} (generate at submission)}
