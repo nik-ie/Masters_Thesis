@@ -7,7 +7,7 @@ known yet, so get them from the handbook / supervisor, then fill in the dates.*
 
 | Milestone | Date | Source |
 |---|---|---|
-| **Interim report** — "@ 20%" `[confirm: 20% of the grade, or 20% progress expected?]` | **1 December 2026** | supervisor, Nov 2026 |
+| **Interim report**, 20% of the block grade, 3,000–4,500 words, PDF | **1 December 2026** | supervisor, Nov 2026; brief `interim-brief.md` |
 | Thesis submission | `[ ]` | |
 | Viva / presentation | `[ ]` | |
 

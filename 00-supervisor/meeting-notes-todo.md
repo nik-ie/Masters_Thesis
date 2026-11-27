@@ -9,18 +9,43 @@ These need you. Anything Claude can do has been done (see the status tables).
 
 | Action | From | Where |
 |---|---|---|
+| **Write the interim report (due 1 Dec, 20% of the block grade)** | Meeting 2, brief | Brief: `interim-brief.md`. Notes per section: `interim-report-inputs.md` |
+| Ethics section: write it (approval confirmed not needed, 27/11) | Meeting 4 | `interim-author-notes.md` §12 |
+| Mention the SLR / snowballing scripts in the lit review | Meeting 4 | Script list: `interim-report-inputs.md` §5 |
+| Decide whether the weight plot goes in the interim / gets pre-registered | Meeting 4 | `06-experiments/analysis/README.md` → `weight_plot.py` |
 | Title/abstract screening decisions: 0 of 480 done | Meeting 1 | `02-literature/search/screening.csv` (order by `02-literature/search/paper-attributes.csv` if useful) |
-| Decide how to rank papers: which attributes and weights (venue rank / impact factor, citation count, in-corpus citations) | Meeting 3 | `02-literature/search/paper-attributes.csv` (`venue_rank` column is empty for you) |
+| Review the ranking method (`tools/rank.py`, 27/11), then screen top-down | Meeting 3 | `02-literature/ranking.md`, `search/screening-ranked.csv` |
 | Extraction-table annotations: claim, question asked, `*`, how mine differs | Meeting 1, Eoin's email | `02-literature/extraction-table.csv` |
 | Cite Rybakov et al. (2024) in the intro and say which variant this study tests | Meeting 3 | `\todo` in `07-thesis/chapters/1-introduction.tex` |
 | Write predictions ("what I think will happen") for H1–H3 before the main runs | Meeting 1, Meeting 3 | `06-experiments/preregistration.md` → Predictions |
 | Fill the other pre-registration decisions, incl. whether to add a softmax-capping arm | Meeting 1, Meeting 3 | `06-experiments/preregistration.md` |
 | Revise the intro; revisit the RQs after reading ("how", not "if") | Meeting 1, Eoin's email | `07-thesis/chapters/1-introduction.tex` |
 | Decide whether to take the large-logit probe further (more seeds, more checkpoints) | Meeting 3 | `06-experiments/analysis/README.md` |
-| Confirm what "@ 20%" means; write the interim report (due 1 Dec) | Meeting 2 | `00-supervisor/interim-report-inputs.md` |
 | Install Zotero + Better BibTeX, import the bib; upload `07-thesis/` to Overleaf if wanted | Eoin's email | `07-thesis/README.md` |
 | Forward Chris's AI-use approval to Eoin | Meeting 2 | `AI-USE-LOG.md` |
 | Send things to read early | Meeting 1 | |
+
+---
+
+## Meeting 4: 26/11/2026
+
+*Copied verbatim from Cormac's notes, 27/11/2026.*
+
+Add a image of the references graph
+Make sure to mention your slr and snowballing scripts in your literature review, helps in defence and review
+
+Put somehitng into the ethical section, even if it’s nothing. A quick check for a llm ethics boilerplate is warranted
+
+Interesting to plot the logits and their weights, visualise if most weights are exploding 
+
+**Status 27/11/2026:**
+
+| Item | Status |
+|---|---|
+| Image of the references graph | ✅ `07-thesis/figures/citation-graph.pdf` / `.png` (same data and layout as the interactive map; seeds labelled). Script: `02-literature/tools/citation_figure.py` |
+| Mention the SLR and snowballing scripts in the lit review | Script list, what each does, and the re-run commands gathered in `interim-report-inputs.md` §5. **Wording is yours** |
+| Ethics section, LLM-ethics boilerplate check | Facts gathered in `interim-report-inputs.md` §12: no human participants or personal data; UL S&E REC contact; dataset/code licences; GenAI use and its declaration. **Whether UL needs any form, and the text, are yours** |
+| Plot logits and their weights: are most weights exploding? | ✅ `06-experiments/analysis/weight_plot.py`, figure `analysis/figures/logits-weights.png`. At LR 0.1 most W_q/W_k entries grow (9–23× init norm, 72–98% of entries beyond 3 init stds), spread across the matrix rather than a few weights. QK-on weights grow just as much; the norm keeps the logits at 14–20. Details: `06-experiments/analysis/README.md`. **Interpretation is yours** |
 
 ---
 
@@ -83,7 +108,7 @@ Review work, patch bullet holes
 
 | Item | Status |
 |---|---|
-| Interim date | ✅ 1 Dec in `timeline.md`. **"@ 20%" meaning to confirm** |
+| Interim date | ✅ 1 Dec in `timeline.md`. "@ 20%" = 20% of the block grade (brief, 27/11) |
 | What's done / planned / have so far | ✅ Fact sheet `interim-report-inputs.md` (no prose). **Report is yours** |
 | Tests, snapshot tests | ✅ `06-experiments/tests/` (33 tests) |
 | AI permissions for UL | ✅ Chris approved 10/11; UL policy summarised in `AI-USE-LOG.md` |
