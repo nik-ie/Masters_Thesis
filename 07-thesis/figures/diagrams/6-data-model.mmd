@@ -1,0 +1,40 @@
+%% Data model (ER): the files the project produces and how they link.
+%% run.json, config.json and the index row are 1:1 with a run, so they are attributes of RUN (keeps the diagram narrow).
+erDiagram
+  SEARCH_LOG ||--o{ RESULT_FILE : "one per search / snowball step"
+  RESULT_FILE }o--o{ RECORD : contains
+  RECORD ||--|| SCREENING_ROW : "screening.csv (key)"
+  RECORD ||--|| PAPER_ATTRIBUTES : "paper-attributes.csv (key)"
+  RECORD ||--o{ CITATION_EDGE : "citing_key / cited_key"
+  SCREENING_ROW ||--o| EXTRACTION_ROW : "if included"
+  EXTRACTION_ROW ||--|| BIB_ENTRY : bibkey
+  RUN ||--o{ METRIC_LINE : metrics.jsonl
+  RUN ||--o| CHECKPOINT : "ckpt.pt (local)"
+  RUN }o--|| GIT_COMMIT : "git_commit (+ diff.patch)"
+  RUN }o--|| DATASET : "SHA-256 checksums"
+  RECORD {
+    string key "arxiv:id or doi:..."
+    int year
+    string title
+  }
+  SCREENING_ROW {
+    string ai_proposal
+    string decision "human"
+    string reason
+  }
+  RUN {
+    string run_id "timestamp_name"
+    string status "completed / diverged / failed"
+    bool qk_norm
+    float learning_rate
+    int n_layer
+    int seed
+    file run_json "runs/id/run.json"
+    file config_json "runs/id/config.json"
+    row index_row "one row in runs/index.csv"
+  }
+  METRIC_LINE {
+    string type "train / eval / attn"
+    int iter
+    float loss
+  }

@@ -1,0 +1,33 @@
+%% Sequence of one logged run (run.py).
+sequenceDiagram
+  actor R as Researcher
+  participant RUN as run.py
+  participant G as git
+  participant T as nanogpt/train.py
+  participant M as attn_metrics.py
+  participant FS as runs/id/
+  R->>RUN: run.py NAME config.py key=value --note
+  RUN->>G: rev-parse HEAD, status
+  G-->>RUN: commit SHA, dirty?
+  opt working tree dirty
+    RUN->>FS: diff.patch
+  end
+  RUN->>RUN: dataset SHA-256, hardware/software info
+  RUN->>T: launch subprocess with config
+  T->>FS: config.json (resolved hyperparameters)
+  loop every log_interval
+    T-->>RUN: train loss (stdout)
+    RUN->>FS: metrics.jsonl line
+    break loss NaN/inf or > threshold
+      RUN->>T: stop
+      RUN->>RUN: status = diverged
+    end
+    opt eval step
+      T->>M: fixed validation batch
+      M-->>T: per-layer max logit, entropy, kurtosis
+      T-->>RUN: val loss + metrics
+      T->>FS: ckpt.pt (if val loss improved)
+    end
+  end
+  RUN->>FS: run.json (config, SHA, data, env, outcome, summary)
+  RUN->>FS: append row to runs/index.csv

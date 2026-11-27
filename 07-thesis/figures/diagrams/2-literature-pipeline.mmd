@@ -1,0 +1,27 @@
+%% Literature pipeline: scripts in 02-literature/tools, counts from protocol.md section 7.
+flowchart TB
+  SEEDS[(6 seed papers)] --> S2B["s2.py refs<br/>backward snowball"]
+  SEEDS --> S2F["s2.py cites<br/>forward snowball"]
+  Q[7 logged search strings] --> SR["search.py<br/>OpenAlex, arXiv"]
+  S2B & S2F --> API1[[Semantic Scholar API]]
+  SR --> API2[[OpenAlex API / arXiv API]]
+  API1 & API2 --> CACHE[(.cache/<br/>raw responses)]
+  CACHE --> RES[(search/results/*.csv<br/>+ search-log.csv: 19 steps)]
+  RES --> MERGE["merge.py<br/>de-duplicate by arXiv id / DOI / title"]
+  MERGE -->|2,127 unique| F1{"I1: 2020 or later?"}
+  F1 -->|129 dropped| X1[excluded]
+  F1 --> F2{"I2 keyword filter"}
+  F2 -->|1,518 dropped| X1
+  F2 -->|480 = 237 QK-norm + 243 LLM-review| SC[(screening.csv)]
+  AIP["ai_first_pass.py<br/>suggestion column only"] -.-> SC
+  SC --> HUM{{"Human title/abstract decision<br/>(pending)"}}
+  RES --> CG["citation_graph.py"] --> ATT[(paper-attributes.csv<br/>citation-edges.csv)]
+  ATT --> RANK["rank.py<br/>screening order only"]
+  SC --> RANK
+  RANK -.->|reading order| HUM
+  ATT --> MAP["citation_map.py / citation_figure.py"]
+  HUM --> EXT[(extraction-table.csv)]
+  EXT --> BIB["candidates2bib.py"] --> REFS[(references.bib)]
+  HUM -->|includes become seeds| SEEDS
+  classDef human fill:#fde2c8,stroke:#b0451f
+  class HUM human

@@ -1,0 +1,26 @@
+%% Project overview: the three strands and where human decisions sit. Source of truth: the repo layout.
+%% Top-to-bottom so it fits a portrait page (the LR version rendered 5:1 wide, unreadable at text width).
+flowchart TB
+  SUP{{Supervisor meetings}}
+  AI[Claude Code<br/>code + tooling only]
+  subgraph LIT["Literature review (02-literature)"]
+    direction TB
+    L1[Logged API searches<br/>+ snowballing] --> L2[De-duplicate<br/>+ filter] --> L3{{Human screening<br/>+ extraction}}
+  end
+  PRE{{Pre-registration<br/>hypotheses, definitions,<br/>predictions}}
+  subgraph EXP["Experiments (06-experiments)"]
+    direction TB
+    E1[nanoGPT + qk_norm flag] --> E2[run.py<br/>logged runs] --> E3[Analysis +<br/>exploratory probes]
+  end
+  subgraph WRITE["Writing (07-thesis)"]
+    direction LR
+    W1[LaTeX, UL template] --- W2[(references.bib)]
+  end
+  SUP -.->|actions| LIT & EXP
+  AI -.->|scripts, tests, figures| LIT & EXP
+  L3 -->|RQ revisit,<br/>method precedent| PRE
+  PRE -->|fixed before<br/>main sweep| E2
+  L3 --> WRITE
+  E3 --> WRITE
+  classDef human fill:#fde2c8,stroke:#b0451f
+  class L3,PRE,SUP human

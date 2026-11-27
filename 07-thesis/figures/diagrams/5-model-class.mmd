@@ -1,0 +1,57 @@
+%% UML class diagram of the model: upstream nanoGPT plus the [thesis] changes (highlighted).
+classDiagram
+  class GPTConfig {
+    block_size: int
+    vocab_size: int
+    n_layer: int
+    n_head: int
+    n_embd: int
+    dropout: float
+    bias: bool
+    qk_norm: bool  ‹thesis›
+  }
+  class GPT {
+    transformer.wte, wpe
+    transformer.h: Block[n_layer]
+    transformer.ln_f: LayerNorm
+    lm_head
+    forward(idx, targets)
+    configure_optimizers()
+  }
+  class Block {
+    ln_1: LayerNorm
+    attn: CausalSelfAttention
+    ln_2: LayerNorm
+    mlp: MLP
+    forward(x)
+  }
+  class CausalSelfAttention {
+    c_attn: Linear → W_q, W_k, W_v
+    c_proj: Linear
+    qk_norm: bool  ‹thesis›
+    q_norm: LayerNorm over head_dim ‹thesis›
+    k_norm: LayerNorm over head_dim ‹thesis›
+    forward(x)
+  }
+  class MLP {
+    c_fc: Linear
+    c_proj: Linear
+  }
+  class LayerNorm {
+    weight
+    bias: optional
+  }
+  class attn_metrics {
+    ‹thesis module›
+    fixed_batch()
+    attention_logits(attn, h)
+    kurtosis(x)
+    attention_metrics(model, idx)
+  }
+  GPT --> GPTConfig
+  GPT *-- "1..*" Block : transformer.h
+  Block *-- CausalSelfAttention
+  Block *-- MLP
+  Block *-- "2" LayerNorm
+  CausalSelfAttention *-- "0 or 2" LayerNorm : q_norm, k_norm
+  attn_metrics ..> CausalSelfAttention : reads q, k (no RNG, no writes)

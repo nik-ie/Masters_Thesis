@@ -1,0 +1,18 @@
+%% Experiment pipeline: 06-experiments.
+flowchart TB
+  HF[[TinyStories V2<br/>Hugging Face]] --> PREP["data/prepare_tinystories.py<br/>GPT-2 BPE via tiktoken<br/>SHA-256 of raw files"]
+  PREP --> BIN[(train.bin / val.bin)]
+  CFG["configs/*.py<br/>+ key=value overrides"] --> RUN["run.py"]
+  GIT[(git: commit SHA,<br/>dirty diff)] --> RUN
+  RUN -->|subprocess, streams stdout| TRAIN["nanogpt/train.py<br/>model.py with qk_norm"]
+  BIN --> TRAIN
+  TRAIN --> AM["attn_metrics.py<br/>max logit, entropy, kurtosis<br/>(read-only, at each eval)"]
+  TRAIN --> CK[(ckpt.pt<br/>git-ignored)]
+  TRAIN --> MJ[(metrics.jsonl)]
+  AM --> MJ
+  RUN -->|loss NaN/inf or > threshold| STOP[divergence stop]
+  RUN --> RJ[(run.json<br/>config, SHA, data checksums,<br/>hardware, outcome)]
+  RUN --> IDX[(runs/index.csv)]
+  CK --> AN["analysis/logit_probe.py<br/>analysis/weight_plot.py"]
+  MJ & IDX --> PLOTS["Analysis per pre-registration<br/>(planned)"]
+  TESTS["tests/: 33 pytest incl. snapshots"] -.->|verify| TRAIN & RUN & PREP & AM
