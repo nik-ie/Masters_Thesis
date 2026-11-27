@@ -19,10 +19,15 @@ and every run logged automatically.
 
 ```sh
 cd 06-experiments
-uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+uv sync                                                # .venv from uv.lock (pyproject.toml): runtime + tests + plots
 .venv/bin/python data/prepare_tinystories.py --spike   # 22 MB, ~1 min
 .venv/bin/python data/prepare_tinystories.py           # full dataset, ~2.2 GB download
 ```
+
+`pyproject.toml` pins the direct dependencies (torch, numpy, tiktoken; pytest and matplotlib as the
+`dev` and `plots` groups) and the tech spike's transitive versions; `uv.lock` records the full
+resolution. Add a dependency with `uv add <pkg>==<version>` (or `uv add --group plots ...`), never
+`pip install`, so the lockfile stays the record. `uv run <cmd>` also works in place of `.venv/bin/python`.
 
 ## Running
 
@@ -38,8 +43,7 @@ to the exact code, but a clean commit is easier to cite.
 ## Tests
 
 ```sh
-uv pip install --python .venv/bin/python -r requirements-dev.txt   # once
-.venv/bin/python -m pytest                                          # ~10 s, CPU only, no downloads
+.venv/bin/python -m pytest      # ~10 s, CPU only, no downloads (pytest comes with `uv sync`)
 ```
 
 What they check:

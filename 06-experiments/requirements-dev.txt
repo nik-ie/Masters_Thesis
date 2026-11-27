@@ -1,2 +1,0 @@
-# test-only extras, on top of requirements.txt (pytest 9.2.0 used 10/11/2026)
-pytest==9.2.0

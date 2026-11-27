@@ -1,0 +1,39 @@
+# Python environment for the experiments (and the figure scripts in 02-literature/tools).
+# `uv sync` builds .venv from uv.lock: same versions on every machine, no ad-hoc pip installs.
+[project]
+name = "qknorm-experiments"
+version = "0.1.0"
+description = "QK-norm at <100M parameters: nanoGPT + TinyStories experiments (MSc thesis)"
+requires-python = "==3.12.*"
+dependencies = [
+    "torch==2.15.0",
+    "numpy==2.5.4",
+    "tiktoken==0.14.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]            # tests/ (used from 10/11/2026)
+plots = ["matplotlib==3.11.2"]     # analysis/weight_plot.py, 02-literature/tools/citation_figure.py (27/11/2026)
+
+[tool.uv]
+package = false                    # a project, not an installable library
+default-groups = ["dev", "plots"]  # `uv sync` installs everything; `uv sync --no-default-groups` = runtime only
+# Keep the transitive versions the tech spike ran with (28/10/2026), as recorded in the old requirements.txt.
+constraint-dependencies = [
+    "certifi==2026.10.23",
+    "charset-normalizer==3.5.2",
+    "filelock==4.2.4",
+    "fsspec==2026.9.0",
+    "idna==3.20",
+    "jinja2==3.1.6",
+    "markupsafe==3.0.4",
+    "mpmath==1.3.0",
+    "networkx==3.7",
+    "packaging==26.3",          # as installed with pytest/matplotlib
+    "regex==2026.9.29",
+    "requests==2.34.2",
+    "setuptools==84.2.1",
+    "sympy==1.14.0",
+    "typing-extensions==4.16.0",
+    "urllib3==2.8.0",
+]

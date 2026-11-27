@@ -39,3 +39,6 @@ __pycache__/
 
 # Thesis build output (thesis.pdf itself is tracked)
 07-thesis/build/
+
+# Node tooling (Mermaid CLI); pnpm-lock.yaml IS tracked
+node_modules/

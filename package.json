@@ -1,0 +1,12 @@
+{
+  "name": "thesis-tooling",
+  "private": true,
+  "description": "Pinned Node tooling for the thesis: Mermaid CLI to render 07-thesis/figures/diagrams/*.mmd to PDF",
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "diagrams": "07-thesis/figures/diagrams/render.sh"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "11.4.2"
+  }
+}
