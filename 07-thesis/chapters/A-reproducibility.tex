@@ -1,6 +1,7 @@
 % Repository, commit SHAs, run index (06-experiments/runs/index.csv), software versions, how to re-run.
 %
-% SCAFFOLD (27/11/2026): facts from the repo. Update the SHAs, counts and versions at submission.
+% SCAFFOLD (27/11/2026): facts from the repo. Tables marked "generated" come from tools/gen_tables.py
+% (run by build.sh), so they follow the logs. Update the SHAs at submission.
 
 \chapter{Reproducibility}
 \label{chap:repro}
@@ -8,25 +9,26 @@
 \section{Repository}
 \begin{itemize}
   \item Public mirror: \url{https://github.com/nik-ie/Masters_Thesis} (primary: \path{git.nik.ie}). \todo{tag the submitted commit and give its SHA here}
-  \item Layout: \path{00-supervisor/} meeting notes; \path{02-literature/} protocol, search logs, scripts; \path{06-experiments/} model, configs, runs, tests, analysis; \path{07-thesis/} this document.
+  \item Layout: \path{00-supervisor/} meeting notes; \path{02-literature/} protocol (\path{protocol.md}), search logs, scripts; \path{06-experiments/} model, configurations, runs, tests, analysis; \path{07-thesis/} this document.
   \item Pre-registration: \path{06-experiments/preregistration.md}, committed at \todo{SHA, date}; amendments table at its end.
 \end{itemize}
 
 \section{Software and hardware}
 \begin{table}[htbp]\centering\small
-\caption{Versions used. \todo{confirm at submission}}
+\caption{Versions used (pinned in \protect\path{06-experiments/uv.lock} and \protect\path{pnpm-lock.yaml}).}
 \label{tab:versions}
 \begin{tabularx}{\textwidth}{@{}llX@{}}\toprule
 Component & Choice & Version \\\midrule
 Language & Python (via uv) & 3.12 \\
 ML framework & PyTorch, MPS backend, fp32 & 2.15.0 \\
 Model & nanoGPT, vendored (MIT) & upstream \texttt{3adf61e}, +32/$-$4 lines \\
-Tokenizer & GPT-2 BPE (tiktoken) & 0.14.0 \\
+Tokeniser & GPT-2 BPE (tiktoken) & 0.14.0 \\
 Numerics / plots & numpy, matplotlib & 2.5.4, 3.11.2 \\
-Testing & pytest & 9.2.0 \\
+Testing & pytest, pytest-cov & 9.2.0, 7.1.0 \\
+Diagrams & Mermaid CLI (pnpm) & 11.4.2 \\
 Data & TinyStories V2, GPT-4 subset & CDLA-Sharing-1.0 \\
-Literature APIs & OpenAlex, arXiv, Semantic Scholar & responses cached \\
-Hardware & Apple M4 Pro & \todo{memory} \\
+Literature APIs & OpenAlex, arXiv, Semantic Scholar & responses cached (Section~\ref{sec:repro-lit}) \\
+Hardware & MacBook Pro (14-inch), Apple M4 Pro & 48\,GB memory \\
 AI assistant & Claude Code, Claude Opus 5.5 & sessions in \path{AI-USE-LOG.md} \\\bottomrule
 \end{tabularx}
 \end{table}
@@ -41,20 +43,31 @@ uv sync                             # .venv from uv.lock
     qk_norm=True learning_rate=3e-3 seed=1 --note "..."
 \end{verbatim}
 \begin{itemize}
-  \item Each run writes \path{runs/<id>/run.json}, \path{config.json}, \path{metrics.jsonl} and a row in \path{runs/index.csv} (commit SHA, dirty flag, status, best val loss, diverged-at, wall time).
-  \item \todo{the sweep driver / config for the main grid, once written}
+  \item Each run writes \path{runs/<id>/run.json}, \path{config.json}, \path{metrics.jsonl} and a row in \path{runs/index.csv} (commit SHA, dirty flag, status, best validation loss, diverged-at, wall time).
+  \item \todo{the sweep driver / configuration for the main grid, once written}
   \item MPS is not bit-exact run to run; expect small differences.
 \end{itemize}
 
 \section{Re-running the literature search}
+\label{sec:repro-lit}
 \begin{verbatim}
 cd 02-literature
-python3 tools/merge.py   # rebuild screening.csv
-python3 tools/rank.py    # -> search/screening-ranked.csv
+tar -xzf search/search-cache-2026-11-27.tar.gz -C search   # API cache
+python3 tools/search.py openalex '<S1 string>' --out S1-openalex-qknorm
+python3 tools/search.py arxiv '<A1 string>' --out A1-arxiv-qknorm
+python3 tools/s2.py refs 2309.14322 --out snowball-back-wortsman2024
+python3 tools/s2.py cites 2309.14322 --out snowball-fwd-wortsman2024
+python3 tools/merge.py      # de-duplicate + filters -> screening.csv
+python3 tools/rank.py       # screening order
 \end{verbatim}
 \begin{itemize}
-  \item Query strings, dates and hit counts: \path{search/search-log.csv}. \todo{exact search commands; the API cache (git-ignored) and how to get it}
+  \item The exact strings are in Table~\ref{tab:search-strings} and \path{search/search-log.csv}, with dates and hit counts; the scripts need only the Python standard library.
+  \item With the cache restored, every search, snowball step and citation-graph fetch returns the recorded responses (28/10/2026 for the searches, 12/11/2026 for the reference lists) instead of querying the live APIs, whose results change over time.
 \end{itemize}
 
 \section{Run index}
-\todo{table of all runs from \path{runs/index.csv} (generate at submission)}
+\begin{table}[htbp]\centering\small
+\caption{All logged runs (generated from \protect\path{06-experiments/runs/index.csv}).}
+\label{tab:run-index}
+\input{generated/run-index}
+\end{table}

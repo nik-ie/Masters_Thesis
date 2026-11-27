@@ -1,187 +1,111 @@
-% Introduction — starting point for the revised intro (Eoin: "probably iterative as you
-% research, read and synthesise"). The prose below is Cormac's CS6513 introduction, copied
-% verbatim from 03-cs6513-paper/draft.tex on 10/11/2026 (submitted version). Only change:
-% \cite -> \citep for the Harvard (agsm) style, so some sentences like "Henry et al. \citep{..}"
-% will read twice in author-year style and need rewording by you.
+% Introduction. Prose is Cormac's CS6513 introduction (03-cs6513-paper/draft.tex, submitted version),
+% restructured 27/11/2026 at Cormac's request (Claude Code, logged in AI-USE-LOG.md): kept to motivation
+% and gap; typos, British spelling and citation commands fixed; factual errors corrected against the
+% papers (marked [corrected]); the literature paragraphs moved to Chapter 2 and the method, metrics and
+% data paragraphs to Chapter 3 (marked [moved from intro] there). No new arguments were added.
 
 \chapter{Introduction}
 \label{chap:intro}
 
+\section{Context and motivation}
+\label{sec:motivation}
 
-% [Context & Hook]
-The transformer architecture has quickly become a dominant choice in the natural
-language processing (NLP) and machine learning (ML) field. While popularly used in
-large scale models boasting hundreds of billions to trillions of parameters, the
-transformer architecture has also seen growing success in smaller models, running
-inference on edge-compute. These models are cheaper to run and store on low-end
-hardware, efficient models can run with only a few tens of millions of parameters.
+The transformer architecture has quickly become the dominant choice in natural language processing
+(NLP) and machine learning (ML). While it is popularly used in large-scale models with hundreds of
+billions to trillions of parameters, it has also seen growing success in smaller models running
+inference on edge hardware. These models are cheaper to run and store on low-end hardware; efficient
+models can run with only a few tens of millions of parameters.
 
-Modern LLM Architecture are the culmination of many components, including but not
-limited to: rotary position embeddings, RMSNorm, grouped-query attention, SwiGLU,
-and QK-norm. Almost all of which have been validated against models billions of
-parameters in size \citep{vit22b, olmo2}. Although we know these techniques provided
-benefit in large models, it is not clearly established that these components carry
-their benefits to small models. Guidance for composing sub-100M parameter models is
-limited, and for several of the components mentioned above, the evidence from
-literature is contradictory regarding their benefits. Gaining clarity in this area
-is important, small-model pretraining is an active area of research (sample-efficient
-work \citep{imu1}, compute-constrained ablations \citep{slmtradeoffs}), choosing the
-right components matters when compute budget is tightest.
+Modern large language model (LLM) architectures are the culmination of many components, including
+rotary position embeddings, RMSNorm, grouped-query attention, SwiGLU and QK-norm, almost all of which
+have been validated on models billions of parameters in size \citep{vit22b, olmo2}. Although these
+techniques benefit large models, it is not clearly established that they carry their benefits to
+small models. Guidance for composing sub-100M-parameter models is limited, and for several of these
+components the evidence is contradictory. Gaining clarity here is important: small-model pre-training
+is an active area of research (sample-efficient pre-training, \citealp{imu1}; compute-constrained
+ablations, \citealp{slmtradeoffs}), and choosing the right components matters most when the compute
+budget is tightest.
 
-% [Literature review]
-QK-Norm is a modification to a transformers self-attention step. First proposed by
-Henry et al. \citep{henry2020} for use in low-resource neural machine translation.
-The technique scales both the query and key vectors to a fixed
-magnitude before their dot product is calculated to create their attention logits.
-Without this step, the attention logits can grow without bound after training for
-many steps, causing the subsequent softmax step to create a near one-hot outcome.
-The learning gradients become vanishingly small, and the training loss can start
-spiking or diverge, requiring the learning rate to be reduced \citep{zhai2023,
-wortsman2024}. Recent mechanical studies associate the reason behind logit growth to
-``massive-activations'', wherein a small number of tokens gain extreme-magnitude
-activations and become the domainant influence over the key vector, forming
-``attention sinks'' \citep{sun_massive, attnsink}. QK-Norm resolves this issue by
-preventing unbound growth of these vectors, thus removing the failure mode.
+% [shortened from the CS6513 literature paragraphs; the full versions are in Sections 2.3-2.4]
+QK-norm is a modification to the transformer's self-attention step, first proposed by
+\citet{henry2020}. It normalises the query and key vectors before their dot product, so the attention
+logits cannot grow without bound. Without it, the logits can grow until the softmax gives a near
+one-hot output, the gradients become vanishingly small, and the training loss can spike or diverge
+\citep{zhai2023, wortsman2024}. Popularised by the 22-billion-parameter ViT-22B \citep{vit22b},
+QK-norm has since become a near-standard component of frontier language models
+(Section~\ref{sec:lit-qknorm}).
 
-QK-Norm was popularised by the 22-billion-parameter Vision Transformer (ViT-22B) of
-Dehghani et al. \citep{vit22b}, the technique has since grown to become a near
-standard step in frontier language models. For example, OLMo 2 utilised RMSNorm to
-the Q and K vectors and found improvements to their models stability and training
-loss \citep{olmo2}. The technique has since been adopted by Gemma 2/3, Qwen3, and
-Chameleon.
+Learning rate is the hyperparameter that these stability effects depend on. Maximal update
+parametrisation ($\mu$P) makes the optimal learning rate transfer across model widths \citep{mup}.
+A faithful examination of QK-norm therefore has to study it as it relates to learning rate, with
+$\mu$P disabled, so that its effects do not mask the behaviour being studied.
 
-However, QK-norm stands among several logit-control techniques: Gemma 2 soft-capped
-their attention logits using a smooth saturating function \citep{softcap}, Z-loss
-maintains softmax normalisers near zero preventing drifting \citep{zloss}, and
-NormFormer adds an extra normalisation layer inside each block \citep{normformer}.
-Each of these techniques are frequently studied together, so the impact of just
-QK-Norm alone is difficult to observe.
-\todo{missing citation flagged by Eoin, 12/11/2026: Rybakov et al.\ \citep{rybakov2024methods}
-compare QK-norm alone, softmax capping alone, and the two combined (830M params). Say which of
-these this study tests.}
+\section{Problem and research gap}
+\label{sec:gap}
 
-Literature regarding small models is sparse, and of what exists, often entangled.
-Wortsman et al. provides a solid methodological template \citep{wortsman2024}. % [FILLED CITATION -- draft.md named Wortsman but gave no [n] here]
-Wortsman found that instabilities found in large models can be reproduced in small
-models at high learning rates, QK-layernorm paired with z-loss can resolve these
-issues. They found this behaviour transfers across model sizes. They also introduce
-a learning-rate (LR) sensitivity metric that measures how far a model's final loss
-deviates from its optimum as the learning rate is adjusted. Recently, IMU-1 by
-Grigorev et al. found in 70M parameter models, the single most positively impactful
-architecture change was QK-Norm. This was measured via reducing the activation
-kurtosis \citep{imu1}. However, in their study, they paired QK-Norm alongside maximal
-update parametrisation ($\mu$P), NorMuon, and value residuals.
+% [corrected 27/11/2026 against the papers: Wortsman et al. present qk-layernorm and z-loss as
+% mitigations for two different instabilities, not as a pair; IMU-1 measures QK-norm's benefit by
+% final training loss (kurtosis is secondary) and also uses z-loss; Bhatti (2025) studies models up to
+% ~9M parameters, tests RoPE only, does not test QK-norm or sweep LR, and is not compute-optimal.]
+The evidence on QK-norm in small models has two limitations. First, it is confounded.
+\citet{wortsman2024} show that instabilities seen in large models can be reproduced in small models
+at high learning rates, and that qk-layernorm mitigates one of them (attention-logit growth); but they
+use small models as a proxy for large ones, not as the object of study. \citet{imu1} finds QK-norm the
+most beneficial single architectural change in a 70M-parameter ablation model, but alongside $\mu$P,
+NorMuon, value residuals and z-loss, at a single depth and a single learning rate. Work questioning
+whether large-model techniques transfer to small models \citep{slmtradeoffs} neither tests QK-norm nor
+sweeps the learning rate. No study isolates the behaviour of QK-norm across learning rates, or asks at
+what model depth it becomes necessary. Second, most of this work relies on expensive GPUs, which makes
+it hard to reproduce; a laptop-reproducible study is a worthwhile contribution on its own.
 
-It is important to note that these papers do not stand without objection. Other
-literature finds that some of the same ablations (RMSNorm, rotary position embeddings,
-grouped-query attention) do not transfer well to models sized at 70M parameters 
-\citep{slmtradeoffs}. The two literatures disagree at effectively the same
-scale, while neither paper conducts the isolated learning-rate experiment that would
-settle the matter.
-
-From this, learning rate arises as the right axis to work along. Maximal-update
-parametrisation details that optimal learning rate can transfer across model widths
-\citep{mup}. Learning rate is the hyperparameter that these stability effects are
-dependant on. Therefore, a faithful examination of QK-Norm requires us to study it
-as it relates to learning rate while maximal-update parametrisation is disabled,
-ensuring that its effects do not mask the behaviour we are studying.
-
-% [Problem statement & gap]
-In regards to evidence inspecting the behaviour of small models, there are two
-limitations surrounding them. First, evidence studying the impact on small models is
-confounded, Wortsman pairs qk-norm with z-loss and uses small models as a proxy for
-larger models \citep{wortsman2024}, while IMU-1 pairs it with several other techniques % [FILLED CITATION -- draft.md named Wortsman but gave no [n] here]
-($\mu$P + NorMuon + value residuals) measuring its effectiveness through activation
-kurtosis at a single fixed depth and never sweeping learning rate \citep{imu1}.
-Second, the opposing works test against a compute-optimal budget and does not isolate
-QK-norm or sweep learning as we desire \citep{slmtradeoffs}. The arising issue is that
-there is no study isolating the behaviour of QK-norm through different learning rates
-or at what model depth it becomes necessary. A second gap revolves around
-accessibility, most texts harness expensive GPUs, making reproducibility difficult.
-A laptop-reproducible study on its own is a worthwhile contribution.
-
-% [Proposed contribution: objective + research questions]
-This study therefore aims to isolate the effect of QK-norm and to determine at what
-scale a small language model benefits from it. It asks, at fewer than 100M parameters,
-does QK-norm --- on its own --- improve model convergence and raise the maximum
-stable learning rate? Additionally, at what learning rate does it become necessary?
-As a final subquestion, how does that threshold shift as the model depth is changed?
-
-% [Hypotheses]
-Three hypotheses can there be derived: First, the effect of QK-norm is learning-rate
-conditional, negligible impact or marginally harmful at low learning rates but highly
-impactful at higher ones (H1); that QK-Norm raises the max stable learning rate and
-lowers learning-rate-sensitivity (H2); and that the learning rate at which QK-norm
-becomes necessary lowers as depth increases (H3).
-
-% [Method]
-The study will investigate these hypothesis by conducting controlled ablations/changes
-on a nanoGPT \citep{nanogpt} project with maximal update parametrisation disabled,
-AdamW set as the optimiser, while toggling QK-norm as the sole independent variable
-through a dense sweep of learning rates, and additionally against a small range of
-model depths at a model scale of roughly 10-15M parameters.
-
-% [Metrics]
-Results will be measured through the learning-rate sensitivity \citep{wortsman2024},
-the maximum stable learning rate, steps-to-threshold, perplexity, attention entropy
-and activation kurtosis.
-
-% [Data + feasibility]
-The project will be working with small models, which has a supported precedent to
-produce cohesive text by using the TinyStories \citep{tinystories} body of text, which
-can train on a single-GPU as established in the Cramming study \citep{cramming}. The
-project is designed to run on a consumer laptop (Apple M4 Pro chip), with code, seeds,
-and logs distributed.
-
-
-\section{Research questions and hypotheses}
-\label{sec:rq}
-
-% Wording from the research notebook (21/08/2026). Revisit after the extraction table
-% (see 02-literature/protocol.md section 1 for a possible "how" rewrite).
-% Eoin: RQs plus hypotheses for each.
-
-\begin{description}
-  \item[RQ1] At <100M parameters, does isolated QK-norm improve training convergence and
-    raise the maximum stable learning rate?
-  \item[RQ2] At what learning rate does it become necessary?
-  \item[RQ3] How does that threshold shift with model depth?
-\end{description}
-
-\begin{table}[htbp]
-  \centering
-  \caption{Hypotheses. \todo{map each hypothesis to its RQ, and say what result would support or refute it (from the pre-registration)}}
-  \label{tab:hypotheses}
-  \begin{tabular}{p{0.07\textwidth}p{0.6\textwidth}p{0.2\textwidth}}
-    \hline
-    & Hypothesis & RQ \\ \hline
-    H1 & QK-norm's effect is learning-rate-conditional: negligible or slightly negative at low LR, decisive at high LR. & \todo{} \\
-    H2 & QK-norm raises the maximum stable LR and lowers LR-sensitivity at <100M. & \todo{} \\
-    H3 & The LR at which QK-norm becomes necessary falls as model depth increases. & \todo{} \\ \hline
-  \end{tabular}
-\end{table}
-
-% ---------------------------------------------------------------------------------------------------
-% SCAFFOLD (27/11/2026, Claude Code): bullet points for sections the final intro needs. Your prose.
+\todo{The CS6513 intro argued that the two literatures ``disagree at effectively the same scale''.
+\citet{slmtradeoffs} studies models of up to $\sim$9M parameters and tests only RoPE (not RMSNorm or
+grouped-query attention), so that argument no longer holds as written: restate the tension, or drop it.}
 
 \section{Aim and objectives}
 \label{sec:objectives}
+
+This study aims to isolate the effect of QK-norm and to determine when (at which learning rates and
+model depths) a small language model benefits from it.
+
 \begin{itemize}
-  \item \textbf{Aim:} characterise when (at which learning rates and depths) isolated QK-norm becomes necessary for training stability in $<$100M-parameter language models.
   \item Objectives (candidates, measurable) \todo{choose and word}:
   \begin{enumerate}
     \item Complete the literature review through screening and full-text extraction (Chapter~\ref{chap:lit}).
     \item Fix and commit the pre-registration before the main sweep (Section~\ref{sec:prereg}).
-    \item Run QK on/off $\times$ LR grid $\times$ depths $\times$ seeds (Section~\ref{sec:grid}).
-    \item Report max stable LR and LR-sensitivity per depth, QK on vs off (Chapter~\ref{chap:results}).
-    \item Release code, configs and run logs so every number re-runs (Appendix~\ref{chap:repro}).
+    \item Run QK-norm on/off $\times$ learning-rate grid $\times$ depths $\times$ seeds (Section~\ref{sec:grid}).
+    \item Report the maximum stable learning rate and LR sensitivity per depth, QK-norm on vs off (Chapter~\ref{chap:results}).
+    \item Release code, configurations and run logs so that every number can be re-run (Appendix~\ref{chap:repro}).
   \end{enumerate}
-  \item \todo{keep the RQ wording above, or switch to the ``how'' rewrite in protocol.md \S1; explain any change since the proposal}
 \end{itemize}
+
+\section{Research questions and hypotheses}
+\label{sec:rq}
+
+% Wording from the research notebook (21/08/2026).
+\begin{description}
+  \item[RQ1] At $<$100M parameters, does isolated QK-norm improve training convergence and raise the
+    maximum stable learning rate?
+  \item[RQ2] At what learning rate does it become necessary?
+  \item[RQ3] How does that threshold shift with model depth?
+\end{description}
+\todo{keep this wording, or switch to the ``how'' rewrite in protocol.md \S1; explain any change since the proposal}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hypotheses and the research question each addresses. Predictions and success criteria are in Table~\ref{tab:predictions}.}
+  \label{tab:hypotheses}
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}\toprule
+    & Hypothesis & RQ \\\midrule
+    H1 & QK-norm's effect is learning-rate-conditional: negligible or slightly negative at low learning rates, decisive at high ones. & \todo{} \\
+    H2 & QK-norm raises the maximum stable learning rate and lowers LR sensitivity at $<$100M parameters. & \todo{} \\
+    H3 & The learning rate at which QK-norm becomes necessary falls as model depth increases. & \todo{} \\\bottomrule
+  \end{tabularx}
+\end{table}
 
 \section{Contributions}
 \begin{itemize}
-  \item \todo{e.g.\ isolated, dense-LR characterisation of QK-norm at $<$100M; threshold LR vs depth; laptop-reproducible, public, fully logged apparatus; scripted and logged literature review. Match Chapter~\ref{chap:conclusion}.}
+  \item \todo{e.g.\ isolated, dense learning-rate characterisation of QK-norm at $<$100M; threshold learning rate vs depth; laptop-reproducible, public, fully logged apparatus; scripted and logged literature review. Match Chapter~\ref{chap:conclusion}.}
 \end{itemize}
 
 \section{Structure of the thesis}
@@ -192,10 +116,10 @@ and logs distributed.
 \end{figure}
 \begin{itemize}
   \item Figure~\ref{fig:overview}: how the strands of the project fit together.
-  \item Chapter~\ref{chap:lit}: review method, flow, themes, gap.
-  \item Chapter~\ref{chap:method}: setup, QK-norm implementation, grid, pre-registered definitions, analysis plan, apparatus and tests.
-  \item Chapter~\ref{chap:results}: results per hypothesis; exploratory results separate.
-  \item Chapter~\ref{chap:discussion}: meaning per RQ, validity, limitations, ethics.
+  \item Chapter~\ref{chap:lit}: review method, study flow, themes, gap.
+  \item Chapter~\ref{chap:method}: design, setup, QK-norm implementation, grid, pre-registered definitions, analysis plan, apparatus and tests, ethics.
+  \item Chapter~\ref{chap:results}: results per hypothesis; exploratory results kept separate.
+  \item Chapter~\ref{chap:discussion}: meaning per research question, validity, limitations, reflection.
   \item Chapter~\ref{chap:conclusion}: answers and future work. Appendix~\ref{chap:repro}: how to re-run everything.
   \item \you{one paragraph}
 \end{itemize}

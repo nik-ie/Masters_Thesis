@@ -19,6 +19,7 @@
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\you}[1]{\textcolor{blue}{[Cormac: #1]}}  % your prose / argument goes here
 \usepackage{tabularx}
+\usepackage{listings}
 \usepackage{amsmath}
 \graphicspath{{figures/}{figures/diagrams/}{../06-experiments/analysis/figures/}}
 % Include a figure if it has been rendered, else a placeholder box saying where its source is.
@@ -28,14 +29,14 @@
   {\fbox{\parbox{0.8\textwidth}{\centering\small Not rendered yet: #3}}}}
 
 \title{When Does a Small Language Model Need QK-Norm? \\[0.5em]
-  \large An Isolated Learning-Rate Characterization of Query--Key Normalization at $<$100M Parameters}
+  \large An Isolated Learning-Rate Characterisation of Query--Key Normalisation at $<$100M Parameters}
 \author{Cormac Shannon}
 \researchcentre{}
-\faculty{\todo{faculty}}
-\department{\todo{department}}
+\faculty{Faculty of Science and Engineering}
+\department{Department of Computer Science and Information Systems \todo{confirm: UL's website does not say which department ISE belongs to}}
 \university{University of Limerick}
 \crest{}  % UL crest: add the official logo file here if the programme requires it
-\degree{\todo{programme name, e.g. MSc in ...}}
+\degree{MSc in Immersive Software Engineering}
 \degreedate{\todo{month year}}
 
 \hbadness=10000
@@ -57,6 +58,7 @@
 \tableofcontents
 \listoftables
 \listoffigures
+\include{frontmatter/abbreviations}
 
 \mainmatter
 \include{chapters/1-introduction}

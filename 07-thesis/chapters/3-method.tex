@@ -3,20 +3,27 @@
 % SCAFFOLD (27/11/2026): bullet points drafted with Claude Code from the repo (06-experiments/) and the
 % pre-registration draft. Design decisions and prose are Cormac's (AI-USE-LOG.md). Values marked [TODO]
 % are open in preregistration.md and must be fixed there (and committed) before the main sweep.
+% Paragraphs marked [moved from intro] are Cormac's CS6513 prose, moved here 27/11/2026.
 
 \chapter{Method}
 \label{chap:method}
 
-\you{1 paragraph: a controlled experiment with one independent variable (QK-norm on/off), crossed with a dense LR grid, several depths and seeds; everything else held fixed. Pre-registered before the main runs.}
-
 \section{Research design}
 \label{sec:design}
+
+% [moved from intro; "10-15M parameters" replaced by a marker, since it doesn't match any parameter
+% count yet (the spike model is 16.03M in total, ~3M without embeddings)]
+The study investigates the hypotheses by running controlled ablations on nanoGPT \citep{nanogpt}, with
+maximal update parametrisation disabled and AdamW as the optimiser, toggling QK-norm as the sole
+independent variable across a dense sweep of learning rates and a small range of model depths, at a
+model scale of \todo{N}M parameters (Section~\ref{sec:setup}).
+
 \begin{itemize}
-  \item Controlled experiment; independent variable: QK-norm on/off. Crossed with: LR grid $\times$ depth $\times$ seed.
-  \item Method template: \citet{wortsman2024} -- dense LR sweeps, each sweep summarised by LR-sensitivity (Section~\ref{sec:metrics}). \todo{how this study differs from theirs: isolated QK-norm (no z-loss), $\mu$P off, depth axis, smaller scale, laptop}
-  \item \textbf{Pre-registration} (\path{06-experiments/preregistration.md}): hypotheses, definitions, predictions and analysis plan committed before the main sweep; the commit timestamp shows when; later changes go in an amendments table (Appendix~\ref{chap:repro}). Supervisor, meeting 3: shows results weren't fitted to the hypotheses.
+  \item Controlled experiment; independent variable: QK-norm on/off. Crossed with: learning-rate grid $\times$ depth $\times$ seed.
+  \item Method template: \citet{wortsman2024} -- dense learning-rate sweeps, each sweep summarised by LR sensitivity (Section~\ref{sec:metrics}). Differences: QK-norm only (Wortsman et al.\ also study z-loss, for a different instability); small models as the object of study, not a proxy; a depth axis; $\mu$P off; one laptop. \todo{confirm and word}
+  \item \textbf{Pre-registration} (\path{06-experiments/preregistration.md}): hypotheses, definitions, predictions and analysis plan committed before the main sweep; the commit timestamp shows when, and later changes go in its amendments table. Supervisor, meeting 3: this shows the results were not fitted to the hypotheses.
   \item Exploratory analyses are kept separate and labelled (\path{06-experiments/analysis/}, Section~\ref{sec:results-exploratory}).
-  \item \todo{conditions compared: QK-norm alone vs nothing; add a softmax-capping arm as in \citet{rybakov2024methods}, or state why not}
+  \item \todo{conditions compared: QK-norm alone vs nothing; or add a soft-capping arm, as in \citet{rybakov2024methods} -- say why or why not}
 \end{itemize}
 
 \begin{figure}[htbp]\centering
@@ -27,14 +34,22 @@
 
 \section{Model and training setup}
 \label{sec:setup}
+
+% [moved from intro; corrected 27/11/2026: Cramming (Geiping & Goldstein) is about pre-training on one
+% GPU in a day, not about TinyStories, so it supports the compute budget only]
+The project works with small models, which have a supported precedent for producing coherent text when
+trained on TinyStories \citep{tinystories}; language-model pre-training on a single GPU also has
+precedent \citep{cramming}. The project is designed to run on a consumer laptop, with code, seeds and
+logs distributed.
+
 \begin{itemize}
-  \item \textbf{Model:} nanoGPT \citep{nanogpt}, vendored at upstream commit \texttt{3adf61e} (MIT licence) and committed unmodified first; thesis changes are +32/$-$4 lines, each marked \texttt{[thesis]}. Decoder-only, pre-LN (\texttt{ln\_1}, \texttt{ln\_2}, \texttt{ln\_f}), GPT-2 style.
+  \item \textbf{Model:} nanoGPT \citep{nanogpt}, vendored at upstream commit \texttt{3adf61e} (MIT licence) and committed unmodified first; the thesis changes are +32/$-$4 lines, each marked \texttt{[thesis]}. Decoder-only, GPT-2 style, pre-LN (\texttt{ln\_1}, \texttt{ln\_2}, final \texttt{ln\_f}).
   \item Why nanoGPT over HF Transformers / litGPT / OLMo: \you{small and readable; one place to change; QK-off is upstream bit for bit}
-  \item \textbf{Data:} TinyStories V2, GPT-4 subset \citep{tinystories} (CDLA-Sharing-1.0); tokenised with GPT-2 BPE (tiktoken); SHA-256 of the prepared files recorded per run.
-  \item \textbf{Tokenizer and parameter count:} with GPT-2's 50,257-token vocabulary, $\sim$13M of the 16.03M parameters of the 4$\times$256 spike model are embeddings. \todo{decide: smaller TinyStories tokenizer, or report non-embedding parameters (and which count the ``$<$100M'' refers to)}
-  \item \textbf{Hardware and numerics:} Apple M4 Pro, PyTorch 2.15.0 on MPS, fp32 (MPS mixed precision not used). MPS is not bit-exact run to run $\to$ multiple seeds. $\sim$0.29\,s/step at 4 layers $\times$ 256.
-  \item \textbf{Held fixed} \todo{confirm in the pre-registration}: AdamW ($\beta$ = 0.9, 0.95), weight decay 0.1, warmup + cosine schedule, batch size, gradient clipping 1.0, $\mu$P off, fp32, steps/tokens per run.
-  \item Why $\mu$P is off: \citet{mup} makes the optimal LR transfer across widths, which would mask the LR effect under study (CS6513 intro).
+  \item \textbf{Data:} TinyStories V2, GPT-4 subset \citep{tinystories} (CDLA-Sharing-1.0), tokenised with GPT-2 BPE (tiktoken). The preparation script records the SHA-256 of the downloaded raw files, and each run copies these checksums into its record.
+  \item \textbf{Tokeniser and parameter count:} with GPT-2's 50,257-token vocabulary, $\sim$13M of the 16.03M parameters of the 4-layer, 256-wide spike model are embeddings. \todo{decide: smaller TinyStories tokeniser, or report non-embedding parameters (and which count the ``$<$100M'' refers to)}
+  \item \textbf{Hardware and numerics:} MacBook Pro (14-inch), Apple M4 Pro, 48\,GB; PyTorch 2.15.0 on the MPS backend in fp32 (mixed precision is only used on CUDA). MPS is not bit-exact run to run $\to$ multiple seeds. $\sim$0.29\,s/step for the spike model.
+  \item \textbf{Held fixed} \todo{confirm in the pre-registration}: AdamW ($\beta$ = 0.9, 0.95), weight decay 0.1, linear warmup then cosine decay, batch size, gradient clipping at 1.0, no bias in LayerNorm and Linear layers, $\mu$P off, fp32, steps/tokens per run. (The spike configuration uses these values.)
+  \item Why $\mu$P is off: it makes the optimal learning rate transfer across widths \citep{mup}, which would mask the learning-rate effect under study (Section~\ref{sec:motivation}).
 \end{itemize}
 
 \begin{figure}[htbp]\centering
@@ -45,20 +60,40 @@
 
 \section{The QK-norm implementation}
 \label{sec:qknorm-impl}
+
+Standard attention for one head, with $Q, K, V \in \mathbb{R}^{T \times d_\text{head}}$:
+\begin{equation}
+  \mathrm{Attn}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_\text{head}}}\right) V .
+  \label{eq:attn}
+\end{equation}
+With QK-norm, each query and key vector is normalised over the head dimension before the dot product:
+\begin{equation}
+  \mathrm{Attn}_\text{QK}(Q,K,V) = \mathrm{softmax}\!\left(\frac{\mathrm{LN}_q(Q)\,\mathrm{LN}_k(K)^\top}{\sqrt{d_\text{head}}}\right) V ,
+  \qquad
+  \mathrm{LN}(x) = \gamma \odot \frac{x - \mu(x)}{\sqrt{\sigma^2(x) + \epsilon}} ,
+  \label{eq:attn-qk}
+\end{equation}
+where $\mu(x)$ and $\sigma^2(x)$ are the mean and variance over the $d_\text{head}$ entries of one vector,
+$\gamma \in \mathbb{R}^{d_\text{head}}$ is learned (one for queries, one for keys, shared across heads),
+and $\epsilon = 10^{-5}$. Since $(x-\mu(x))/\sigma(x)$ has norm $\sqrt{d_\text{head}}$, every logit is
+bounded by $\max|\gamma_q| \cdot \max|\gamma_k| \cdot \sqrt{d_\text{head}}$, however large $W_q$ and $W_k$
+grow; only the learned scales can raise it. \todo{check notation; put in your words}
+
 \begin{itemize}
-  \item LayerNorm over the head dimension of each query and key vector, after the q/k/v projection and before the dot product; no bias; weights shared across heads; the $1/\sqrt{d}$ scale kept. Matches the ``qk-layernorm'' of \citet{vit22b} and \citet{wortsman2024}.
-  \item Added on top of the existing pre-LN LayerNorms, not in place of them: two extra LayerNorms per layer, $2 \times d_\text{head}$ parameters per layer (+512 on 16.03M for the spike config).
-  \item One switch: \texttt{qk\_norm=True}; default off, so \texttt{qk\_norm=False} is upstream nanoGPT.
+  \item LayerNorm over the head dimension of each query and key vector, after the q/k/v projection and before the dot product; no bias; weights shared across heads; the $1/\sqrt{d_\text{head}}$ scale kept. This is the ``qk-layernorm'' of \citet{vit22b} and \citet{wortsman2024}.
+  \item Added on top of the existing pre-LN LayerNorms, not in place of them: two extra LayerNorms per layer, $2 \times d_\text{head}$ parameters per layer (+512 on 16.03M for the spike configuration).
+  \item One switch: \texttt{qk\_norm=True}; off by default, so \texttt{qk\_norm=False} is upstream nanoGPT.
   \item \todo{confirm the variant vs L2 + learnable scale \citep{henry2020} and RMSNorm \citep{olmo2}, and say why}
   \item What ``isolated'' rests on (all tested, Section~\ref{sec:testing}): QK-off is bit-identical to upstream; QK-on and QK-off have identical initial weights for a given seed; only the attention step differs.
 \end{itemize}
 
-\begin{equation}
-  \text{Attn}(Q,K,V) = \text{softmax}\!\left(\frac{\text{LN}_q(Q)\,\text{LN}_k(K)^\top}{\sqrt{d_\text{head}}}\right) V
-\end{equation}
-\todo{check notation; show the unnormalised form for comparison}
-
-\todo{code listing: the \texttt{[thesis]} lines from \path{06-experiments/nanogpt/model.py} (lines 44--51, 68--70)}
+\begin{figure}[htbp]
+\lstset{language=Python, numbers=left, basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible}
+\lstinputlisting[firstline=44, lastline=51, firstnumber=44]{../06-experiments/nanogpt/model.py}
+\lstinputlisting[firstline=68, lastline=70, firstnumber=68]{../06-experiments/nanogpt/model.py}
+\caption{The QK-norm change in \protect\path{06-experiments/nanogpt/model.py} (lines 44--51 and 68--70; numbers are file line numbers).}
+\label{fig:qknorm-code}
+\end{figure}
 
 \section{Experimental grid}
 \label{sec:grid}
@@ -68,34 +103,39 @@
 \begin{tabularx}{\textwidth}{@{}lXl@{}}\toprule
 Factor & Suggestion (preregistration.md) & Decision \\\midrule
 QK-norm & off, on & fixed \\
-Learning rate & $\sim$10 log-spaced points, 3e-4 \ldots 3e-1 (vs Wortsman's 7) & \todo{} \\
+Learning rate & $\sim$10 log-spaced points, 3e-4 \ldots 3e-1 (Wortsman et al.\ use 7) & \todo{} \\
 Depth & e.g.\ \{2, 4, 8, 12\} at fixed width & \todo{} \\
-Width / heads & e.g.\ 256 / 4 (spike config) & \todo{} \\
+Width / heads & e.g.\ 256 / 4 (spike configuration) & \todo{} \\
 Seeds & $\ge$2 per cell, 3 if time allows & \todo{} \\
 Steps / tokens & fixed; within $\sim$1--1.5\,h per run & \todo{from the pilot} \\\bottomrule
 \end{tabularx}
 \end{table}
 \begin{itemize}
-  \item Compute budget: e.g.\ 2 $\times$ 10 LRs $\times$ 4 depths $\times$ 2 seeds = 160 runs $\approx$ 160\,h at 1\,h/run. \todo{set from the pilot}
+  \item Compute budget: e.g.\ 2 $\times$ 10 learning rates $\times$ 4 depths $\times$ 2 seeds = 160 runs $\approx$ 160\,h at 1\,h/run. \todo{set from the pilot}
   \item Pilot: one full-size run per extreme of the grid to fix the step budget. \todo{}
 \end{itemize}
 
 \section{Definitions and metrics}
 \label{sec:metrics}
+
+% [moved from intro]
+Results will be measured through the LR sensitivity \citep{wortsman2024}, the maximum stable learning
+rate, steps to a loss threshold, perplexity, attention entropy and activation kurtosis.
+
 \begin{itemize}
-  \item \textbf{Diverged:} \todo{e.g.\ loss NaN/inf, or final loss above the initial loss.} Spike finding: at LR 0.1 QK-off was much worse but stayed finite (gradient clipping), so NaN alone is not enough.
-  \item \textbf{Max stable LR:} \todo{e.g.\ largest grid LR where all seeds finish without diverging}
-  \item \textbf{LR-sensitivity} \citep[\S2.2]{wortsman2024}: $\mathbb{E}_{\eta\in[a,b]}\big[\min(\ell(\mathcal{A}(\eta)), \ell_0) - \ell^*\big]$, $\ell$ = final val loss, $\ell_0$ = loss at initialisation, $\ell^*$ = best loss over the range. \todo{range $[a,b]$}
-  \item \textbf{Becomes necessary (threshold LR):} \todo{e.g.\ lowest LR where QK-off diverges (or is worse by $>X$) and QK-on doesn't}
-  \item \textbf{Convergence speed:} \todo{steps to reach val loss $L^*$}
-  \item \textbf{Also reported:} final val loss / perplexity.
-  \item \textbf{Mechanism metrics} (read-only, fixed validation batch, no RNG use, so training is unchanged -- tested): max attention logit, attention entropy, activation kurtosis (\path{nanogpt/attn_metrics.py}).
+  \item \textbf{Diverged:} \todo{e.g.\ loss NaN/inf, or final loss above the initial loss.} Spike finding: at a learning rate of 0.1, QK-off was much worse but stayed finite (gradient clipping), so NaN alone is not enough.
+  \item \textbf{Maximum stable learning rate:} \todo{e.g.\ largest grid learning rate at which all seeds finish without diverging}
+  \item \textbf{LR sensitivity} \citep[\S2.2]{wortsman2024}: $\mathbb{E}_{\eta\in[a,b]}\big[\min(\ell(\mathcal{A}(\eta)), \ell_0) - \ell^*\big]$, where $\ell$ is the final validation loss, $\ell_0$ the loss at initialisation and $\ell^*$ the best loss over the range. \todo{range $[a,b]$; check the formula against the paper's PDF}
+  \item \textbf{Becomes necessary (threshold learning rate):} \todo{e.g.\ lowest learning rate at which QK-off diverges (or is worse by $>X$) and QK-on does not}
+  \item \textbf{Convergence speed:} \todo{steps to reach validation loss $L^*$}
+  \item \textbf{Also reported:} final validation loss and perplexity.
+  \item \textbf{Mechanism metrics} (read-only, on a fixed validation batch, no RNG use, so training is unchanged -- tested): maximum attention logit, attention entropy, activation kurtosis (\path{nanogpt/attn_metrics.py}).
 \end{itemize}
 
-\section{Hypotheses, predictions and success criteria}
+\section{Predictions and success criteria}
 \label{sec:prereg}
 \begin{table}[htbp]\centering\small
-\caption{Pre-registered predictions and success criteria. \todo{all cells: yours, before the main sweep}}
+\caption{Pre-registered predictions and success criteria for the hypotheses in Table~\ref{tab:hypotheses}. \todo{all cells: yours, before the main sweep}}
 \label{tab:predictions}
 \begin{tabularx}{\textwidth}{@{}lXXX@{}}\toprule
  & Prediction & Supported if & Not supported if \\\midrule
@@ -109,17 +149,17 @@ Mechanism & \todo{} & -- & -- \\\bottomrule
 \section{Analysis plan}
 \label{sec:analysis-plan}
 \begin{itemize}
-  \item Final val loss vs LR (log axis), QK on/off, one panel per depth, seeds as points.
+  \item Final validation loss vs learning rate (log axis), QK-norm on/off, one panel per depth, seeds as points.
   \item Divergence counts per cell.
-  \item Max stable LR and threshold LR per depth $\to$ H2, H3.
+  \item Maximum stable learning rate and threshold learning rate per depth $\to$ H2, H3.
   \item \todo{statistical test, or descriptive with seed spread (and why)}
 \end{itemize}
 
 \section{Experiment apparatus and logging}
 \label{sec:apparatus}
 \begin{itemize}
-  \item Every run goes through \path{run.py}, which records: config; commit SHA, and a diff if the tree is dirty (``commit before running''); data SHA-256; hardware and versions; \path{metrics.jsonl}; \path{run.json} with outcome; one row in \path{runs/index.csv}.
-  \item Divergence stop: ends a run early once diverged; logged with status \texttt{diverged}.
+  \item Every run goes through \path{run.py}, which records the configuration; the commit SHA, and a diff if the tree is dirty (``commit before running''); the dataset checksums; hardware and software versions; \path{metrics.jsonl}; \path{run.json} with the outcome; and one row in \path{runs/index.csv}.
+  \item Divergence stop: ends a run early once it has diverged, logged with status \texttt{diverged}.
   \item JSON/JSONL logs plus one CSV index (supervisor, meeting 1).
   \item Environment pinned: \path{pyproject.toml} + \path{uv.lock} (uv, Python 3.12), so \texttt{uv sync} rebuilds the exact package set; diagrams rendered with a pinned Mermaid CLI (\path{package.json} + \path{pnpm-lock.yaml}).
 \end{itemize}
@@ -138,19 +178,30 @@ Mechanism & \todo{} & -- & -- \\\bottomrule
 
 \section{Testing the apparatus}
 \label{sec:testing}
-33 pytest tests, $\sim$10\,s on CPU, all passing (27/11/2026). \todo{re-run and update the count before submission}
+33 pytest tests, $\sim$10\,s on CPU, all passing (27/11/2026).
 \begin{itemize}
-  \item \textbf{Isolation:} QK-off bit-identical to upstream nanoGPT; QK-on/off identical initial weights per seed.
-  \item \textbf{QK-norm as specified:} q and k are normalised; $2 \times d_\text{head}$ extra parameters per layer; loss invariant to scaling $W_q, W_k$ with QK-norm (not without).
-  \item \textbf{Logging and reproducibility:} complete run records; same seed $\to$ same losses; divergence stop fires.
-  \item \textbf{Data and metrics:} data preparation round-trips; metrics read the logits the model uses and don't change training; MPS agrees with CPU.
-  \item \textbf{Snapshot tests:} initial loss and logits and a 20-step loss curve, QK on and off.
-  \item \todo{coverage not measured (pytest-cov?); no CI (single developer, one laptop) -- say why}
+  \item \textbf{Isolation:} QK-off is bit-identical to upstream nanoGPT; QK-on and QK-off have identical initial weights per seed.
+  \item \textbf{QK-norm as specified:} q and k are normalised; $2 \times d_\text{head}$ extra parameters per layer; the loss is invariant to scaling $W_q, W_k$ with QK-norm (and not without).
+  \item \textbf{Logging and reproducibility:} complete run records; same seed $\to$ same losses; the divergence stop fires.
+  \item \textbf{Data and metrics:} data preparation round-trips; the metrics read the logits the model uses and do not change training; MPS agrees with CPU.
+  \item \textbf{Snapshot tests:} initial loss and logits, and a 20-step loss curve, QK-norm on and off.
+  \item \textbf{Line coverage} (pytest-cov, 27/11/2026): \path{run.py} 94\%, \path{attn_metrics.py} 100\%, \path{model.py} 61\% (the untested lines are upstream code the experiments do not use, e.g.\ text generation and loading GPT-2 weights), \path{prepare_tinystories.py} 51\% (the download step); 73\% over these four files. \path{train.py} runs as a subprocess and is not measured.
+  \item \todo{no CI (single developer, one laptop): say why that is acceptable}
 \end{itemize}
 
-\section{Use of AI assistance}
-\label{sec:ai-use}
+\section{Ethical and legal considerations}
+\label{sec:ethics}
 \begin{itemize}
-  \item Claude Code (Claude Opus 5.5) for code and tooling, approved by the supervisor 10/11/2026; every session logged (\path{AI-USE-LOG.md}). Design decisions, screening and extraction, interpretation and all text are the author's.
-  \item \you{your declaration; match the wording in the front-matter declaration}
+  \item \textbf{Ethics approval was not required} (confirmed with the supervisors, 27/11/2026): the study has no direct human participants and uses no personal data.
+  \item \textbf{Broader ramifications were still considered.} Contributing to AI development affects people well beyond a study's participants, through how AI is changing work and politics. \you{your argument}
+  \begin{itemize}
+    \item This project: a training-stability finding for $<$100M-parameter models, not a deployed system or a capability jump; the models are trained on synthetic children's stories and not released as a product.
+    \item Small models cut both ways: cheaper, lower energy and on-device (privacy, access), and also cheaper for everyone, misuse included.
+    \item Compute: laptop-scale by design. All runs to date total 476\,s of wall time (Table~\ref{tab:run-index}). \todo{total for the main sweep; energy estimate needs a power figure for the laptop}
+    \item Openness: code, configurations and run logs are public (\url{https://github.com/nik-ie/Masters_Thesis}), so results can be checked, with the same double edge.
+  \end{itemize}
+  \item \textbf{Professional codes.} ACM Code of Ethics (2018): 1.1 ``Contribute to society and to human well-being, acknowledging that all people are stakeholders in computing''; 1.2 ``Avoid harm''; 2.5 ``Give comprehensive and thorough evaluations of computer systems and their impacts, including analysis of possible risks''. BCS Code of Conduct, ``Public interest'': ``have due regard for public health, privacy, security and wellbeing of others and the environment''. \todo{ACM wording is from memory: acm.org blocked automated access, so check it before submission}
+  \item \textbf{Licences:} nanoGPT MIT (kept); TinyStories CDLA-Sharing-1.0; PyTorch and numpy BSD; tiktoken MIT; matplotlib PSF-based; OpenAlex metadata CC0; Semantic Scholar API terms. \todo{repository licence}
+  \item \textbf{Data protection:} no personal data; author names in the literature data are public metadata; API keys are read from the environment and never committed.
+  \item \textbf{Responsible AI within the project:} TinyStories V2 (GPT-4 subset) was generated by GPT-4, so it inherits that model's biases and limits how far results generalise. GenAI use in this project (code and tooling only) is declared in the front matter and logged in \path{AI-USE-LOG.md}.
 \end{itemize}
