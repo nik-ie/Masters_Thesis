@@ -35,6 +35,10 @@ python3 tools/rank.py --save              # copy decisions from the ranked sheet
 ../06-experiments/.venv/bin/python tools/citation_map.py   # citation-map.html (needs numpy)
 ```
 
+Raw API responses are cached in `search/.cache/` (git-ignored, 25 MB), so re-runs give the same
+results. A snapshot of the cache as used for the thesis ships as `search/search-cache-2026-11-27.tar.gz`
+(6.8 MB, 74 responses: searches 28/10/2026, reference lists 12/11/2026; no keys in it). Restore it with `tar -xzf search/search-cache-2026-11-27.tar.gz -C search`.
+
 Semantic Scholar rate-limits unauthenticated use badly. A free key
 (semanticscholar.org/product/api) set as `S2_API_KEY` fixes it.
 
