@@ -44,6 +44,7 @@ to the exact code, but a clean commit is easier to cite.
 
 ```sh
 .venv/bin/python -m pytest      # ~10 s, CPU only, no downloads (pytest comes with `uv sync`)
+.venv/bin/python -m pytest --cov=. --cov-report=term   # with line coverage (pytest-cov)
 ```
 
 What they check:

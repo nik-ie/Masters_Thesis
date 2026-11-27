@@ -42,3 +42,4 @@ __pycache__/
 
 # Node tooling (Mermaid CLI); pnpm-lock.yaml IS tracked
 node_modules/
+.coverage

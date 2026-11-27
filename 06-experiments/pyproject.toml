@@ -12,7 +12,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest==9.2.0"]            # tests/ (used from 10/11/2026)
+dev = [
+    "pytest==9.2.0",      # tests/ (used from 10/11/2026)
+    "pytest-cov==7.1.0",  # coverage report: pytest --cov=. (27/11/2026)
+]
 plots = ["matplotlib==3.11.2"]     # analysis/weight_plot.py, 02-literature/tools/citation_figure.py (27/11/2026)
 
 [tool.uv]
