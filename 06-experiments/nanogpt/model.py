@@ -42,7 +42,7 @@ class CausalSelfAttention(nn.Module):
         self.n_embd = config.n_embd
         self.dropout = config.dropout
         # [thesis] QK-norm: LayerNorm over each head's query and key vectors before the
-        # dot product (the "qk-layernorm" of Dehghani et al. 2023 / Wortsman et al. 2023).
+        # dot product ("qk-layernorm", Wortsman et al. 2023; cf. Dehghani et al. 2023).
         # Off by default, so qk_norm=False is exactly upstream nanoGPT.
         self.qk_norm = config.qk_norm
         if self.qk_norm:

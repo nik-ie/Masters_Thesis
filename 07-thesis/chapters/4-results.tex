@@ -103,7 +103,7 @@ QK-on, LR 1e-3, step 300 & 7--8 & 1.1$\times$ & 1\% & 8--9\% \\\bottomrule
 \end{table}
 \begin{itemize}
   \item At LR 0.1 the growth is spread across most of each matrix, not concentrated in a few weights; $W_v$ grows too.
-  \item QK-norm does not stop $W_q, W_k$ growing; it keeps the growth out of the logits (3--4 orders of magnitude apart with similar weights).
+  \item QK-norm does not stop $W_q, W_k$ growing; it keeps the growth out of the logits (max logits 14--20 vs 8,000--97,100 at step 300, roughly 400--7,000$\times$ apart with similar weight growth). % [corrected 05/12: was "3--4 orders of magnitude"; the low end is ~2.6]
   \item At LR 1e-3 the weights barely move from init.
   \item \you{interpretation}
 \end{itemize}

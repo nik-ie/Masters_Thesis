@@ -6,6 +6,8 @@
 % Cormac's (AI-USE-LOG.md). Red [TODO] = decision or text still needed; blue [Cormac] = your writing.
 % Paragraphs marked [moved from intro] are Cormac's CS6513 prose, moved here 27/11/2026; facts checked
 % against the papers that day and corrected where marked.
+% 05/12/2026 (Claude Code, after Eoin's review): further corrections against the papers, marked
+% [corrected 05/12]; the facts added to bullets carry section/table references to the source.
 
 \chapter{Literature Review}
 \label{chap:lit}
@@ -129,8 +131,8 @@ OLMo~2 applies RMSNorm to the query and key vectors to stop the attention logits
 soft-capping with it, by Qwen3 \citep{qwen3} and by Chameleon \citep{chameleon}.
 
 \begin{itemize}
-  \item Henry et al.: L2-normalise q and k along the head dimension, then scale by a learnable parameter instead of dividing by $\sqrt{d}$.
-  \item ViT-22B: LayerNorm on q and k (``qk-layernorm'') after attention logits grew so large that attention became almost one-hot.
+  \item Henry et al.: L2-normalise q and k along the head dimension, then scale by a learnable parameter instead of dividing by $\sqrt{d}$ (initialised from the training sequence length, Eq.~3). Models of 31--48M parameters (Table~1) on five low-resource translation pairs; +0.928 BLEU on average over the Nguyen and Salazar (2019) baseline \todo{add to bib} ($p<0.01$). Not isolated: the baseline also uses ScaleNorm where theirs uses LayerNorm (Table~2 caption). No learning-rate sweep, no seeds; ``how much linear warmup matters for QKNorm \ldots{} [is a subject] for further investigation'' (\S4).
+  \item ViT-22B: LayerNorm on q and k (``QK normalization''; ``qk-layernorm'' is \citeauthor{wortsman2024}'s name for it) after attention logits grew so large that attention became almost one-hot, ``observed for models with around 8B parameters'' (\S2).
   \item Variants: L2 + learnable scale / LayerNorm / RMSNorm; per-head vs shared weights; before or after RoPE. \todo{which variant this thesis uses and why (Section~\ref{sec:qknorm-impl})}
   \item \you{synthesis: RQ-L1 -- at what scales has it been evaluated?}
 \end{itemize}
@@ -139,16 +141,25 @@ soft-capping with it, by Qwen3 \citep{qwen3} and by Chameleon \citep{chameleon}.
 \label{sec:lit-mechanism}
 
 % [moved from intro]
+% [corrected 05/12: (1) removed "The gradients become vanishingly small": Zhai et al. (Sec. 2) say
+% entropy collapse "tends to introduce high gradient norms rather than vanishing gradients", and
+% Wortsman et al. don't claim vanishing gradients for logit growth. (2) Sun et al. and Gu et al. do not
+% test QK-norm and do not link massive activations or sinks to logit growth or training instability
+% (Gu et al. mention qk-norm once, in related work, as a fix for entropy collapse), so "associate logit
+% growth with" became "describe", and the sentence crediting QK-norm with removing this failure mode
+% was taken out (no cited source tests it). (3) "dominant influence on the key vectors" -> what the
+% papers say: attention concentrates on those tokens; Gu et al.: the first token's keys act as biases.]
 Without QK-norm, the attention logits can grow without bound after training for many steps, causing
-the softmax to produce a near one-hot output. The gradients become vanishingly small, and the
-training loss can spike or diverge, requiring the learning rate to be reduced \citep{zhai2023,
-wortsman2024}. Recent mechanistic studies associate logit growth with ``massive activations'', in
-which a small number of tokens gain extreme-magnitude activations and become the dominant influence on
-the key vectors, forming ``attention sinks'' \citep{sun_massive, attnsink}. QK-norm removes this
-failure mode by preventing the unbounded growth of these vectors.
+the softmax to produce a near one-hot output. The training loss can then spike or diverge, requiring
+the learning rate to be reduced \citep{zhai2023, wortsman2024}. Separate mechanistic studies describe
+``massive activations'', in which a small number of tokens gain extreme-magnitude activations and
+attract a large share of the attention, forming ``attention sinks'' \citep{sun_massive, attnsink}.
+\todo{[Eoin, 05/12] Neither \citet{sun_massive} nor \citet{attnsink} tests QK-norm. Either find a source
+that tests QK-norm against massive activations / sinks (screening), or say the link is untested.}
 
 \begin{itemize}
-  \item Attention entropy collapse as the measurable symptom \citep{zhai2023}.
+  \item Attention entropy collapse as the measurable symptom \citep{zhai2023}. Entropy collapse ``tends to introduce high gradient norms rather than vanishing gradients'' (\citeauthor{zhai2023}, \S2); they treat it as distinct from the large-early-layer-gradient instability (\S4.2).
+  \item Wortsman et al.: logit growth comes from growing query/key norms, ``not due to an increase in their cosine similarity'' (Fig.~E.1). Matches the weight plot in Section~\ref{sec:results-exploratory}.
   \item Activation kurtosis as a secondary measure: QK-norm ``substantially reduces kurtosis'' in \citet{imu1}.
   \item \you{synthesis: RQ-L4 -- do the explanations agree? which metrics follow (max logit, entropy, kurtosis are logged)}
 \end{itemize}
@@ -157,15 +168,22 @@ failure mode by preventing the unbounded growth of these vectors.
 \label{sec:lit-alternatives}
 
 % [moved from intro]
+% [corrected 05/12: z-loss keeps log Z of the output softmax near zero (PaLM Sec. 5), not Z itself.
+% NormFormer is not a logit-control method: its stated motivation is the Pre-LN "gradient magnitude
+% mismatch: gradients at early layers are much larger than at later layers" (abstract); the paper does
+% not discuss attention-logit growth. Moved out of the list rather than reworded as an argument.]
 QK-norm stands among several logit-control techniques: Gemma~2 soft-caps its attention logits with a
-smooth saturating function \citep{softcap}, z-loss keeps the softmax normaliser close to zero to stop
-it drifting \citep{zloss}, and NormFormer adds extra normalisation layers inside each block
-\citep{normformer}. These techniques are frequently studied together, so the effect of QK-norm alone
+smooth saturating function \citep{softcap}, and z-loss keeps the log of the output softmax normaliser
+close to zero to stop it drifting \citep{zloss}. NormFormer adds extra normalisation layers inside each
+block \citep{normformer}, but to correct a mismatch in gradient magnitude between early and later
+layers. \todo{[Eoin, 05/12] Say whether NormFormer stays in this section, as an indirect effect only
+(see bullet).} These techniques are frequently studied together, so the effect of QK-norm alone
 is difficult to observe.
 
 \begin{itemize}
   \item Gemma~2 caps attention logits at 50 and final logits at 30 \citep{softcap}.
-  \item \citet{rybakov2024methods} (830M parameters, one seed) compare QK-norm alone, soft-capping alone, their combination, and QKV-norm and other variants. QK-norm with capping, and QKV-norm, train without divergence at a learning rate 1.5$\times$ higher than QK-norm alone (60e-3 vs 40e-3, adjacent grid points); QK-norm alone has the lowest perplexity.
+  \item NormFormer \citep{normformer}: LayerNorm after self-attention, head-wise scaling of attention outputs, LayerNorm after the first FFN layer; 125M--2.7B. Only logit-related remark: the baseline's ``activations from multiplying the query and key features at layer 0 overflowing the FP16 range. The down scaling of the attention outputs allows NormFormer to avoid this issue'' (\S4.1) -- an indirect effect, not its motivation.
+  \item \citet{rybakov2024methods} (830M parameters; number of seeds not reported, runs share one initialisation seed, \S5) compare QK-norm alone, soft-capping alone, their combination, and QKV-norm and other variants. QK-norm with capping, and QKV-norm, train without divergence at a learning rate 1.5$\times$ higher than QK-norm alone (60e-3 vs 40e-3, adjacent grid points); QK-norm alone has the lowest perplexity, but only just (10.84 vs 10.85 for QKV-norm; reported CI $\pm$0.1, Table~4).
   \item \todo{say which of these conditions this study tests (Section~\ref{sec:design})}
   \item \you{synthesis: RQ-L3 -- how (if at all) does each study isolate QK-norm?}
 \end{itemize}
@@ -177,6 +195,10 @@ is difficult to observe.
 % instabilities; the claim is that instabilities can be predicted from small models, not that
 % behaviour transfers in general; IMU-1 has one author and measures by training loss; Bhatti (2025)
 % studies <=9M parameters and tests RoPE only.]
+% [corrected 05/12: IMU-1's QK-norm row is an isolated ablation against an AdamW + z-loss baseline
+% (Table 5), not run alongside muP, NorMuon and value residuals; one result per row, no seeds or error
+% bars reported. Bhatti's RoPE result is on ~430K-parameter Tiny Shakespeare models (Table 3); the ~9M
+% model is a WikiText-2 run with no technique comparison.]
 The literature on small models is sparse, and what exists is often entangled. \citet{wortsman2024}
 provide a solid methodological template. They show that two instabilities seen in large models can be
 reproduced in small models at high learning rates: attention-logit growth, mitigated by qk-layernorm,
@@ -185,17 +207,23 @@ that an instability can be predicted from small models before it emerges at scal
 an LR sensitivity metric that measures how far a model's final loss deviates from its optimum as the
 learning rate is varied. More recently, in IMU-1, \citet{imu1} found that in a 70M-parameter ablation
 model, QK-norm was the most beneficial of the architectural changes tested, measured by final training
-loss. However, it was tested alongside $\mu$P, NorMuon, value residuals and z-loss.
+loss. However, each ablation is a single reported result, with no seeds or error bars, against a
+baseline that already uses z-loss.
 
 These papers do not stand without objection. \citet{slmtradeoffs} finds that techniques successful in
-large language models do not necessarily transfer to small models: in models of up to $\sim$9M
-parameters, rotary position embeddings slightly underperformed learned position embeddings. Neither
+large language models do not necessarily transfer to small models: in $\sim$430K-parameter
+character-level models trained on Tiny Shakespeare, rotary position embeddings slightly underperformed
+learned position embeddings. Neither
 line of work runs the isolated learning-rate experiment that would settle the question for QK-norm.
+\todo{[05/12] \citet{wortsman2024} do sweep the learning rate with and without qk-layernorm, all else
+fixed (z-loss on by default), so ``neither runs the isolated learning-rate experiment'' needs narrowing:
+say what is missing (threshold per depth, seeds, z-loss off, small models as the object of study).}
 
 \begin{itemize}
-  \item Wortsman et al.: AdamW, learning rates \{3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1\}, models from 2.4M parameters upwards; ``LR sensitivity increases with scale'', with and without qk-layernorm.
-  \item IMU-1: one size (70M), one learning rate (0.002), one depth; optimiser changes gave a larger gain than any architectural change; QK-norm's gain is 0.02 in loss, with no seeds or error bars reported.
-  \item \citet{slmtradeoffs}: single run per setting, Adam at a fixed learning rate of 3e-4; QK-norm not tested.
+  \item Wortsman et al.: AdamW ($\beta$ = 0.9, 0.95; grad clip 1; z-loss 1e-4 and weight decay 1e-4 by default, \S2.1), learning rates \{3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1\}; parameter counts exclude embeddings; smallest model width 256 (no count given; the 2.4M model in Fig.~4 is an example), up to 1.2B (4.8B for the prediction check); ``Both with and without qk-layernorm, LR sensitivity increases with scale'' (\S3.1.1). No seeds or error bars reported.
+  \item Wortsman et al., depth vs width (\S3.2.3, Fig.~7) -- relevant to H3: ``scaling depth increases LR sensitivity at a faster rate than scaling width''. Caveats: depth scaled at width 512, width at 6 layers; at the largest scale, scaling depth gives the lower loss; without qk-layernorm (Fig.~E.2) logit growth ``occurs more frequently at scale regardless of whether width or depth are scaled''.
+  \item IMU-1: one size (70M; 8 layers, width 768), one learning rate (0.002), one depth. Architecture ablations are each against an AdamW baseline with z-loss 1e-4 (Table~5: ``Each row enables a single intervention''); $\mu$P is used in the final recipe (\S3.5) but not stated for the ablations. QK-norm: train loss 3.247 $\to$ 3.227 ($-$0.020; next best $-$0.013). Optimiser changes (NorMuon, cautious WD) gave larger gains, but measured on top of all architectural changes (Table~6), whose baseline values differ from Table~5 (3.250 vs 3.194 for ``all architectural''). One result per row; no seeds, repeats or error bars.
+  \item \citet{slmtradeoffs}: single run per setting, Adam at a fixed learning rate of 3e-4; QK-norm not tested. The RoPE comparison is learned (430,785 params) vs RoPE (414,401 params), test NLL 1.974 vs 2.010 (Table~3), so the two models are not parameter-matched.
   \item Learning-rate transfer and $\mu$P \citep{mup}: why $\mu$P is switched off here (Section~\ref{sec:setup}).
   \item Small-model feasibility: TinyStories \citep{tinystories}; pre-training on a single GPU \citep{cramming}.
   \item \you{synthesis: RQ-L2 -- what is known about dependence on learning rate, depth and size}

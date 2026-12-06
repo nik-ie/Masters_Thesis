@@ -3,6 +3,8 @@
 % and gap; typos, British spelling and citation commands fixed; factual errors corrected against the
 % papers (marked [corrected]); the literature paragraphs moved to Chapter 2 and the method, metrics and
 % data paragraphs to Chapter 3 (marked [moved from intro] there). No new arguments were added.
+% 05/12/2026 (Claude Code, after Eoin's review): further factual corrections, marked [corrected 05/12];
+% points that need a new argument are left as \todo with the checked facts.
 
 \chapter{Introduction}
 \label{chap:intro}
@@ -25,12 +27,21 @@ components the evidence is contradictory. Gaining clarity here is important: sma
 is an active area of research (sample-efficient pre-training, \citealp{imu1}; compute-constrained
 ablations, \citealp{slmtradeoffs}), and choosing the right components matters most when the compute
 budget is tightest.
+\todo{[Eoin, 05/12] QK-norm's small-model benefit is not unestablished: \citet{henry2020} introduced it
+in models of 31--48M parameters (Table~1; four of the five language pairs are $\sim$48M) and report
++0.928 BLEU on average over five low-resource translation pairs ($p<0.01$, bootstrap). Caveats from the
+paper: NMT, not language modelling; their baseline also swaps ScaleNorm for LayerNorm, so QK-norm is
+not isolated; one learning rate, no seeds. Acknowledge it here, and/or say what ``small'' means in this
+thesis (e.g.\ $<$100M decoder-only LMs; total or non-embedding parameters -- decisions.md item~6).}
 
 % [shortened from the CS6513 literature paragraphs; the full versions are in Sections 2.3-2.4]
+% [corrected 05/12: removed "the gradients become vanishingly small". Zhai et al. (Sec. 2) say entropy
+% collapse "tends to introduce high gradient norms rather than vanishing gradients"; Wortsman et al.
+% describe one-hot attention and loss divergence, not vanishing gradients.]
 QK-norm is a modification to the transformer's self-attention step, first proposed by
 \citet{henry2020}. It normalises the query and key vectors before their dot product, so the attention
 logits cannot grow without bound. Without it, the logits can grow until the softmax gives a near
-one-hot output, the gradients become vanishingly small, and the training loss can spike or diverge
+one-hot output, and the training loss can spike or diverge
 \citep{zhai2023, wortsman2024}. Popularised by the 22-billion-parameter ViT-22B \citep{vit22b},
 QK-norm has since become a near-standard component of frontier language models
 (Section~\ref{sec:lit-qknorm}).
@@ -45,22 +56,35 @@ $\mu$P disabled, so that its effects do not mask the behaviour being studied.
 
 % [corrected 27/11/2026 against the papers: Wortsman et al. present qk-layernorm and z-loss as
 % mitigations for two different instabilities, not as a pair; IMU-1 measures QK-norm's benefit by
-% final training loss (kurtosis is secondary) and also uses z-loss; Bhatti (2025) studies models up to
-% ~9M parameters, tests RoPE only, does not test QK-norm or sweep LR, and is not compute-optimal.]
+% final training loss (kurtosis is secondary) and also uses z-loss; Bhatti (2025) tests RoPE only,
+% does not test QK-norm or sweep LR, and is not compute-optimal.]
+% [corrected 05/12: IMU-1 ablates QK-norm in isolation (Table 5: "each row enables a single
+% intervention versus the AdamW baseline"; z-loss 1e-4 is on in all ablations). muP, NorMuon and value
+% residuals were NOT in that run: NorMuon is added later on top of all architectural changes (Table 6),
+% and value residuals are a separate single-intervention row. One number per row; no seeds, repeats or
+% error bars reported. Bhatti's RoPE result is on ~430K-parameter Tiny Shakespeare models (Table 3);
+% the ~9M model is a WikiText-2 run with no technique comparison (Table 2).]
 The evidence on QK-norm in small models has two limitations. First, it is confounded.
 \citet{wortsman2024} show that instabilities seen in large models can be reproduced in small models
 at high learning rates, and that qk-layernorm mitigates one of them (attention-logit growth); but they
 use small models as a proxy for large ones, not as the object of study. \citet{imu1} finds QK-norm the
-most beneficial single architectural change in a 70M-parameter ablation model, but alongside $\mu$P,
-NorMuon, value residuals and z-loss, at a single depth and a single learning rate. Work questioning
+most beneficial single architectural change in a 70M-parameter ablation model, with one reported result
+per condition (no seeds or error bars), with z-loss on, at a single depth and a single learning
+rate. Work questioning
 whether large-model techniques transfer to small models \citep{slmtradeoffs} neither tests QK-norm nor
 sweeps the learning rate. No study isolates the behaviour of QK-norm across learning rates, or asks at
-what model depth it becomes necessary. Second, most of this work relies on expensive GPUs, which makes
+what model depth it becomes necessary.
+\todo{[05/12] Check this sentence against \citet{wortsman2024}: their Fig.~1--2 sweep the learning rate
+with and without qk-layernorm, all else fixed (z-loss 1e-4 on by default, Sec.~2.1), and Fig.~7/E.2
+scale depth and width with and without it. Say precisely what they don't do (e.g.\ locate a threshold
+learning rate per depth; seeds -- none reported; z-loss off; models as the object of study).}
+Second, most of this work relies on expensive GPUs, which makes
 it hard to reproduce; a laptop-reproducible study is a worthwhile contribution on its own.
 
 \todo{The CS6513 intro argued that the two literatures ``disagree at effectively the same scale''.
-\citet{slmtradeoffs} studies models of up to $\sim$9M parameters and tests only RoPE (not RMSNorm or
-grouped-query attention), so that argument no longer holds as written: restate the tension, or drop it.}
+\citet{slmtradeoffs} tests only RoPE (not RMSNorm or grouped-query attention), on $\sim$430K-parameter
+character-level models trained on Tiny Shakespeare (its $\sim$9M model is a WikiText-2 run with no
+technique comparison), so that argument no longer holds as written: restate the tension, or drop it.}
 
 \section{Aim and objectives}
 \label{sec:objectives}
@@ -102,6 +126,11 @@ model depths) a small language model benefits from it.
     H3 & The learning rate at which QK-norm becomes necessary falls as model depth increases. & \todo{} \\\bottomrule
   \end{tabularx}
 \end{table}
+\todo{[Eoin, 05/12] Motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR
+sensitivity at a faster rate than scaling width''. Caveats they state: depth scaled at width 512, width
+scaled at 6 layers; at the largest scale they test, scaling depth gives the lowest loss; without
+qk-layernorm (Fig.~E.2) ``the attention logit growth instability occurs more frequently at scale
+regardless of whether width or depth are scaled''; no seeds or error bars reported.}
 
 \section{Contributions}
 \begin{itemize}

@@ -56,7 +56,7 @@ depends on most:
 | zhai2023 | Zhai et al. 2023, *Preventing Attention Entropy Collapse* (ICML) | mechanism |
 | wortsman2024 | Wortsman et al. 2023, *Small-scale proxies for large-scale Transformer training instabilities* | closest method template (LR-sensitivity) |
 | imu1 | Grigorev 2026, *IMU-1* | closest small-scale evidence (70M) |
-| stability2024 | Rybakov, Chrzanowski, Dykas, Xue et al. 2024, *Methods of improving LLM training stability* (arXiv:2410.16682) | QK-norm → 1.5× LR before divergence |
+| stability2024 | Rybakov, Chrzanowski, Dykas, Xue et al. 2024, *Methods of improving LLM training stability* (arXiv:2410.16682) | QK-norm + softmax capping (or QKV-norm) → 1.5× the LR QK-norm alone tolerates before divergence (830M) |
 
 Authors of all six seeds checked against arXiv (28/10/2026).
 
