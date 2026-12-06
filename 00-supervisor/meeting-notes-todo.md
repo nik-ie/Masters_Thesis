@@ -24,6 +24,47 @@ These need you. Anything Claude can do has been done (see the status tables).
 | Install Zotero + Better BibTeX, import the bib; upload `07-thesis/` to Overleaf if wanted | Eoin's email | `07-thesis/README.md` |
 | Forward Chris's AI-use approval to Eoin | Meeting 2 | `AI-USE-LOG.md` |
 | Send things to read early | Meeting 1 | |
+| Act on Eoin's interim review (rewrite gap, H3 motivation, timeline dates, risk L/I, rewrite scaffold text) | Eoin's review email | table under that email below |
+
+---
+
+## Eoin O'Brien: interim review email (received by 05/12/2026)
+
+> Hi Cormac,
+>
+> First things first, definitely include a risk register, dated timeline, progress table vs the plan, and a note on where the screening for the lit review and pre-registration stand.
+>
+> Addressing the TODOs will clear up most of the problems with the draft as-is, like missing sections and so on.
+>
+> There are some citation issues worth cleaning up or clarifying before submission:
+>
+> - §2.4: neither Sun et al. nor Gu et al. tests QK-norm. Are you sure you have the right citations there?
+> - IMU-1: Check whether QK-norm was ablated in isolation or alongside the other elements you mention. The wording in the draft is a little ambiguous as to whether they were "alongside" in the sense of being in the same paper or the same experimental step. I don't see seeds or error bars in the paper though, so definitely critique it along those lines. Looks like a single run.
+> - Bhatti: the RoPE result comes from models of about 430K parameters on TinyShakespeare, not "up to ~9M". The 9M model is from a different experiment, I think?
+> - Zhai et al.: they report high gradient norms, not vanishing ones. Wortsman et al. doesn't support this either (from my most recent skim, at any rate).
+> - NormFormer: it addresses gradient-magnitude mismatch, so it isn't (strictly speaking) a logit-control method. Worth clarifying that it's an indirect effect, not the primary motivation for its use.
+> - Gap framing: Henry et al. (2020) showed QK-norm helping at about 48M parameters, in NMT. Acknowledge this rather than saying the small-model benefit is unestablished, and/or constrain/reference your definition of what counts as a small model.
+> - H3: Wortsman et al. find that depth raises LR sensitivity faster than width does (with caveats). That's directly relevant to H3 and worth citing to motivate it.
+>
+> On the GenAI declaration, the AI-use log says no report prose was AI-written, but some the chapter bullets were Claude-drafted according to the file headers. Rewrite any of the generated prose that remains (or declare that use).
+>
+> Best regards,
+> Eoin
+
+| Point | Status (05/12) | Yours to do |
+|---|---|---|
+| Risk register | table in interim §11 | likelihood / impact |
+| Dated timeline | table in interim §14 | fill target dates |
+| Progress table vs plan | added to interim §9 (from `timeline.md`) | the candid account |
+| Screening / pre-reg status note | facts added to interim §9 | when each will be done |
+| §2.4 Sun / Gu | confirmed: neither tests QK-norm; claim narrowed, unsupported sentence removed | find a source or say the link is untested |
+| IMU-1 | confirmed isolated (Table 5, AdamW + z-loss baseline); wording fixed; no seeds/error bars noted | the critique |
+| Bhatti | confirmed ~430K, Tiny Shakespeare; 9M = WikiText-2, no technique test; fixed | restate or drop the "tension" (decision 4) |
+| Zhai / Wortsman gradients | confirmed; "vanishing" removed (Ch1, Ch2) | — |
+| NormFormer | confirmed (gradient mismatch; only FP16 q·k overflow remark, §4.1); fixed | keep it in §2.5 or not |
+| Gap / Henry | confirmed 31–48M; also Wortsman sweeps LR with/without qk-layernorm | decision 4b; rewrite gap |
+| H3 / Wortsman depth | confirmed §3.2.3, Fig. 7, with caveats | cite it in your H3 motivation |
+| GenAI declaration | log Scope corrected; statements in drafts fixed | rewrite scaffold text or declare it |
 
 ---
 

@@ -26,11 +26,21 @@ Legend: 🔒 blocks the pilot or sweep · 📝 needed for the write-up · ⚙️
 Five candidates are in Ch1 §1.3 (finish the review, commit the pre-registration, run the grid, report max stable LR and LR sensitivity per depth, release everything). Options: keep all five; merge 2–3 ("run the pre-registered grid"); add one for the mechanism metrics if those become a result. Objectives should be checkable at the end.
 
 ### 4. The gap argument after the Bhatti (2025) correction 📝 **(new from the fact-check)**
-The CS6513 intro said the two literatures "disagree at effectively the same scale" (70M). Checked 27/11: Bhatti studies ≤9M parameters, tests only RoPE (not RMSNorm or GQA), at one fixed LR, with no compute-optimal budget.
+The CS6513 intro said the two literatures "disagree at effectively the same scale" (70M). Checked 27/11: Bhatti tests only RoPE (not RMSNorm or GQA), at one fixed LR, with no compute-optimal budget. **Corrected 05/12 (Eoin):** the RoPE result is on ~430K-parameter character-level Tiny Shakespeare models (Table 3: 430,785 vs 414,401 params, not matched); the ~9M model is a WikiText-2 run with no technique comparison.
 - **A. Drop the "disagreement" framing.** The gap stands on its own: no study isolates QK-norm across LRs or depths.
-- **B. Restate it as a scale tension:** at ≤9M a large-model technique (RoPE) did not help; at 70M QK-norm was the biggest architectural gain (IMU-1). Your study sits between and isolates one component.
+- **B. Restate it as a scale tension:** at ~430K a large-model technique (RoPE) did not help; at 70M QK-norm was the biggest architectural gain (IMU-1). Your study sits between and isolates one component.
 - **C. Find a better counter-paper** during screening (e.g. a ≥10M study where a large-model component fails) and cite that instead.
 - *Where it lands:* Ch1 §1.2 (marked `\todo`), Ch2 §2.6.
+
+### 4b. What "small" means, and the gap after Henry et al. and Wortsman et al. 📝 **(new, Eoin 05/12)**
+Checked against the papers 05/12:
+- Henry et al. (2020): QK-norm introduced in 31–48M-parameter NMT models; +0.928 BLEU mean over 5 pairs. Baseline also swaps ScaleNorm→LayerNorm (not isolated); no LR sweep; no seeds.
+- Wortsman et al. (2024): LR sweeps with and without qk-layernorm, everything else fixed (z-loss 1e-4 on by default), from width-256 models up; depth vs width scaled with and without it. No seeds or error bars.
+So "no study isolates QK-norm across learning rates" is too strong. Options:
+- **A. Define small** (e.g. <100M decoder-only LMs, non-embedding count; ties to item 6) and say Henry is NMT, not LM.
+- **B. Narrow the gap** to what neither does: a threshold LR per depth; seeds; z-loss off; small models as the object of study, not a proxy.
+- **C. Both.**
+- *Where it lands:* Ch1 §1.1–1.2 and Ch2 §2.6 (`\todo`s), interim §3.
 
 ---
 
@@ -39,7 +49,7 @@ The CS6513 intro said the two literatures "disagree at effectively the same scal
 ### 5. QK-norm variant 🔒
 | Option | Used by | Notes |
 |---|---|---|
-| **LayerNorm on q, k** (current code) | ViT-22B, Wortsman et al., Chameleon | Matches the method template exactly; mean-centres; already built and tested |
+| **LayerNorm on q, k** (current code) | Wortsman et al., Chameleon; ViT-22B but **without centring or bias** (§2: "all LayerNorms were applied without bias and centering") | Matches the method template; mean-centres (unlike ViT-22B); already built and tested |
 | **RMSNorm on q, k** | OLMo 2 | Closest to modern LMs; no mean-centring; small code change + re-test |
 | **L2 + learnable scale** (no 1/√d) | Henry et al. (origin) | Different temperature behaviour; furthest from current practice |
 
