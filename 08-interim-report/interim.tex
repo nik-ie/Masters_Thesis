@@ -1,0 +1,468 @@
+% Interim report (due 1 Dec 2026) -- SCAFFOLD.
+% Bullet points drafted with Claude Code (27/11/2026) from the repo and from Cormac's dictated notes
+% (00-supervisor/interim-author-notes.md, interim-report-inputs.md). Structure follows the brief
+% (00-supervisor/interim-brief.md). It shows WHERE each point goes; the prose, arguments and decisions
+% are Cormac's to write (AI-USE-LOG.md). Red [TODO] = decision or text still needed.
+% 05/12/2026 (Claude Code, after Eoin's review): cited facts checked against the papers and corrected;
+% plan-vs-actual and status tables added from timeline.md and the repo (facts only). Logged in AI-USE-LOG.md.
+% Build: ./build.sh  (uses ../07-thesis/references.bib and the figures in the repo)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{natbib}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=3pt}
+\graphicspath{{../07-thesis/figures/}{../07-thesis/figures/diagrams/}{../06-experiments/analysis/figures/}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\you}[1]{\textcolor{blue}{[Cormac: #1]}}
+% Include a figure if it has been rendered, else a placeholder box saying how to make it.
+\newcommand{\maybefig}[3]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}%
+  {\fbox{\parbox{0.8\textwidth}{\centering\small Not rendered yet: #3}}}}
+
+\title{When Does a Small Language Model Need QK-Norm?\\[0.3em]
+  \large An Isolated Learning-Rate Characterisation of Query--Key Normalisation at $<$100M Parameters\\[0.6em]
+  \normalsize MSc Dissertation Interim Report}
+\author{Cormac Shannon (23366303)}
+\date{\todo{date} \quad\textcolor{red}{SCAFFOLD -- bullet points to be rewritten}}
+
+\begin{document}
+\maketitle
+
+% =====================================================================================================
+\section*{1\quad Administrative details}
+\noindent\begin{tabularx}{\textwidth}{@{}lX@{}}
+Working title & When Does a Small Language Model Need QK-Norm? \\
+Proposal title (CS6513) & When Does a Small Model \emph{Need} QK-Norm? A reproducible, isolated learning-rate characterization of Query--Key Normalization at $<$100M parameters \\
+Student & Cormac Shannon, 23366303 \\
+Programme & MSc Immersive Software Engineering \\
+Supervisors & Chris Exton (Chris.Exton@ul.ie), Eoin O'Brien (eoin@eoin.ai) \\
+Repository & \url{https://github.com/nik-ie/Masters_Thesis} (public mirror of git.nik.ie) \\
+Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and appendices}
+\end{tabularx}
+
+\begin{itemize}
+  \item Title change since the proposal: ``Small Model'' $\to$ ``Small Language Model''. \todo{one line on why, and whether the subtitle stays}
+\end{itemize}
+
+% =====================================================================================================
+\section*{2\quad Abstract} % 150-250 words
+\begin{itemize}
+  \item Start from the submitted CS6513 abstract (\path{07-thesis/frontmatter/abstract.tex}, $\sim$60 words): problem + aim.
+  \item Add (brief asks for approach so far + progress/preliminary results):
+  \begin{itemize}
+    \item lit review: protocol, 2,127 records from logged searches + snowballing from 6 seeds, 480 to screen, ranked for screening
+    \item apparatus: nanoGPT + TinyStories, QK-norm as one on/off switch (QK-off proven identical to upstream), every run logged with commit SHA, 33 tests
+    \item preliminary (exploratory, 1 seed, 16M params): at LR 0.1 without QK-norm, attention logits reach $\sim$97,000 vs $\le$20 with it
+    \item next: pre-registration $\to$ pilot $\to$ LR $\times$ depth $\times$ seed sweep
+  \end{itemize}
+  \item \you{write 150--250 words}
+\end{itemize}
+
+% =====================================================================================================
+\setcounter{section}{2} % numbering follows the brief: 1 admin, 2 abstract, 3 introduction ...
+\section{Introduction and problem statement}
+\emph{Brief: much shorter than the final introduction.} Source: \path{07-thesis/chapters/1-introduction.tex} (CS6513 intro).
+\begin{itemize}
+  \item \textbf{Domain:} modern LMs are built from many add-on components (RoPE, RMSNorm, GQA, SwiGLU, QK-norm), most validated at large scale.
+  \item \textbf{QK-norm:} normalises queries and keys before the dot product so attention logits can't grow without bound \citep{henry2020}; popularised for stability at 22B \citep{vit22b}.
+  \item \textbf{What's known:} QK-norm helps stability, especially at high learning rates \citep{wortsman2024, rybakov2024methods}; top single architectural win in 70M ablations \citep{imu1}.
+  \item \textbf{Gap:} no dense LR-sensitivity measurement of \emph{isolated} QK-norm at 10--100M; how the LR at which it becomes necessary moves with depth is uncharted. Small-scale evidence is patchy and uses looser metrics.
+  \todo{[Eoin] acknowledge \citet{henry2020}: QK-norm helped at 31--48M parameters in low-resource NMT (+0.928 BLEU mean; not isolated, one LR, no seeds); and/or define ``small''. Also \citet{wortsman2024} already sweep LR with and without qk-layernorm in small models (z-loss on, no seeds): say what is still missing.}
+  \item \textbf{Who is affected / why it matters:} the field is moving to small models (on-device, cost, energy, reproducibility). Small-model builders need a concrete rule: ``below this LR you can skip it; above it you can't''.
+  \item \todo{cite Rybakov et al.\ (2024) properly and say which variant this study tests (QK-norm alone vs + softmax capping)}
+\end{itemize}
+
+% =====================================================================================================
+\section{Aims, objectives and research questions}
+\begin{itemize}
+  \item \textbf{Aim:} characterise when (at which learning rates and depths) isolated QK-norm becomes necessary for training stability in $<$100M-parameter LMs.
+  \item \textbf{Research questions} (draft, from the research notebook; supervisor: ask ``how'', not ``if''):
+  \begin{description}[leftmargin=3em]
+    \item[RQ1] At $<$100M parameters, does isolated QK-norm improve training convergence and raise the maximum stable learning rate?
+    \item[RQ2] At what learning rate does it become necessary?
+    \item[RQ3] How does that threshold shift with model depth?
+  \end{description}
+  \todo{keep or switch to the ``how'' rewrite in protocol.md \S1; explain any change since the proposal}
+  \item \textbf{Hypotheses:} H1 QK-norm's effect is LR-conditional (negligible at low LR, decisive at high LR); H2 it raises the max stable LR and lowers LR-sensitivity; H3 the threshold LR falls as depth increases. \todo{map H $\to$ RQ} \todo{[Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)}
+  \item \textbf{Pre-registration:} hypotheses, definitions, analysis plan and \emph{predictions} written and committed before the main runs (\path{06-experiments/preregistration.md}); the commit timestamp proves when. Shows results weren't fitted to the hypotheses (supervisor, meeting 3).
+  \begin{itemize}
+    \item \todo{predictions for H1, H2, H3, mechanism (all empty)}
+    \item \todo{success criteria: ``supported if / not supported if'' per hypothesis}
+  \end{itemize}
+  \item \textbf{Objectives} (candidates, measurable): \todo{choose and word}
+  \begin{enumerate}[label=O\arabic*]
+    \item Complete the literature review through screening and full-text extraction.
+    \item Fix and commit the pre-registration before the main sweep.
+    \item Run QK on/off $\times$ LR grid $\times$ depths $\times$ seeds.
+    \item Report max stable LR and LR-sensitivity per depth, QK on vs off.
+    \item Release code, configs and run logs so every number re-runs.
+  \end{enumerate}
+\end{itemize}
+
+% =====================================================================================================
+\section{Literature and technology review (progress to date)}
+\subsection{Method}
+\begin{itemize}
+  \item Pared-down SLR \citep{xiao2019guidance} + forward/backward snowballing \citep{wohlin2014snowballing}. Protocol: \path{02-literature/protocol.md}; one-page version for supervisors.
+  \item 4 ``how'' review questions (RQ-L1..L4): how QK-norm is evaluated and at what scales; how benefits depend on LR/depth/size; how studies isolate it from confounds; how authors explain why it works.
+  \item \textbf{Every step is a script + a log} (supervisor, meeting 4: mention the scripts, helps in defence and review):
+\end{itemize}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}XlX@{}}\toprule
+Step & Script (\path{02-literature/tools/}) & Output \\\midrule
+Keyword search, OpenAlex + arXiv & \path{search.py} & results CSV + row in \path{search-log.csv} \\
+Snowballing, Semantic Scholar & \path{s2.py} refs / cites & results CSV + log row \\
+De-duplicate, date + keyword filters & \path{merge.py} & \path{screening.csv} \\
+AI first-pass suggestion & \path{ai_first_pass.py} & separate \path{ai_proposal} column \\
+Citation graph + attributes & \path{citation_graph.py} & \path{paper-attributes.csv}, \path{citation-edges.csv} \\
+Rank for screening & \path{rank.py} & \path{screening-ranked.csv} \\
+Map / figure & \path{citation_map.py}, \path{citation_figure.py} & interactive map, Fig.~\ref{fig:graph} \\
+BibTeX & \path{arxiv2bib.py}, \path{candidates2bib.py} & \path{references.bib} \\\bottomrule
+\end{tabularx}\end{center}
+\begin{itemize}
+  \item Reproducible: query strings, dates and hit counts logged; API responses cached so searches re-run identically; the cache ships with the repo (\path{search/search-cache-2026-11-27.tar.gz}, 74 responses).
+  \item LLM assistance in the review, and the papers that back it: GenAI ``cannot be relied upon to perform unsupervised systematic reviews''; researchers ``remain responsible for the SLR'' \citep{kitchenham2026guest}; caution on LLM screening accuracy \citep{khraisha2024llm}; LLM help with search strings \citep{wang2023chatgpt}. \you{why this level of use is defensible}
+\end{itemize}
+
+\subsection{Progress}
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Stage & Count \\\midrule
+Logged searches / snowball steps (5 OpenAlex, 2 arXiv, 12 Semantic Scholar) & 19 \\
+Unique records after de-duplication (the domain) & 2,127 \\
+\quad dropped: before 2020 (QK-norm introduced Oct 2020) & 129 \\
+\quad dropped: keyword filter & 1,518 \\
+To title/abstract screening: QK-norm set + LLM-for-review set & 237 + 243 \\
+Human screening decisions & \textbf{0} \\
+Extraction table: candidate rows / annotated & 58 / \textbf{0} \\
+Snowball iterations & 1 of $\ge$2 \\\bottomrule
+\end{tabular}\end{center}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\textwidth]{citation-graph.pdf}
+\caption{In-corpus citation graph: 1,968 of 2,127 papers linked by 14,392 citations; seeds labelled. \todo{caption}}
+\label{fig:graph}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Seeds (the foundational 6):} \citet{henry2020} (origin); \citet{vit22b} (popularised, 22B); \citet{zhai2023} (entropy collapse mechanism); \citet{wortsman2024} (closest method template: LR-sensitivity); \citet{imu1} (closest small-scale evidence: QK-norm ablated alone at 70M, one LR, one result per row, no seeds or error bars); \citet{rybakov2024methods} (830M: QK-norm + softmax capping, or QKV-norm, trains at 1.5$\times$ the LR that QK-norm alone tolerates).
+  \item \textbf{The titans:} most-cited papers in the corpus, mostly reached by backward snowballing; background, not search results. E.g.\ \citet{vaswani2017attention} (202,694 citations; cited by 778 papers in the corpus). \todo{which others to name: Adam, ViT, CLIP, BatchNorm ...}
+  \item \textbf{Ranking the 480 for screening} (\path{02-literature/ranking.md}): 6 methods (in-corpus citations, PageRank, seed links, number of sources, citations/year, topic keywords) $\to$ weighted mean of percentiles, one vote each for centrality, seed closeness, impact, topic. Orders the screening, doesn't decide inclusion.
+  \begin{itemize}
+    \item check: seeds rank 1--4, 27, 52; 23 of 33 AI ``include'' suggestions fall in the top 50
+  \end{itemize}
+  \item \textbf{Themes} for the final review \todo{confirm}: QK-norm and variants (LayerNorm / L2 + scale / RMSNorm); alternatives (softmax capping, z-loss, $\mu$P); mechanism (logit growth, entropy collapse, sinks, massive activations); small-scale proxy studies; LLMs in literature reviews.
+  \item \textbf{Remaining:} screening (480), snowball iteration 2, full-text extraction, ``how my study differs'' for each close paper, RQ revisit.
+\end{itemize}
+
+\subsection{Technology choices}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}\toprule
+Choice & Alternatives & Why (facts) \\\midrule
+nanoGPT \citep{nanogpt}, vendored & HF Transformers, litGPT, OLMo & small, readable; QK-off proven bit-identical to upstream; change is 32 lines \\
+TinyStories \citep{tinystories} & OpenWebText, FineWeb & small models learn fluent text on it; fits a laptop \\
+GPT-2 BPE & small TinyStories tokenizer & standard; but $\sim$13M of 16M spike params are embeddings \todo{decide} \\
+LayerNorm QK-norm & L2 + learnable scale \citep{henry2020}; RMSNorm \citep{olmo2} & as in \citet{wortsman2024}; \citet{vit22b} use LayerNorm without centring or bias \todo{decide} \\
+M4 Pro, PyTorch MPS, fp32 & cloud GPU & free, always available; $\sim$0.29\,s/step at 4$\times$256 \\
+OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API; S2 search rate-limited \\\bottomrule
+\end{tabularx}\end{center}
+\you{critical comparison in your words}
+
+% =====================================================================================================
+\section{Requirements and scope}
+\begin{itemize}
+  \item Brief's FR/NFR framing fits loosely: this pins down the behaviour of a technique for researchers, not a system.
+  \item \textbf{Personas:} ML researchers; LLM developers building small models who need a learning-rate rule.
+  \item \textbf{Functional requirements = concrete answers per hypothesis:} H1 on/off difference at low vs high LR; H2 max stable LR on vs off + LR-sensitivity; H3 threshold LR per depth. \todo{make concrete via the pre-reg definitions}
+  \item \textbf{Performance:} QK-norm is \emph{added on top of} the existing pre-LN LayerNorms (two extra LayerNorms per layer, on q and k). Spike config: +512 params on 16.03M (0.003\%); $\sim$+2\% wall time (single runs, not a benchmark).
+  \item \textbf{Scalability:} per-vector normalisation, linear in width; attention is quadratic in sequence length, so QK-norm's share should shrink with model size (analytical, not measured).
+  \item \textbf{Usability:} one switch (\path{qk_norm=True}). \textbf{Security:} not affected.
+  \item \textbf{Requirements of the experiment apparatus:} QK-norm toggles with nothing else changing; every run logged (config, commit SHA + diff, data checksums, hardware, metrics, outcome); divergence stop; reproducible (same seed $\to$ same loss); fits a laptop budget ($\sim$1--1.5\,h/run).
+  \item \textbf{In scope:} decoder-only LMs $<$100M; isolated QK-norm on/off; dense LR grid; depth; seeds; TinyStories.
+  \item \textbf{Out of scope} \todo{confirm}: $>$100M; other datasets; $\mu$P; optimiser changes; mixed precision; variant comparison; softmax-capping arm (open).
+  \item \textbf{How gathered:} RQs $\to$ protocol $\to$ supervisor meetings (Appendix) $\to$ method template from \citet{wortsman2024}.
+\end{itemize}
+
+% =====================================================================================================
+\section{Methodology and development approach}
+\subsection{Research design}
+\begin{itemize}
+  \item Controlled experiment, one independent variable (QK-norm on/off), crossed with LR grid $\times$ depth $\times$ seeds; everything else fixed.
+  \item \textbf{Method template: \citet{wortsman2024}} -- reproduce large-scale instabilities (attention-logit growth, output-logit divergence) in small models; dense LR sweeps across sizes; summarise each sweep with \textbf{LR-sensitivity} $\mathbb{E}_{\eta\in[a,b]}[\min(\ell(\eta),\ell_0)-\ell^*]$ (their \S2.2; adopted in the pre-registration). \todo{how this study differs}
+  \item Pre-registered definitions still to fix: diverged; max stable LR; LR-sensitivity range; ``becomes necessary''; convergence speed; depths; LR grid ($\sim$10 log-spaced points, 3e-4..3e-1); seeds ($\ge$2); steps per run; held-fixed settings (AdamW 0.9/0.95, wd 0.1, cosine, grad clip 1.0, fp32); mechanism metrics; conditions compared.
+  \item Spike finding that shaped this: at LR 0.1 QK-off was clearly worse but did \emph{not} diverge (grad clipping kept loss finite) $\to$ ``diverged'' needs a threshold definition, not just NaN.
+  \item Analysis plan: final val loss vs LR (log axis), QK on/off, panel per depth, seeds as points; divergence counts per cell. \todo{statistics or descriptive + seed spread}
+  \item Exploratory work kept separate and labelled (\path{06-experiments/analysis/}).
+\end{itemize}
+\subsection{Development approach}
+\begin{itemize}
+  \item Git from 28/10/2026 (14 commits to 14/11); upstream nanoGPT committed unmodified first, every change marked \texttt{[thesis]}.
+  \item ``Commit before running'': \path{run.py} records the SHA and saves a diff if the tree is dirty.
+  \item Testing: pytest, 33 tests incl.\ snapshot tests (Section~\ref{sec:testing}). No CI \todo{why: single developer, laptop}.
+  \item Environment pinned (\path{pyproject.toml} + \path{uv.lock}, Python 3.12 via uv); data SHA-256 recorded.
+  \item Project management: meeting notes + status tables (\path{00-supervisor/}), timeline.
+  \item AI assistance: Claude Code (Claude Opus 5.5) for code and tooling, approved by supervisor 10/11/2026, every session logged in \path{AI-USE-LOG.md}. It also drafted this bullet scaffold and checked cited facts against the papers. \todo{[Eoin] rewrite all scaffold text in your words before submission, or declare it}
+  \item Ethics approval: not required (Section~\ref{sec:ethics}).
+\end{itemize}
+
+% =====================================================================================================
+\section{Design and architecture}
+\begin{itemize}
+  \item Overview: three strands (literature, experiments, writing), joined by the pre-registration; human decision points marked (Fig.~\ref{fig:overview}).
+  \item Key decisions + rationale:
+  \begin{itemize}
+    \item QK-norm as one config flag; QK-off = upstream bit for bit; QK-on/off identical initial weights per seed (tested) -- what ``isolated'' rests on.
+    \item Variant: LayerNorm over head dim, no bias, weights shared across heads, $1/\sqrt{d}$ kept. \todo{confirm vs L2+scale / RMSNorm}
+    \item Mechanism metrics read-only on a fixed validation batch, no RNG use $\to$ training unchanged (tested).
+    \item Divergence stop to save compute; logged as status \texttt{diverged}.
+    \item Logs as JSON/JSONL + one CSV index (supervisor, meeting 1).
+  \end{itemize}
+  \item Open decisions $\to$ resolved in the pre-registration after the pilot: variant, tokenizer/param reporting, depths, LR grid, seeds, step budget, capping arm.
+  \item No deployment diagram: nothing is deployed; everything runs on one laptop.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\maybefig{1-project-overview.pdf}{\textwidth}{\path{07-thesis/figures/diagrams/1-project-overview.mmd}}
+\caption{Project overview. \todo{caption}}\label{fig:overview}
+\end{figure}
+\begin{figure}[htbp]\centering
+\maybefig{2-literature-pipeline.pdf}{0.85\textwidth}{\path{07-thesis/figures/diagrams/2-literature-pipeline.mmd}}
+\caption{Literature pipeline with counts. \todo{caption}}\label{fig:litpipe}
+\end{figure}
+\begin{figure}[htbp]\centering
+\maybefig{3-experiment-pipeline.pdf}{\textwidth}{\path{07-thesis/figures/diagrams/3-experiment-pipeline.mmd}}
+\caption{Experiment pipeline. \todo{caption}}\label{fig:exppipe}
+\end{figure}
+\begin{figure}[htbp]\centering
+\maybefig{4-run-sequence.pdf}{0.9\textwidth}{\path{07-thesis/figures/diagrams/4-run-sequence.mmd}}
+\caption{UML sequence of one logged run. \todo{caption}}\label{fig:seq}
+\end{figure}
+\begin{figure}[htbp]\centering
+\maybefig{5-model-class.pdf}{0.9\textwidth}{\path{07-thesis/figures/diagrams/5-model-class.mmd}}
+\caption{UML class diagram of the model; \texttt{[thesis]} changes marked. \todo{caption}}\label{fig:class}
+\end{figure}
+\begin{figure}[htbp]\centering
+\maybefig{6-data-model.pdf}{0.9\textwidth}{\path{07-thesis/figures/diagrams/6-data-model.mmd}}
+\caption{Data model (ER) of the files the project produces. \todo{caption}}\label{fig:er}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Layer & Choice & Version \\\midrule
+Language & Python & 3.12 (uv); literature tools stdlib only \\
+ML framework & PyTorch, MPS, fp32 & 2.15.0 \\
+Model & nanoGPT (vendored, MIT) & upstream \texttt{3adf61e}, +32/$-$4 lines \\
+Tokenizer & GPT-2 BPE (tiktoken) & 0.14.0 \\
+Numerics / plots & numpy, matplotlib & 2.5.4, 3.11.2 \\
+Testing & pytest & 9.2.0 \\
+Data & TinyStories V2 (GPT-4 subset) & CDLA-Sharing-1.0 \\
+Literature APIs & OpenAlex, arXiv, Semantic Scholar & cached \\
+Writing & LaTeX (UL template), Harvard & \\
+AI assistant & Claude Code, Claude Opus 5.5 & sessions logged \\
+Hardware & Apple M4 Pro & \\\bottomrule
+\end{tabular}\end{center}
+
+% =====================================================================================================
+\section{Implementation progress to date}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Xll@{}}\toprule
+Item & Status & Date \\\midrule
+Literature protocol (+ one-page) & draft done & 28/10 \\
+Searches + snowball iteration 1 (19 steps, 2,127 records) & done & 28/10 \\
+Screening tooling + AI first pass & done & 28/10 \\
+Bibliography (74 entries) + citation check of CS6513 paper (9 errors found) & done & 28/10--27/11 \\
+Citation graph, attribute table, map, figure, ranking & done & 12/11--27/11 \\
+Screening decisions & \textbf{0 / 480} & -- \\
+Extraction annotations & \textbf{0 / 58} & -- \\
+nanoGPT vendored + \texttt{qk\_norm} flag & done & 28/10 \\
+TinyStories prep with checksums & done & 28/10 \\
+Run logging + divergence stop & done & 28/10 \\
+Tech spike: 4 runs + stop test & done & 28/10 \\
+Test suite (33, incl.\ snapshots) & done & 10/11 \\
+Mechanism metrics (max logit, entropy, kurtosis) & done & 10/11 \\
+Large-logit probe; logit/weight plot (exploratory) & done & 12/11, 27/11 \\
+LaTeX thesis skeleton & done & 10/11 \\
+Pre-registration & draft v0.1; decisions + predictions open & -- \\
+Pilot run at full size & not started & -- \\
+Main sweep & not started & -- \\\bottomrule
+\end{tabularx}\end{center}
+\begin{itemize}
+  \item Code: experiments 830 lines + 495 lines of tests; literature tools 1,341 lines; changes to upstream nanoGPT +32/$-$4 lines.
+  \item \textbf{Against the plan} (Eoin: include a progress table vs the plan): \you{account for this candidly; brief asks for it}
+\end{itemize}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Xlll@{}}\toprule
+Item & Planned (\path{timeline.md}) & Actual & Status \\\midrule
+Tech spike (nanoGPT + TinyStories, logging) & after lit review & 28/10 & done, early \\
+Test suite + mechanism metrics & not in plan & 10/11 & done, early \\
+Screening decisions (480) & 10--16 Nov & -- & 0 / 480, behind \\
+Snowball round-2 seeds chosen & 10--16 Nov & -- & not started \\
+Full-text extraction (\texttt{*} papers first) & 17--23 Nov & -- & 0 / 58, behind \\
+Pre-registration decisions + commit & 17--23 Nov & -- & draft v0.1, behind \\
+Pilot run at full size & 24--30 Nov & -- & not started, behind \\
+Interim report & 1 Dec & \todo{date sent} & \\\bottomrule
+\end{tabularx}\end{center}
+\begin{itemize}
+  \item \textbf{Where screening and the pre-registration stand} (Eoin): screening -- 480 records ranked, AI first pass in a separate column (33 + 6 ``include'' suggestions), 0 human decisions; cut-off rule open (\path{decisions.md} item 13). Pre-registration -- draft v0.1 in \path{06-experiments/preregistration.md}, not committed as final; open: variant, parameter count/tokeniser, held-fixed settings, grid, definitions, predictions + criteria, statistics, conditions compared (\path{decisions.md} items 5--12). \you{your sentence on when each will be done}
+  \item \todo{code excerpt: the \texttt{[thesis]} QK-norm lines from \path{model.py}}
+\end{itemize}
+
+% =====================================================================================================
+\section{Testing, evaluation and preliminary results}\label{sec:testing}
+\subsection{Testing}
+33 pytest tests, $\sim$10\,s on CPU, all passing (27/11/2026):
+\begin{itemize}
+  \item \textbf{Isolation:} QK-off bit-identical to upstream nanoGPT; QK-on/off identical initial weights per seed.
+  \item \textbf{QK-norm as specified:} normalises q, k; adds $2\times$head\_dim params per layer; loss invariant to scaling $W_q, W_k$ (QK-off isn't).
+  \item \textbf{Logging/reproducibility:} complete run records; same seed $\to$ same losses; divergence stop works.
+  \item \textbf{Data/metrics:} data prep round-trips; metrics measure the logits the model uses and don't change training; MPS agrees with CPU.
+  \item \textbf{Snapshot tests} lock initial loss/logits and a 20-step loss curve, QK on and off.
+  \item Line coverage (pytest-cov, 27/11): \path{run.py} 94\%, \path{attn_metrics.py} 100\%, \path{model.py} 61\% (unused upstream code), \path{prepare_tinystories.py} 51\%; 73\% overall. \path{train.py} runs as a subprocess and is not measured.
+\end{itemize}
+\subsection{Evaluation plan}
+\begin{itemize}
+  \item Metrics: max stable LR per depth (on vs off); LR-sensitivity \citep{wortsman2024}; threshold LR vs depth; mechanism metrics alongside.
+  \item \todo{success criteria per hypothesis -- the brief: ``if you cannot say how the project will be evaluated, the plan is not yet complete''}
+\end{itemize}
+\subsection{Preliminary results (pipeline checks and exploratory only)}
+All one seed, 4 layers $\times$ 256 wide (16M params), 4.9M-token subset. Not evidence for or against any hypothesis.
+\begin{center}\small
+\begin{tabular}{@{}lccrr@{}}\toprule
+Run & QK-norm & LR & Steps & Best val loss \\\midrule
+spike & off & 1e-3 & 300 & 3.459 \\
+spike & on & 1e-3 & 300 & 3.430 \\
+spike & off & 1e-1 & 300 & 5.295 \\
+spike & on & 1e-1 & 300 & 3.903 \\
+probe & off & 1e-1 & 40 & 5.944 \\
+probe & on & 1e-1 & 40 & 5.954 \\\bottomrule
+\end{tabular}\end{center}
+\begin{itemize}
+  \item Reproducibility: re-running a config gave the same val loss (3.4590). MPS not bit-exact run to run in general (a 31,000 logit re-ran as 28,708).
+  \item At LR 0.1 without QK-norm, max attention logits reach 28,708 (step 40) and 97,100 (step 300) vs $\le$20 with it; 99--100\% of layer-1 attention rows are one-hot. Knocking out the single max logit changes the loss by 0.000.
+  \item Weights (Fig.~\ref{fig:weights}): at LR 0.1, $W_q, W_k$ grow 9--23$\times$ their initial norm, across most entries (72--98\% beyond 3 init std), with or without QK-norm; QK-norm keeps the growth out of the logits. At LR 1e-3 weights stay $\sim$1.1$\times$ init.
+  \item \you{interpretation; keep it hedged}
+\end{itemize}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{logits-weights.pdf}
+\caption{Exploratory: attention logits, $|w|$ of $W_q, W_k, W_v$, and $|q|, |k|$ per layer for five spike-size checkpoints. \todo{caption}}
+\label{fig:weights}
+\end{figure}
+
+% =====================================================================================================
+\section{Challenges, risks and issues}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}XlX@{}}\toprule
+Issue & Type & Handling \\\midrule
+Semantic Scholar search rate-limited (HTTP 429) & 3rd-party API & keyword search via OpenAlex + arXiv; S2 for snowballing; logged deviation \\
+OpenAlex lacks reference lists for arXiv preprints & data access & snowball via S2 only \\
+Google Scholar: no API, scraping against terms & 3rd-party API & manual spot-check only \\
+Live APIs change over time & reproducibility & cached responses; results CSVs committed \\
+``Diverged'' ill-defined (grad clipping) & method & loss-threshold definition in pre-reg \\
+Embeddings dominate param count & method & report non-embedding params / smaller tokenizer \todo{decide} \\
+MPS: fp32 only, not bit-exact & hardware & state in methods; multiple seeds \\
+One laptop for all compute & time & pilot sets budget; divergence stop \\
+Screening backlog & time & rank, then screen top-down \\
+Scope creep (capping arm, probe follow-ups, variants) & scope & pre-reg ``conditions compared''; exploratory label \\\bottomrule
+\end{tabularx}\end{center}
+
+\textbf{Risk register} \todo{likelihood / impact are yours (Eoin: definitely include)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}XccX@{}}\toprule
+Risk & L & I & Mitigation \\\midrule
+Sweep doesn't fit the time left (2 $\times$ LRs $\times$ depths $\times$ seeds; e.g.\ 160 runs $\approx$ 160\,h) & ? & ? & pilot first; fewer LR points/depths; divergence stop \\
+Lit review not finished & ? & ? & ranked screening; prioritise close papers \\
+Results within seed noise & ? & ? & $\ge$2--3 seeds; report spread \\
+Definitions chosen after seeing data & ? & ? & commit pre-reg before sweep; amendments table \\
+Scope creep & ? & ? & pre-reg; exploratory label \\
+Hardware failure / data loss & ? & ? & git remote + GitHub mirror \todo{checkpoint backups?} \\\bottomrule
+\end{tabularx}\end{center}
+\begin{itemize}
+  \item \textbf{Fallback / minimum viable result:} \todo{e.g.\ one depth, coarser LR grid, 2 seeds still answers RQ1--RQ2; RQ3 is what shrinks}
+\end{itemize}
+
+% =====================================================================================================
+\section{Professional, legal, ethical and security considerations}\label{sec:ethics}
+\begin{itemize}
+  \item \textbf{Ethics approval: not required} (confirmed with supervisors, 27/11/2026): no human participants, no personal data.
+  \item \textbf{Broader impact:} not just ``no participants'' -- contributing to AI development affects people worldwide, through how AI is changing work and politics. \you{your argument}
+  \begin{itemize}
+    \item this project: a training-stability finding for $<$100M models, not a deployed system or capability jump; models $\le$16M so far, trained on synthetic children's stories, not released as a product
+    \item small models cut both ways: cheaper, lower energy, on-device (privacy, access) -- and cheaper for everyone, misuse included
+    \item compute: laptop-scale by design; wall time per run recorded, total reportable
+    \item openness: code, configs, run logs public -- checkable, same double edge
+  \end{itemize}
+  \item \textbf{Professional codes:} ACM Code of Ethics 1.1 (contribute to society, all people are stakeholders), 1.2 (avoid harm), 2.5 (evaluate impacts and risks); BCS Code of Conduct (public interest). \todo{check exact wording before quoting}
+  \item \textbf{Licences:} nanoGPT MIT (kept); TinyStories CDLA-Sharing-1.0; PyTorch/numpy BSD, tiktoken MIT, matplotlib PSF-based; OpenAlex metadata CC0; Semantic Scholar API terms; repo licence \todo{choose}.
+  \item \textbf{Data protection / security:} no personal data, GDPR not engaged (author names are public metadata); API key from environment, never committed; QK-norm has no security implications.
+  \item \textbf{Responsible AI within the project:} TinyStories V2 (GPT-4 subset) generated by GPT-4 $\to$ inherits its biases, limits generalisation. GenAI use declared (\path{AI-USE-LOG.md}), approved for code; also used for this scaffold and fact-checking (to rewrite/declare). \todo{UL GenAI declaration wording?}
+\end{itemize}
+
+% =====================================================================================================
+\section{Reflection and critical evaluation}
+\you{short, yours entirely} Facts to reflect on:
+\begin{itemize}
+  \item tech spike done early instead of later; tooling and tests ahead of plan
+  \item screening behind plan
+  \item spike surprises that changed the method: no NaN divergence under grad clipping; embedding-dominated param count; MPS non-determinism
+  \item the probe raised a question the RQs don't cover (logit magnitude vs the model's dependence on it)
+  \item AI assistance: what it sped up, what stayed mine, where it needed checking
+\end{itemize}
+
+% =====================================================================================================
+\section{Plan for completion and timeline}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Milestone & Depends on & Target \\\midrule
+Interim report & -- & 1 Dec 2026 \\
+Screening decisions (ranked, top-down) & ranking & \todo{} \\
+Snowball iteration 2 + full-text extraction & screening & \todo{} \\
+RQ revisit & extraction & \todo{} \\
+Pilot run, per-run budget & design decisions & \todo{} \\
+Pre-registration committed (predictions, criteria) & pilot & \todo{} \\
+Main sweep complete & pre-reg & \todo{} \\
+Analysis + first full draft & sweep & \todo{} \\
+Supervisor feedback round + buffer & draft & \todo{} \\
+Submission / viva & -- & \todo{dates unknown} \\\bottomrule
+\end{tabular}\end{center}
+\todo{[Eoin] dated timeline required: fill every Target date above (a Gantt chart is optional)}
+
+% =====================================================================================================
+\section{Proposed structure of the final dissertation}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lXr@{}}\toprule
+Chapter & Contents & Words \\\midrule
+1 Introduction & context, gap, RQs + hypotheses & \todo{} \\
+2 Literature review & protocol, flow, themes, extraction synthesis, how this study differs & \todo{} \\
+3 Method & setup, QK-norm variant, varied vs fixed, pre-registered definitions + analysis plan, metrics & \todo{} \\
+4 Results & pre-registered results per hypothesis; exploratory separate & \todo{} \\
+5 Discussion & & \todo{} \\
+6 Conclusion & & \todo{} \\
+A Reproducibility & repo, commit SHAs, run index, versions, how to re-run & -- \\\bottomrule
+\end{tabularx}\end{center}
+
+% =====================================================================================================
+\bibliographystyle{agsm}
+\bibliography{../07-thesis/references}
+
+\appendix
+\section{Appendices (candidates)}
+\begin{itemize}
+  \item Supervisor meeting log (\path{00-supervisor/meeting-notes-todo.md})
+  \item One-page literature protocol; search log
+  \item Pre-registration draft
+  \item Run index (\path{06-experiments/runs/index.csv}); example \path{run.json}
+  \item Ranking method (\path{02-literature/ranking.md})
+  \item AI-use declaration (\path{AI-USE-LOG.md})
+\end{itemize}
+
+\end{document}
