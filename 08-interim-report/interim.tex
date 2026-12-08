@@ -33,7 +33,7 @@
 \title{When Does a Small Language Model Need QK-Norm?\\[0.6em]  % subtitle dropped 08/12 (Cormac)
   \normalsize MSc Dissertation Interim Report}
 \author{Cormac Shannon (23366303)}
-\date{\todo{date}}
+\date{8 December 2026}
 
 \begin{document}
 \maketitle
@@ -47,7 +47,7 @@ Student & Cormac Shannon, 23366303 \\
 Programme & MSc Immersive Software Engineering \\
 Supervisors & Chris Exton (Chris.Exton@ul.ie), Eoin O'Brien (eoin@eoin.ai) \\
 Repository & \url{https://github.com/nik-ie/Masters_Thesis} (public mirror of git.nik.ie) \\
-Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and appendices}
+Word count & $\approx$4,400 (excluding title page, figures, code listing, references and appendices)
 \end{tabularx}
 
 \begin{itemize}
@@ -63,7 +63,6 @@ A literature-review protocol has been followed. Logged searches and snowballing 
 % =====================================================================================================
 \setcounter{section}{2} % numbering follows the brief: 1 admin, 2 abstract, 3 introduction ...
 \section{Introduction and problem statement}
-\emph{Brief: much shorter than the final introduction.} Source: \path{07-thesis/chapters/1-introduction.tex} (CS6513 intro).
 \begin{itemize}
   \item \textbf{Domain:} modern LMs are built from many add-on components (RoPE, RMSNorm, GQA, SwiGLU, QK-norm), most validated at large scale.
   \item \textbf{QK-norm:} normalises queries and keys before the dot product so attention logits can't grow without bound \citep{henry2020}; popularised for stability at 22B \citep{vit22b}.
@@ -106,7 +105,7 @@ A literature-review protocol has been followed. Logged searches and snowballing 
 \begin{itemize}
   \item Pared-down SLR \citep{xiao2019guidance} + forward/backward snowballing \citep{wohlin2014snowballing}. Protocol: \path{02-literature/protocol.md}; one-page version for supervisors.
   \item 4 ``how'' review questions (RQ-L1..L4): how QK-norm is evaluated and at what scales; how benefits depend on LR/depth/size; how studies isolate it from confounds; how authors explain why it works.
-  \item \textbf{Every step is a script + a log} (supervisor, meeting 4: mention the scripts, helps in defence and review):
+  \item \textbf{Every step is a script + a log}:
 \end{itemize}
 (Table in Appendix~\ref{app:lit-scripts}.)
 \begin{itemize}
@@ -225,7 +224,7 @@ Among the closest studies, Wortsman et al.\ sweep learning rate with and without
 (Table in Appendix~\ref{app:status}.)
 \begin{itemize}
   \item Code: experiments 830 lines + 495 lines of tests; literature tools 1,341 lines; changes to upstream nanoGPT +32/$-$4 lines.
-  \item \textbf{Against the plan} (Eoin: include a progress table vs the plan): The engineering ran ahead of plan and the literature work fell behind it. The tech spike, logging, divergence stop, 33-test suite and mechanism metrics were finished by 10--12 November. In the plan, the spike came after the literature review, and the tests and metrics were not in it at all. Over the same period, screening (planned 10--16 November) has not started: 0 of 480 records have human decisions, 0 of 58 extraction rows are annotated, and snowball iteration 2 has not begun. The pre-registration is at draft v0.1. Its design choices and predictions were decided on 8 December but have not been committed, and the pilot (planned 24--30 November) has not run. Some of the early work was not wasted: the spike showed that gradient clipping keeps a failing run finite, which forced a loss-threshold definition of ``diverged'' into the pre-registration. That would have been a costly discovery mid-sweep. The revised targets are: pilot 15 December, screening 18 December, pre-registration committed 23 December, sweep complete 17 January. The main schedule risk is the sweep's compute. The fallback is to drop the refinement learning rates and keep all four depths.
+  \item \textbf{Against the plan:} The engineering ran ahead of plan and the literature work fell behind it. The tech spike, logging, divergence stop, 33-test suite and mechanism metrics were finished by 10--12 November. In the plan, the spike came after the literature review, and the tests and metrics were not in it at all. Over the same period, screening (planned 10--16 November) has not started: 0 of 480 records have human decisions, 0 of 58 extraction rows are annotated, and snowball iteration 2 has not begun. The pre-registration is at draft v0.1. Its design choices and predictions were decided on 8 December but have not been committed, and the pilot (planned 24--30 November) has not run. Some of the early work was not wasted: the spike showed that gradient clipping keeps a failing run finite, which forced a loss-threshold definition of ``diverged'' into the pre-registration. That would have been a costly discovery mid-sweep. The revised targets are: pilot 15 December, screening 18 December, pre-registration committed 23 December, sweep complete 17 January. The main schedule risk is the sweep's compute. The fallback is to drop the refinement learning rates and keep all four depths.
 \end{itemize}
 \begin{center}\small
 \begin{tabularx}{\textwidth}{@{}Xlll@{}}\toprule
@@ -237,10 +236,10 @@ Snowball round-2 seeds chosen & 10--16 Nov & -- & not started \\
 Full-text extraction (\texttt{*} papers first) & 17--23 Nov & -- & 0 / 58, behind \\
 Pre-registration decisions + commit & 17--23 Nov & -- & draft v0.1, behind \\
 Pilot run at full size & 24--30 Nov & -- & not started, behind \\
-Interim report & 1 Dec & \todo{date sent} & \\\bottomrule
+Interim report & 1 Dec & 8 Dec & late (revised after supervisor review) \\\bottomrule
 \end{tabularx}\end{center}
 \begin{itemize}
-  \item \textbf{Where screening and the pre-registration stand} (Eoin): screening -- 480 records ranked, AI first pass in a separate column (33 + 6 ``include'' suggestions), 0 human decisions; all 480 to be screened (\path{decisions.md} item 13). Pre-registration -- draft v0.1 in \path{06-experiments/preregistration.md}, not committed as final; design choices decided 08/12 (\path{decisions.md} items 5--9, 11, 12); predictions and success criteria decided 08/12 (item 10); open: steps per run (from the pilot). Screening by 18 Dec 2026; pre-registration committed by 23 Dec 2026, once the pilot (15 Dec) fixes the steps per run; see the timeline.
+  \item \textbf{Where screening and the pre-registration stand:} screening -- 480 records ranked, AI first pass in a separate column (33 + 6 ``include'' suggestions), 0 human decisions; all 480 to be screened (\path{decisions.md} item 13). Pre-registration -- draft v0.1 in \path{06-experiments/preregistration.md}, not committed as final; design choices decided 08/12 (\path{decisions.md} items 5--9, 11, 12); predictions and success criteria decided 08/12 (item 10); open: steps per run (from the pilot). Screening by 18 Dec 2026; pre-registration committed by 23 Dec 2026, once the pilot (15 Dec) fixes the steps per run; see the timeline.
 \end{itemize}
 \begin{figure}[htbp]
 \lstset{language=Python, numbers=left, basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible}
@@ -429,7 +428,7 @@ Hardware & Apple M4 Pro & \\\bottomrule
 \end{tabular}\end{center}
 \subsection{Status of each work item}\label{app:status}
 \begin{center}\small
-\begin{tabularx}{\textwidth}{@{}Xll@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}XXl@{}}\toprule
 Item & Status & Date \\\midrule
 Literature protocol (+ one-page) & draft done & 28/10 \\
 Searches + snowball iteration 1 (19 steps, 2,127 records) & done & 28/10 \\
@@ -466,7 +465,7 @@ Screening backlog & time & rank, then screen top-down \\
 Scope creep (capping arm, probe follow-ups, variants) & scope & pre-reg ``conditions compared''; exploratory label \\\bottomrule
 \end{tabularx}\end{center}
 
-\section{Appendices (candidates)}
+\section{Other supporting material (in the repository)}
 \begin{itemize}
   \item Supervisor meeting log (\path{00-supervisor/meeting-notes-todo.md})
   \item One-page literature protocol; search log
