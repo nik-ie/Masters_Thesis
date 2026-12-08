@@ -92,7 +92,7 @@ others ~48M; baseline also swaps ScaleNorm → LayerNorm. For Rybakov: QK-norm's
 **Literature work:** screening (0/480), snowball iteration 2, extraction (0/58), "how my study
 differs" per `*` paper, RQ revisit.
 
-**Admin:** forward Chris's AI-use approval to Eoin; UL declaration-of-originality wording; tag the
+**Admin:** ~~forward Chris's AI-use approval to Eoin~~ (done 10/11; thread in `ai-use-approval.md`, top of Eoin's reply missing); Eoin's suggestion of an ADR / design-docs folder (`decisions.md` covers part of it); UL declaration-of-originality wording; tag the
 submitted commit (Appendix A).
 
 ---
