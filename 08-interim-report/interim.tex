@@ -29,8 +29,7 @@
 \newcommand{\maybefig}[3]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}%
   {\fbox{\parbox{0.8\textwidth}{\centering\small Not rendered yet: #3}}}}
 
-\title{When Does a Small Language Model Need QK-Norm?\\[0.3em]
-  \large An Isolated Learning-Rate Characterisation of Query--Key Normalisation at $<$100M Parameters\\[0.6em]
+\title{When Does a Small Language Model Need QK-Norm?\\[0.6em]  % subtitle dropped 08/12 (Cormac)
   \normalsize MSc Dissertation Interim Report}
 \author{Cormac Shannon (23366303)}
 \date{\todo{date} \quad\textcolor{red}{SCAFFOLD -- bullet points to be rewritten}}
@@ -51,7 +50,7 @@ Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and ap
 \end{tabularx}
 
 \begin{itemize}
-  \item Title change since the proposal: ``Small Model'' $\to$ ``Small Language Model''. \todo{one line on why, and whether the subtitle stays}
+  \item Title change since the proposal: ``Small Model'' $\to$ ``Small Language Model''. \todo{Decided 08/12 (Cormac): subtitle dropped. One line on why the title changed}
 \end{itemize}
 
 % =====================================================================================================
@@ -79,7 +78,7 @@ Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and ap
   \item \textbf{Gap:} no dense LR-sensitivity measurement of \emph{isolated} QK-norm at 10--100M; how the LR at which it becomes necessary moves with depth is uncharted. Small-scale evidence is patchy and uses looser metrics.
   \todo{[Eoin] acknowledge \citet{henry2020}: QK-norm helped at 31--48M parameters in low-resource NMT (+0.928 BLEU mean; not isolated, one LR, no seeds); and/or define ``small''. Also \citet{wortsman2024} already sweep LR with and without qk-layernorm in small models (z-loss on, no seeds): say what is still missing.}
   \item \textbf{Who is affected / why it matters:} the field is moving to small models (on-device, cost, energy, reproducibility). Small-model builders need a concrete rule: ``below this LR you can skip it; above it you can't''.
-  \item \todo{cite Rybakov et al.\ (2024) properly and say which variant this study tests (QK-norm alone vs + softmax capping)}
+  \item This study tests QK-norm alone vs nothing; no softmax-capping arm (\citet{rybakov2024methods} compare both).
 \end{itemize}
 
 % =====================================================================================================
@@ -92,14 +91,14 @@ Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and ap
     \item[RQ2] At what learning rate does it become necessary?
     \item[RQ3] How does that threshold shift with model depth?
   \end{description}
-  \todo{keep or switch to the ``how'' rewrite in protocol.md \S1; explain any change since the proposal}
-  \item \textbf{Hypotheses:} H1 QK-norm's effect is LR-conditional (negligible at low LR, decisive at high LR); H2 it raises the max stable LR and lowers LR-sensitivity; H3 the threshold LR falls as depth increases. \todo{map H $\to$ RQ} \todo{[Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)}
+  \todo{Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, relabel the H$\to$RQ mapping}
+  \item \textbf{Hypotheses:} H1 QK-norm's effect is LR-conditional (negligible at low LR, decisive at high LR); H2 it raises the max stable LR and lowers LR-sensitivity; H3 the threshold LR falls as depth increases. H1, H2 $\to$ RQ1; H3 $\to$ RQ3. \todo{[Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)}
   \item \textbf{Pre-registration:} hypotheses, definitions, analysis plan and \emph{predictions} written and committed before the main runs (\path{06-experiments/preregistration.md}); the commit timestamp proves when. Shows results weren't fitted to the hypotheses (supervisor, meeting 3).
   \begin{itemize}
     \item \todo{predictions for H1, H2, H3, mechanism (all empty)}
     \item \todo{success criteria: ``supported if / not supported if'' per hypothesis}
   \end{itemize}
-  \item \textbf{Objectives} (candidates, measurable): \todo{choose and word}
+  \item \textbf{Objectives:}
   \begin{enumerate}[label=O\arabic*]
     \item Complete the literature review through screening and full-text extraction.
     \item Fix and commit the pre-registration before the main sweep.
@@ -171,8 +170,8 @@ Snowball iterations & 1 of $\ge$2 \\\bottomrule
 Choice & Alternatives & Why (facts) \\\midrule
 nanoGPT \citep{nanogpt}, vendored & HF Transformers, litGPT, OLMo & small, readable; QK-off proven bit-identical to upstream; change is 32 lines \\
 TinyStories \citep{tinystories} & OpenWebText, FineWeb & small models learn fluent text on it; fits a laptop \\
-GPT-2 BPE & small TinyStories tokenizer & standard; but $\sim$13M of 16M spike params are embeddings \todo{decide} \\
-LayerNorm QK-norm & L2 + learnable scale \citep{henry2020}; RMSNorm \citep{olmo2} & as in \citet{wortsman2024}; \citet{vit22b} use LayerNorm without centring or bias \todo{decide} \\
+GPT-2 BPE & small TinyStories tokenizer & standard; $\sim$13M of 16M spike params are embeddings, so params reported without embeddings; ``$<$100M'' = non-embedding \\
+LayerNorm QK-norm & L2 + learnable scale \citep{henry2020}; RMSNorm \citep{olmo2} & as in \citet{wortsman2024}; \citet{vit22b} use LayerNorm without centring or bias. Chosen \\
 M4 Pro, PyTorch MPS, fp32 & cloud GPU & free, always available; $\sim$0.29\,s/step at 4$\times$256 \\
 OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API; S2 search rate-limited \\\bottomrule
 \end{tabularx}\end{center}
@@ -189,7 +188,7 @@ OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API;
   \item \textbf{Usability:} one switch (\path{qk_norm=True}). \textbf{Security:} not affected.
   \item \textbf{Requirements of the experiment apparatus:} QK-norm toggles with nothing else changing; every run logged (config, commit SHA + diff, data checksums, hardware, metrics, outcome); divergence stop; reproducible (same seed $\to$ same loss); fits a laptop budget ($\sim$1--1.5\,h/run).
   \item \textbf{In scope:} decoder-only LMs $<$100M; isolated QK-norm on/off; dense LR grid; depth; seeds; TinyStories.
-  \item \textbf{Out of scope} \todo{confirm}: $>$100M; other datasets; $\mu$P; optimiser changes; mixed precision; variant comparison; softmax-capping arm (open).
+  \item \textbf{Out of scope} \todo{confirm}: $>$100M; other datasets; $\mu$P; optimiser changes; mixed precision; variant comparison; softmax-capping arm.
   \item \textbf{How gathered:} RQs $\to$ protocol $\to$ supervisor meetings (Appendix) $\to$ method template from \citet{wortsman2024}.
 \end{itemize}
 
@@ -199,9 +198,9 @@ OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API;
 \begin{itemize}
   \item Controlled experiment, one independent variable (QK-norm on/off), crossed with LR grid $\times$ depth $\times$ seeds; everything else fixed.
   \item \textbf{Method template: \citet{wortsman2024}} -- reproduce large-scale instabilities (attention-logit growth, output-logit divergence) in small models; dense LR sweeps across sizes; summarise each sweep with \textbf{LR-sensitivity} $\mathbb{E}_{\eta\in[a,b]}[\min(\ell(\eta),\ell_0)-\ell^*]$ (their \S2.2; adopted in the pre-registration). \todo{how this study differs}
-  \item Pre-registered definitions still to fix: diverged; max stable LR; LR-sensitivity range; ``becomes necessary''; convergence speed; depths; LR grid ($\sim$10 log-spaced points, 3e-4..3e-1); seeds ($\ge$2); steps per run; held-fixed settings (AdamW 0.9/0.95, wd 0.1, cosine, grad clip 1.0, fp32); mechanism metrics; conditions compared.
+  \item Pre-registered choices (decided 08/12, to commit in the pre-registration): diverged = loss NaN/inf or final loss $>\ell_0$; max stable LR = largest LR where the majority of seeds don't diverge (1--1 tie $\to$ third seed); LR-sensitivity over the full grid; ``becomes necessary'' = lowest LR where QK-off diverges and QK-on doesn't; convergence speed = area under the val-loss curve; depths \{2, 4, 8, 12\}; width 512, 8 heads; LR grid = Wortsman's 7 points (3e-4..3e-1) + refinement between last stable and first diverged; 2 seeds; held-fixed settings as in the spike (AdamW 0.9/0.95, wd 0.1, cosine, grad clip 1.0, fp32, $\mu$P off); QK-norm on vs off only. Still open: steps per run (from the pilot); predictions.
   \item Spike finding that shaped this: at LR 0.1 QK-off was clearly worse but did \emph{not} diverge (grad clipping kept loss finite) $\to$ ``diverged'' needs a threshold definition, not just NaN.
-  \item Analysis plan: final val loss vs LR (log axis), QK on/off, panel per depth, seeds as points; divergence counts per cell. \todo{statistics or descriptive + seed spread}
+  \item Analysis plan: final val loss vs LR (log axis), QK on/off, panel per depth, seeds as points; divergence counts per cell. Statistics: descriptive (medians, min--max, divergence counts) + bootstrap CIs on max stable LR and LR-sensitivity.
   \item Exploratory work kept separate and labelled (\path{06-experiments/analysis/}).
 \end{itemize}
 \subsection{Development approach}
@@ -227,7 +226,7 @@ OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API;
     \item Divergence stop to save compute; logged as status \texttt{diverged}.
     \item Logs as JSON/JSONL + one CSV index (supervisor, meeting 1).
   \end{itemize}
-  \item Open decisions $\to$ resolved in the pre-registration after the pilot: variant, tokenizer/param reporting, depths, LR grid, seeds, step budget, capping arm.
+  \item Decided 08/12: variant (LayerNorm), param reporting (non-embedding), depths, LR grid, seeds, no capping arm. Open until the pilot: step budget.
   \item No deployment diagram: nothing is deployed; everything runs on one laptop.
 \end{itemize}
 
@@ -313,7 +312,7 @@ Pilot run at full size & 24--30 Nov & -- & not started, behind \\
 Interim report & 1 Dec & \todo{date sent} & \\\bottomrule
 \end{tabularx}\end{center}
 \begin{itemize}
-  \item \textbf{Where screening and the pre-registration stand} (Eoin): screening -- 480 records ranked, AI first pass in a separate column (33 + 6 ``include'' suggestions), 0 human decisions; cut-off rule open (\path{decisions.md} item 13). Pre-registration -- draft v0.1 in \path{06-experiments/preregistration.md}, not committed as final; open: variant, parameter count/tokeniser, held-fixed settings, grid, definitions, predictions + criteria, statistics, conditions compared (\path{decisions.md} items 5--12). \you{your sentence on when each will be done}
+  \item \textbf{Where screening and the pre-registration stand} (Eoin): screening -- 480 records ranked, AI first pass in a separate column (33 + 6 ``include'' suggestions), 0 human decisions; all 480 to be screened (\path{decisions.md} item 13). Pre-registration -- draft v0.1 in \path{06-experiments/preregistration.md}, not committed as final; design choices decided 08/12 (\path{decisions.md} items 5--9, 11, 12); open: predictions + success criteria (item 10), steps per run. \you{your sentence on when each will be done}
   \item \todo{code excerpt: the \texttt{[thesis]} QK-norm lines from \path{model.py}}
 \end{itemize}
 
@@ -368,7 +367,7 @@ OpenAlex lacks reference lists for arXiv preprints & data access & snowball via 
 Google Scholar: no API, scraping against terms & 3rd-party API & manual spot-check only \\
 Live APIs change over time & reproducibility & cached responses; results CSVs committed \\
 ``Diverged'' ill-defined (grad clipping) & method & loss-threshold definition in pre-reg \\
-Embeddings dominate param count & method & report non-embedding params / smaller tokenizer \todo{decide} \\
+Embeddings dominate param count & method & report non-embedding params (decided) \\
 MPS: fp32 only, not bit-exact & hardware & state in methods; multiple seeds \\
 One laptop for all compute & time & pilot sets budget; divergence stop \\
 Screening backlog & time & rank, then screen top-down \\
@@ -402,7 +401,7 @@ Hardware failure / data loss & ? & ? & git remote + GitHub mirror \todo{checkpoi
     \item openness: code, configs, run logs public -- checkable, same double edge
   \end{itemize}
   \item \textbf{Professional codes:} ACM Code of Ethics 1.1 (contribute to society, all people are stakeholders), 1.2 (avoid harm), 2.5 (evaluate impacts and risks); BCS Code of Conduct (public interest). \todo{check exact wording before quoting}
-  \item \textbf{Licences:} nanoGPT MIT (kept); TinyStories CDLA-Sharing-1.0; PyTorch/numpy BSD, tiktoken MIT, matplotlib PSF-based; OpenAlex metadata CC0; Semantic Scholar API terms; repo licence \todo{choose}.
+  \item \textbf{Licences:} nanoGPT MIT (kept); TinyStories CDLA-Sharing-1.0; PyTorch/numpy BSD, tiktoken MIT, matplotlib PSF-based; OpenAlex metadata CC0; Semantic Scholar API terms; repo licence MIT.
   \item \textbf{Data protection / security:} no personal data, GDPR not engaged (author names are public metadata); API key from environment, never committed; QK-norm has no security implications.
   \item \textbf{Responsible AI within the project:} TinyStories V2 (GPT-4 subset) generated by GPT-4 $\to$ inherits its biases, limits generalisation. GenAI use declared (\path{AI-USE-LOG.md}), approved for code; also used for this scaffold and fact-checking (to rewrite/declare). \todo{UL GenAI declaration wording?}
 \end{itemize}

@@ -39,18 +39,18 @@ licence, BCS "Public interest", public GitHub mirror (at HEAD `5b9a55a`).
 |---|---|---|---|
 | **Ch1:75, Ch2:216, interim §3 gap** | "No study isolates QK-norm across learning rates" / "Neither line of work runs the isolated LR experiment" | **Wortsman et al. do**: LR sweeps with and without qk-layernorm, all else fixed (z-loss 1e-4 on), and depth/width scaled with and without it | Wortsman §2.1, Fig. 1–2, §3.2.3, Fig. 7, E.2. Decision 4b |
 | Ch1 gap, interim gap | Small-model benefit of QK-norm unestablished | Henry et al. introduced it at 31–48M (NMT), +0.928 BLEU | Henry Table 1–2. Decision 4b |
-| Abstract:6 | Transfer to small models "is actively disputed" | After the Bhatti correction the dispute rests on one RoPE comparison at ~430K params | Bhatti Table 3 |
-| Ch1:26 | "for several of these components the evidence is contradictory" | Only cited contradiction is Bhatti's RoPE result (one component, one run, unmatched params). Which components, which sources? | Decision 4 |
-| Ch1:23 | Components "validated on models billions of parameters in size" (vit22b, olmo2) | ViT-22B covers QK-norm only; OLMo 2 covers RoPE, RMSNorm, SwiGLU, QK-norm; GQA only in OLMo 2 32B. Consider citing each component's source | OLMo 2 §2.1, §2.3 |
-| Ch1:18–19 | Edge inference "growing success"; efficient models with "a few tens of millions" of parameters | No citation | — |
-| Ch1:81 | "most of this work relies on expensive GPUs" | No citation; Bhatti and TinyStories-scale work don't | — |
-| Ch1:46, Ch2:128 | QK-norm "near-standard" in frontier LMs | Four examples (OLMo 2, Gemma 3, Qwen3, Chameleon); several frontier models don't use it. Hedge or cite a survey | — |
+| Abstract:6 | Transfer to small models "is actively disputed" | After the Bhatti correction the dispute rests on one RoPE comparison at ~430K params  **Decided 08/12:** claim cut from the abstract. |
+| Ch1:26 | "for several of these components the evidence is contradictory" | Only cited contradiction is Bhatti's RoPE result (one component, one run, unmatched params). Which components, which sources? | Decision 4. **Decided 08/12:** clause cut. |
+| Ch1:23 | Components "validated on models billions of parameters in size" (vit22b, olmo2) | ViT-22B covers QK-norm only; OLMo 2 covers RoPE, RMSNorm, SwiGLU, QK-norm; GQA only in OLMo 2 32B. Consider citing each component's source | OLMo 2 §2.1, §2.3. **Decided 08/12:** narrow to QK-norm (`\todo` to reword). |
+| Ch1:18–19 | Edge inference "growing success"; efficient models with "a few tens of millions" of parameters | No citation. **Decided 08/12:** cut. | — |
+| Ch1:81 | "most of this work relies on expensive GPUs" | No citation; Bhatti and TinyStories-scale work don't. **Decided 08/12:** cut (laptop point went with it; `\todo`). | — |
+| Ch1:46, Ch2:128 | QK-norm "near-standard" in frontier LMs | Four examples (OLMo 2, Gemma 3, Qwen3, Chameleon); several frontier models don't use it. Hedge or cite a survey. **Decided 08/12:** hedged to "used in several recent open models". | — |
 | Ch1:51–52 | μP must be off so it doesn't mask the LR effect | μP transfers LR across *width*; this study varies *depth*, where μP's transfer comes with caveats (pre-LN only, init std doesn't transfer). Say why it matters here | μP §1, §6.1 |
-| Ch3:17 | QK-norm "the sole independent variable" | LR and depth are also varied. "The only architectural change" is more accurate | — |
+| Ch3:17 | QK-norm "the sole independent variable" | LR and depth are also varied. "The only architectural change" is more accurate. **Decided 08/12:** replaced. | — |
 | Ch2:180 | Logit controls "are frequently studied together" | True of Wortsman (z-loss on by default), IMU-1 (z-loss in baseline), Rybakov; say so with these | — |
-| Ch2:213 | "These papers do not stand without objection" | Bhatti doesn't object to Wortsman or IMU-1 specifically; it's a different question at ~430K | — |
-| Ch2 §2.4 | Link between QK-norm and massive activations / sinks | No cited source tests it (Sun, Gu don't) | `\todo` there |
-| Ch2 §2.5 | NormFormer in the logit-control section | Its motivation is gradient-magnitude mismatch; only an FP16 q·k overflow remark (§4.1) | `\todo` there |
+| Ch2:213 | "These papers do not stand without objection" | Bhatti doesn't object to Wortsman or IMU-1 specifically; it's a different question at ~430K. **Decided 08/12:** sentence cut. | — |
+| Ch2 §2.4 | Link between QK-norm and massive activations / sinks | No cited source tests it (Sun, Gu don't) | `\todo` there. **Decided 08/12:** look in screening, else "untested". |
+| Ch2 §2.5 | NormFormer in the logit-control section | Its motivation is gradient-magnitude mismatch; only an FP16 q·k overflow remark (§4.1) | **Decided 08/12:** dropped from Ch2. |
 
 Critique material for IMU-1 (Ch2 bullets have the facts): one result per row, no seeds or error
 bars; optimiser gains measured on a different stack; its own tables disagree on baseline values
@@ -78,12 +78,17 @@ others ~48M; baseline also swaps ScaleNorm → LayerNorm. For Rybakov: QK-norm's
 - [ ] Reflection (interim §13, Ch5 §5.5), broader-impact argument (ethics), interpretation of the
       exploratory results (hedged: one seed, one config).
 
-**Design decisions** (options in `decisions.md`; pre-registered ones before the sweep):
-RQ wording (1), H→RQ mapping (2), objectives (3), gap framing (4, 4b), QK-norm variant (5),
-parameter count / tokeniser (6), held-fixed settings (7), grid (8), definitions (9), predictions and
-success criteria (10), statistics (11), conditions compared incl. capping arm (12), screening cut-off
-(13), snowball-2 seeds (14), Google Scholar spot-check (15), British spellings in search strings (16),
-exploratory results placement (17), Ch3 split (18), repository licence (19), department (20).
+**Design decisions:** decided 08/12/2026 in chat; each choice is recorded under its heading in
+`decisions.md` and in the relevant `\todo`. Still open:
+- [ ] 10: predictions and success criteria (numbers, before the sweep).
+- [ ] 18: Chapter 3 split (skipped).
+- [ ] When writing up, give the reasons for the chosen variant (LayerNorm), conditions (no capping arm) and
+      statistics (descriptive + bootstrap); the bullets now state the choices without reasons.
+- [ ] Ch1 §1.2: "First, it is confounded" has no "Second" since the GPU claim was cut; the
+      laptop-reproducibility point went with it (reinstate it, e.g. in Contributions, if wanted).
+- [ ] Write the pre-registered choices (5–9, 11, 12) into `06-experiments/preregistration.md` and commit it before the sweep.
+- [ ] Check the compute budget for the chosen grid: 512 wide × depths {2, 4, 8, 12} is much larger than the
+      4×256 spike (~0.29 s/step); 2 conditions × ~7–10 LRs × 4 depths × 2 seeds ≈ 112–160 runs, plus tie-break seeds.
 
 **Literature work:** screening (0/480), snowball iteration 2, extraction (0/58), "how my study
 differs" per `*` paper, RQ revisit.
@@ -121,58 +126,51 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 ## 6. Every remaining marker
 
 <!-- markers:start -->
-158 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
+132 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
 
-**`08-interim-report/interim.tex`** (64)
+**`08-interim-report/interim.tex`** (56)
 
-- [ ] `08-interim-report/interim.tex:36` TODO: date
-- [ ] `08-interim-report/interim.tex:50` TODO: fill at the end; brief: 3,000--4,500 excl.\ references and appendices
-- [ ] `08-interim-report/interim.tex:54` TODO: one line on why, and whether the subtitle stays
-- [ ] `08-interim-report/interim.tex:68` WRITE: write 150--250 words
-- [ ] `08-interim-report/interim.tex:80` TODO: [Eoin] acknowledge \citet{henry2020}: QK-norm helped at 31--48M parameters in low-resource NMT (+0.928 BLEU mean; not isolated, one LR, no seeds); and/or define ``small''. Also \citet{wortsman2024} already sweep LR with …
-- [ ] `08-interim-report/interim.tex:82` TODO: cite Rybakov et al.\ (2024) properly and say which variant this study tests (QK-norm alone vs + softmax capping)
-- [ ] `08-interim-report/interim.tex:95` TODO: keep or switch to the ``how'' rewrite in protocol.md \S1; explain any change since the proposal
-- [ ] `08-interim-report/interim.tex:96` TODO: map H $\to$ RQ
-- [ ] `08-interim-report/interim.tex:96` TODO: [Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)
-- [ ] `08-interim-report/interim.tex:99` TODO: predictions for H1, H2, H3, mechanism (all empty)
-- [ ] `08-interim-report/interim.tex:100` TODO: success criteria: ``supported if / not supported if'' per hypothesis
-- [ ] `08-interim-report/interim.tex:102` TODO: choose and word
-- [ ] `08-interim-report/interim.tex:134` WRITE: why this level of use is defensible
-- [ ] `08-interim-report/interim.tex:153` TODO: caption
-- [ ] `08-interim-report/interim.tex:159` TODO: which others to name: Adam, ViT, CLIP, BatchNorm ...
-- [ ] `08-interim-report/interim.tex:164` TODO: confirm
-- [ ] `08-interim-report/interim.tex:174` TODO: decide
-- [ ] `08-interim-report/interim.tex:175` TODO: decide
-- [ ] `08-interim-report/interim.tex:179` WRITE: critical comparison in your words
-- [ ] `08-interim-report/interim.tex:186` TODO: make concrete via the pre-reg definitions
-- [ ] `08-interim-report/interim.tex:192` TODO: confirm
-- [ ] `08-interim-report/interim.tex:201` TODO: how this study differs
-- [ ] `08-interim-report/interim.tex:204` TODO: statistics or descriptive + seed spread
-- [ ] `08-interim-report/interim.tex:211` TODO: why: single developer, laptop
-- [ ] `08-interim-report/interim.tex:214` TODO: [Eoin] rewrite all scaffold text in your words before submission, or declare it
-- [ ] `08-interim-report/interim.tex:225` TODO: confirm vs L2+scale / RMSNorm
-- [ ] `08-interim-report/interim.tex:236` TODO: caption
-- [ ] `08-interim-report/interim.tex:240` TODO: caption
-- [ ] `08-interim-report/interim.tex:244` TODO: caption
-- [ ] `08-interim-report/interim.tex:248` TODO: caption
-- [ ] `08-interim-report/interim.tex:252` TODO: caption
-- [ ] `08-interim-report/interim.tex:256` TODO: caption
-- [ ] `08-interim-report/interim.tex:301` WRITE: account for this candidly; brief asks for it
-- [ ] `08-interim-report/interim.tex:313` TODO: date sent
-- [ ] `08-interim-report/interim.tex:316` WRITE: your sentence on when each will be done
-- [ ] `08-interim-report/interim.tex:317` TODO: code excerpt: the \texttt{[thesis]} QK-norm lines from \path{model.py}
-- [ ] `08-interim-report/interim.tex:335` TODO: success criteria per hypothesis -- the brief: ``if you cannot say how the project will be evaluated, the plan is not yet complete''
-- [ ] `08-interim-report/interim.tex:353` WRITE: interpretation; keep it hedged
-- [ ] `08-interim-report/interim.tex:357` TODO: caption
-- [ ] `08-interim-report/interim.tex:371` TODO: decide
-- [ ] `08-interim-report/interim.tex:378` TODO: likelihood / impact are yours (Eoin: definitely include)
-- [ ] `08-interim-report/interim.tex:387` TODO: checkpoint backups?
-- [ ] `08-interim-report/interim.tex:390` TODO: e.g.\ one depth, coarser LR grid, 2 seeds still answers RQ1--RQ2; RQ3 is what shrinks
-- [ ] `08-interim-report/interim.tex:397` WRITE: your argument
-- [ ] `08-interim-report/interim.tex:404` TODO: check exact wording before quoting
-- [ ] `08-interim-report/interim.tex:405` TODO: choose
-- [ ] `08-interim-report/interim.tex:407` TODO: UL GenAI declaration wording?
-- [ ] `08-interim-report/interim.tex:412` WRITE: short, yours entirely
+- [ ] `08-interim-report/interim.tex:35` TODO: date
+- [ ] `08-interim-report/interim.tex:49` TODO: fill at the end; brief: 3,000--4,500 excl.\ references and appendices
+- [ ] `08-interim-report/interim.tex:53` TODO: Decided 08/12 (Cormac): subtitle dropped. One line on why the title changed
+- [ ] `08-interim-report/interim.tex:67` WRITE: write 150--250 words
+- [ ] `08-interim-report/interim.tex:79` TODO: [Eoin] acknowledge \citet{henry2020}: QK-norm helped at 31--48M parameters in low-resource NMT (+0.928 BLEU mean; not isolated, one LR, no seeds); and/or define ``small''. Also \citet{wortsman2024} already sweep LR with …
+- [ ] `08-interim-report/interim.tex:94` TODO: Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, relabel the H$\to$RQ mapping
+- [ ] `08-interim-report/interim.tex:95` TODO: [Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)
+- [ ] `08-interim-report/interim.tex:98` TODO: predictions for H1, H2, H3, mechanism (all empty)
+- [ ] `08-interim-report/interim.tex:99` TODO: success criteria: ``supported if / not supported if'' per hypothesis
+- [ ] `08-interim-report/interim.tex:133` WRITE: why this level of use is defensible
+- [ ] `08-interim-report/interim.tex:152` TODO: caption
+- [ ] `08-interim-report/interim.tex:158` TODO: which others to name: Adam, ViT, CLIP, BatchNorm ...
+- [ ] `08-interim-report/interim.tex:163` TODO: confirm
+- [ ] `08-interim-report/interim.tex:178` WRITE: critical comparison in your words
+- [ ] `08-interim-report/interim.tex:185` TODO: make concrete via the pre-reg definitions
+- [ ] `08-interim-report/interim.tex:191` TODO: confirm
+- [ ] `08-interim-report/interim.tex:200` TODO: how this study differs
+- [ ] `08-interim-report/interim.tex:210` TODO: why: single developer, laptop
+- [ ] `08-interim-report/interim.tex:213` TODO: [Eoin] rewrite all scaffold text in your words before submission, or declare it
+- [ ] `08-interim-report/interim.tex:224` TODO: confirm vs L2+scale / RMSNorm
+- [ ] `08-interim-report/interim.tex:235` TODO: caption
+- [ ] `08-interim-report/interim.tex:239` TODO: caption
+- [ ] `08-interim-report/interim.tex:243` TODO: caption
+- [ ] `08-interim-report/interim.tex:247` TODO: caption
+- [ ] `08-interim-report/interim.tex:251` TODO: caption
+- [ ] `08-interim-report/interim.tex:255` TODO: caption
+- [ ] `08-interim-report/interim.tex:300` WRITE: account for this candidly; brief asks for it
+- [ ] `08-interim-report/interim.tex:312` TODO: date sent
+- [ ] `08-interim-report/interim.tex:315` WRITE: your sentence on when each will be done
+- [ ] `08-interim-report/interim.tex:316` TODO: code excerpt: the \texttt{[thesis]} QK-norm lines from \path{model.py}
+- [ ] `08-interim-report/interim.tex:334` TODO: success criteria per hypothesis -- the brief: ``if you cannot say how the project will be evaluated, the plan is not yet complete''
+- [ ] `08-interim-report/interim.tex:352` WRITE: interpretation; keep it hedged
+- [ ] `08-interim-report/interim.tex:356` TODO: caption
+- [ ] `08-interim-report/interim.tex:377` TODO: likelihood / impact are yours (Eoin: definitely include)
+- [ ] `08-interim-report/interim.tex:386` TODO: checkpoint backups?
+- [ ] `08-interim-report/interim.tex:389` TODO: e.g.\ one depth, coarser LR grid, 2 seeds still answers RQ1--RQ2; RQ3 is what shrinks
+- [ ] `08-interim-report/interim.tex:396` WRITE: your argument
+- [ ] `08-interim-report/interim.tex:403` TODO: check exact wording before quoting
+- [ ] `08-interim-report/interim.tex:406` TODO: UL GenAI declaration wording?
+- [ ] `08-interim-report/interim.tex:411` WRITE: short, yours entirely
+- [ ] `08-interim-report/interim.tex:426` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:427` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:428` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:429` TODO: (empty)
@@ -180,21 +178,19 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `08-interim-report/interim.tex:431` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:432` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:433` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:434` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:435` TODO: dates unknown
-- [ ] `08-interim-report/interim.tex:437` TODO: [Eoin] dated timeline required: fill every Target date above (a Gantt chart is optional)
+- [ ] `08-interim-report/interim.tex:434` TODO: dates unknown
+- [ ] `08-interim-report/interim.tex:436` TODO: [Eoin] dated timeline required: fill every Target date above (a Gantt chart is optional)
+- [ ] `08-interim-report/interim.tex:443` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:444` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:445` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:446` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:447` TODO: (empty)
 - [ ] `08-interim-report/interim.tex:448` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:449` TODO: (empty)
 
-**`07-thesis/thesis.tex`** (3)
+**`07-thesis/thesis.tex`** (2)
 
 - [ ] `07-thesis/thesis.tex:17` TODO: ...
-- [ ] `07-thesis/thesis.tex:36` TODO: confirm: UL's website does not say which department ISE belongs to
-- [ ] `07-thesis/thesis.tex:40` TODO: month year
+- [ ] `07-thesis/thesis.tex:39` TODO: month year
 
 **`07-thesis/frontmatter/acknowledgement.tex`** (1)
 
@@ -205,28 +201,22 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/frontmatter/declaration.tex:2` TODO: UL declaration of originality: use the wording your programme handbook requires.
 - [ ] `07-thesis/frontmatter/declaration.tex:5` TODO: Your declaration of AI use, in your own words (Chris, 10/11/2026: ``just declare and be upfront''). Facts to draw on: AI-USE-LOG.md at the repo root --- tools, dates, what AI did (code, search scripts, screening suggesti…
 
-**`07-thesis/chapters/1-introduction.tex`** (12)
+**`07-thesis/chapters/1-introduction.tex`** (8)
 
-- [ ] `07-thesis/chapters/1-introduction.tex:30` TODO: [Eoin, 05/12] QK-norm's small-model benefit is not unestablished: \citet{henry2020} introduced it in models of 31--48M parameters (Table~1; four of the five language pairs are $\sim$48M) and report +0.928 BLEU on average…
-- [ ] `07-thesis/chapters/1-introduction.tex:77` TODO: [05/12] Check this sentence against \citet{wortsman2024}: their Fig.~1--2 sweep the learning rate with and without qk-layernorm, all else fixed (z-loss 1e-4 on by default, Sec.~2.1), and Fig.~7/E.2 scale depth and width …
-- [ ] `07-thesis/chapters/1-introduction.tex:84` TODO: The CS6513 intro argued that the two literatures ``disagree at effectively the same scale''. \citet{slmtradeoffs} tests only RoPE (not RMSNorm or grouped-query attention), on $\sim$430K-parameter character-level models t…
-- [ ] `07-thesis/chapters/1-introduction.tex:96` TODO: choose and word
-- [ ] `07-thesis/chapters/1-introduction.tex:116` TODO: keep this wording, or switch to the ``how'' rewrite in protocol.md \S1; explain any change since the proposal
-- [ ] `07-thesis/chapters/1-introduction.tex:124` TODO: (empty)
-- [ ] `07-thesis/chapters/1-introduction.tex:125` TODO: (empty)
-- [ ] `07-thesis/chapters/1-introduction.tex:126` TODO: (empty)
+- [ ] `07-thesis/chapters/1-introduction.tex:24` TODO: Decided 08/12 (Cormac): narrow this sentence to QK-norm only, citing \citet{vit22b} and \citet{olmo2} (ViT-22B covers QK-norm only; GQA is only in OLMo~2 32B). Reword.
+- [ ] `07-thesis/chapters/1-introduction.tex:32` TODO: Decided 08/12 (Cormac): define ``small'' (decision 4b A: e.g.\ $<$100M decoder-only LMs, non-embedding parameters per decision 6A) and say Henry is NMT, not LM. [Eoin, 05/12] QK-norm's small-model benefit is not unestabl…
+- [ ] `07-thesis/chapters/1-introduction.tex:79` TODO: [05/12] Check this sentence against \citet{wortsman2024}: their Fig.~1--2 sweep the learning rate with and without qk-layernorm, all else fixed (z-loss 1e-4 on by default, Sec.~2.1), and Fig.~7/E.2 scale depth and width …
+- [ ] `07-thesis/chapters/1-introduction.tex:116` TODO: Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, and relabel the RQ column of Table~\ref{tab:hypotheses} (now H1, H2$\to$RQ1; H3$\to$…
 - [ ] `07-thesis/chapters/1-introduction.tex:129` TODO: [Eoin, 05/12] Motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width''. Caveats they state: depth scaled at width 512, width scaled at 6 layer…
 - [ ] `07-thesis/chapters/1-introduction.tex:137` TODO: e.g.\ isolated, dense learning-rate characterisation of QK-norm at $<$100M; threshold learning rate vs depth; laptop-reproducible, public, fully logged apparatus; scripted and logged literature review. Match Chapter~\ref…
 - [ ] `07-thesis/chapters/1-introduction.tex:143` TODO: caption
 - [ ] `07-thesis/chapters/1-introduction.tex:153` WRITE: one paragraph
 
-**`07-thesis/chapters/2-literature-review.tex`** (30)
+**`07-thesis/chapters/2-literature-review.tex`** (25)
 
 - [ ] `07-thesis/chapters/2-literature-review.tex:15` WRITE: 1 paragraph: what this chapter does (how the review was done, what the literature says, where the gap is). Structure follows the review questions RQ-L1 to RQ-L4.
 - [ ] `07-thesis/chapters/2-literature-review.tex:22` WRITE: reproducibility, defensibility in the viva, the domain is small enough to enumerate
-- [ ] `07-thesis/chapters/2-literature-review.tex:30` TODO: run the spot-check (top 50) and log it, or drop it from the protocol
 - [ ] `07-thesis/chapters/2-literature-review.tex:31` TODO: one line each on why it is a seed
-- [ ] `07-thesis/chapters/2-literature-review.tex:34` TODO: the strings use US spelling only (``normalization''): check whether OpenAlex/arXiv match ``normalisation'', and add British spellings if not
 - [ ] `07-thesis/chapters/2-literature-review.tex:69` TODO: if screening stops below some rank, that is a criterion: say so here and in the deviations log
 - [ ] `07-thesis/chapters/2-literature-review.tex:73` WRITE: why this level of use is defensible
 - [ ] `07-thesis/chapters/2-literature-review.tex:74` TODO: agreement between your decisions and the AI pass, once screened; findings from the screened LLM-for-review set (243 records)
@@ -239,48 +229,36 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/2-literature-review.tex:100` TODO: caption in your words; say what the reader should see (seed clusters, the titans in the middle)
 - [ ] `07-thesis/chapters/2-literature-review.tex:106` TODO: caption
 - [ ] `07-thesis/chapters/2-literature-review.tex:112` TODO: name the others you want: Adam, ViT, BatchNorm/LayerNorm, \ldots
-- [ ] `07-thesis/chapters/2-literature-review.tex:113` TODO: snowball iteration 2: from which includes (suggest the \texttt{*} ones), and whether it reached saturation
+- [ ] `07-thesis/chapters/2-literature-review.tex:113` TODO: whether it reached saturation
 - [ ] `07-thesis/chapters/2-literature-review.tex:134` TODO: add to bib
-- [ ] `07-thesis/chapters/2-literature-review.tex:136` TODO: which variant this thesis uses and why (Section~\ref{sec:qknorm-impl})
 - [ ] `07-thesis/chapters/2-literature-review.tex:137` WRITE: synthesis: RQ-L1 -- at what scales has it been evaluated?
-- [ ] `07-thesis/chapters/2-literature-review.tex:157` TODO: [Eoin, 05/12] Neither \citet{sun_massive} nor \citet{attnsink} tests QK-norm. Either find a source that tests QK-norm against massive activations / sinks (screening), or say the link is untested.
+- [ ] `07-thesis/chapters/2-literature-review.tex:157` TODO: [Eoin, 05/12] Neither \citet{sun_massive} nor \citet{attnsink} tests QK-norm. Look for a source that tests QK-norm against massive activations / sinks during screening; if none, say the link is untested.
 - [ ] `07-thesis/chapters/2-literature-review.tex:164` WRITE: synthesis: RQ-L4 -- do the explanations agree? which metrics follow (max logit, entropy, kurtosis are logged)
-- [ ] `07-thesis/chapters/2-literature-review.tex:179` TODO: [Eoin, 05/12] Say whether NormFormer stays in this section, as an indirect effect only (see bullet).
-- [ ] `07-thesis/chapters/2-literature-review.tex:187` TODO: say which of these conditions this study tests (Section~\ref{sec:design})
-- [ ] `07-thesis/chapters/2-literature-review.tex:188` WRITE: synthesis: RQ-L3 -- how (if at all) does each study isolate QK-norm?
-- [ ] `07-thesis/chapters/2-literature-review.tex:218` TODO: [05/12] \citet{wortsman2024} do sweep the learning rate with and without qk-layernorm, all else fixed (z-loss on by default), so ``neither runs the isolated learning-rate experiment'' needs narrowing: say what is missing…
-- [ ] `07-thesis/chapters/2-literature-review.tex:229` WRITE: synthesis: RQ-L2 -- what is known about dependence on learning rate, depth and size
-- [ ] `07-thesis/chapters/2-literature-review.tex:236` TODO: table: one row per \texttt{*} paper -- scale, QK-norm isolated?, learning-rate points, depth varied?, $\mu$P? -- and two sentences on how this study differs (from the extraction table)
-- [ ] `07-thesis/chapters/2-literature-review.tex:237` WRITE: closing paragraph: the gap, stated once, leading into the method
+- [ ] `07-thesis/chapters/2-literature-review.tex:185` WRITE: synthesis: RQ-L3 -- how (if at all) does each study isolate QK-norm?
+- [ ] `07-thesis/chapters/2-literature-review.tex:216` TODO: [05/12] \citet{wortsman2024} do sweep the learning rate with and without qk-layernorm, all else fixed (z-loss on by default), so ``neither runs the isolated learning-rate experiment'' needs narrowing: say what is missing…
+- [ ] `07-thesis/chapters/2-literature-review.tex:227` WRITE: synthesis: RQ-L2 -- what is known about dependence on learning rate, depth and size
+- [ ] `07-thesis/chapters/2-literature-review.tex:234` TODO: table: one row per \texttt{*} paper -- scale, QK-norm isolated?, learning-rate points, depth varied?, $\mu$P? -- and two sentences on how this study differs (from the extraction table)
+- [ ] `07-thesis/chapters/2-literature-review.tex:235` WRITE: closing paragraph: the gap, stated once, leading into the method
 
-**`07-thesis/chapters/3-method.tex`** (41)
+**`07-thesis/chapters/3-method.tex`** (34)
 
-- [ ] `07-thesis/chapters/3-method.tex:19` TODO: N
-- [ ] `07-thesis/chapters/3-method.tex:23` TODO: confirm and word
-- [ ] `07-thesis/chapters/3-method.tex:26` TODO: conditions compared: QK-norm alone vs nothing; or add a soft-capping arm, as in \citet{rybakov2024methods} -- say why or why not
-- [ ] `07-thesis/chapters/3-method.tex:31` TODO: caption
-- [ ] `07-thesis/chapters/3-method.tex:47` WRITE: small and readable; one place to change; QK-off is upstream bit for bit
-- [ ] `07-thesis/chapters/3-method.tex:49` TODO: decide: smaller TinyStories tokeniser, or report non-embedding parameters (and which count the ``$<$100M'' refers to)
-- [ ] `07-thesis/chapters/3-method.tex:51` TODO: confirm in the pre-registration
-- [ ] `07-thesis/chapters/3-method.tex:57` TODO: caption
-- [ ] `07-thesis/chapters/3-method.tex:80` TODO: check notation; put in your words
-- [ ] `07-thesis/chapters/3-method.tex:86` TODO: confirm the variant vs L2 + learnable scale \citep{henry2020} and RMSNorm \citep{olmo2}, and say why
-- [ ] `07-thesis/chapters/3-method.tex:106` TODO: (empty)
+- [ ] `07-thesis/chapters/3-method.tex:20` TODO: N
+- [ ] `07-thesis/chapters/3-method.tex:24` TODO: confirm and word
+- [ ] `07-thesis/chapters/3-method.tex:32` TODO: caption
+- [ ] `07-thesis/chapters/3-method.tex:48` WRITE: small and readable; one place to change; QK-off is upstream bit for bit
+- [ ] `07-thesis/chapters/3-method.tex:52` TODO: confirm in the pre-registration
+- [ ] `07-thesis/chapters/3-method.tex:58` TODO: caption
+- [ ] `07-thesis/chapters/3-method.tex:81` TODO: check notation; put in your words
+- [ ] `07-thesis/chapters/3-method.tex:87` TODO: confirm the variant vs L2 + learnable scale \citep{henry2020} and RMSNorm \citep{olmo2}, and say why
 - [ ] `07-thesis/chapters/3-method.tex:107` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:108` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:109` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:110` TODO: from the pilot
-- [ ] `07-thesis/chapters/3-method.tex:114` TODO: set from the pilot
-- [ ] `07-thesis/chapters/3-method.tex:115` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:126` TODO: e.g.\ loss NaN/inf, or final loss above the initial loss.
-- [ ] `07-thesis/chapters/3-method.tex:127` TODO: e.g.\ largest grid learning rate at which all seeds finish without diverging
-- [ ] `07-thesis/chapters/3-method.tex:128` TODO: range $[a,b]$; check the formula against the paper's PDF
-- [ ] `07-thesis/chapters/3-method.tex:129` TODO: e.g.\ lowest learning rate at which QK-off diverges (or is worse by $>X$) and QK-on does not
-- [ ] `07-thesis/chapters/3-method.tex:130` TODO: steps to reach validation loss $L^*$
-- [ ] `07-thesis/chapters/3-method.tex:138` TODO: all cells: yours, before the main sweep
-- [ ] `07-thesis/chapters/3-method.tex:142` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:142` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:142` TODO: (empty)
+- [ ] `07-thesis/chapters/3-method.tex:110` TODO: (empty)
+- [ ] `07-thesis/chapters/3-method.tex:111` TODO: from the pilot
+- [ ] `07-thesis/chapters/3-method.tex:115` TODO: set from the pilot
+- [ ] `07-thesis/chapters/3-method.tex:116` TODO: (empty)
+- [ ] `07-thesis/chapters/3-method.tex:129` TODO: check the formula against the paper's PDF
+- [ ] `07-thesis/chapters/3-method.tex:139` TODO: all cells: yours, before the main sweep
 - [ ] `07-thesis/chapters/3-method.tex:143` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:143` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:143` TODO: (empty)
@@ -288,16 +266,18 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/3-method.tex:144` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:144` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:145` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:155` TODO: statistical test, or descriptive with seed spread (and why)
-- [ ] `07-thesis/chapters/3-method.tex:169` TODO: caption
-- [ ] `07-thesis/chapters/3-method.tex:175` TODO: caption
-- [ ] `07-thesis/chapters/3-method.tex:189` TODO: no CI (single developer, one laptop): say why that is acceptable
-- [ ] `07-thesis/chapters/3-method.tex:196` WRITE: your argument
-- [ ] `07-thesis/chapters/3-method.tex:200` TODO: total for the main sweep; energy estimate needs a power figure for the laptop
-- [ ] `07-thesis/chapters/3-method.tex:203` TODO: ACM wording is from memory: acm.org blocked automated access, so check it before submission
-- [ ] `07-thesis/chapters/3-method.tex:204` TODO: repository licence
+- [ ] `07-thesis/chapters/3-method.tex:145` TODO: (empty)
+- [ ] `07-thesis/chapters/3-method.tex:145` TODO: (empty)
+- [ ] `07-thesis/chapters/3-method.tex:146` TODO: (empty)
+- [ ] `07-thesis/chapters/3-method.tex:170` TODO: caption
+- [ ] `07-thesis/chapters/3-method.tex:176` TODO: caption
+- [ ] `07-thesis/chapters/3-method.tex:190` TODO: no CI (single developer, one laptop): say why that is acceptable
+- [ ] `07-thesis/chapters/3-method.tex:197` WRITE: your argument
+- [ ] `07-thesis/chapters/3-method.tex:201` TODO: total for the main sweep; energy estimate needs a power figure for the laptop
+- [ ] `07-thesis/chapters/3-method.tex:204` TODO: ACM wording is from memory: acm.org blocked automated access, so check it before submission
+- [ ] `07-thesis/chapters/3-method.tex:205` TODO: repository licence
 
-**`07-thesis/chapters/4-results.tex`** (17)
+**`07-thesis/chapters/4-results.tex`** (16)
 
 - [ ] `07-thesis/chapters/4-results.tex:10` WRITE: 1 paragraph: what was run (grid, number of runs, compute used), then the order: pre-registered results per hypothesis, then exploratory.
 - [ ] `07-thesis/chapters/4-results.tex:15` TODO: main sweep: number of runs, completed / diverged / stopped, total wall time (from \path{runs/index.csv})
@@ -312,7 +292,6 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/4-results.tex:40` WRITE: verdict vs criterion and prediction
 - [ ] `07-thesis/chapters/4-results.tex:46` TODO: max attention logit, attention entropy, activation kurtosis over training, QK on/off, at LRs either side of the threshold
 - [ ] `07-thesis/chapters/4-results.tex:47` TODO: does the QK-off max logit grow before the loss diverges? (the mechanism prediction)
-- [ ] `07-thesis/chapters/4-results.tex:53` TODO: decide whether this stays here, moves to an appendix, or becomes a "pilot" section in the method
 - [ ] `07-thesis/chapters/4-results.tex:82` WRITE: interpretation; keep it hedged (one seed, one config)
 - [ ] `07-thesis/chapters/4-results.tex:89` TODO: caption in your words
 - [ ] `07-thesis/chapters/4-results.tex:108` WRITE: interpretation

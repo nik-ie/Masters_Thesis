@@ -13,21 +13,23 @@
 \label{sec:motivation}
 
 The transformer architecture has quickly become the dominant choice in natural language processing
-(NLP) and machine learning (ML). While it is popularly used in large-scale models with hundreds of
-billions to trillions of parameters, it has also seen growing success in smaller models running
-inference on edge hardware. These models are cheaper to run and store on low-end hardware; efficient
-models can run with only a few tens of millions of parameters.
+(NLP) and machine learning (ML). It is popularly used in large-scale models with hundreds of
+billions to trillions of parameters.
+% [08/12 Cormac: uncited edge-inference claim cut ("it has also seen growing success in smaller models
+% running inference on edge hardware. These models are cheaper ... a few tens of millions of parameters")]
 
 Modern large language model (LLM) architectures are the culmination of many components, including
 rotary position embeddings, RMSNorm, grouped-query attention, SwiGLU and QK-norm, almost all of which
-have been validated on models billions of parameters in size \citep{vit22b, olmo2}. Although these
+have been validated on models billions of parameters in size \citep{vit22b, olmo2}.
+\todo{Decided 08/12 (Cormac): narrow this sentence to QK-norm only, citing \citet{vit22b} and \citet{olmo2} (ViT-22B covers QK-norm only; GQA is only in OLMo~2 32B). Reword.} Although these
 techniques benefit large models, it is not clearly established that they carry their benefits to
-small models. Guidance for composing sub-100M-parameter models is limited, and for several of these
-components the evidence is contradictory. Gaining clarity here is important: small-model pre-training
+small models. Guidance for composing sub-100M-parameter models is limited. % [08/12 Cormac: cut "and for several of
+% these components the evidence is contradictory"]
+ Gaining clarity here is important: small-model pre-training
 is an active area of research (sample-efficient pre-training, \citealp{imu1}; compute-constrained
 ablations, \citealp{slmtradeoffs}), and choosing the right components matters most when the compute
 budget is tightest.
-\todo{[Eoin, 05/12] QK-norm's small-model benefit is not unestablished: \citet{henry2020} introduced it
+\todo{Decided 08/12 (Cormac): define ``small'' (decision 4b A: e.g.\ $<$100M decoder-only LMs, non-embedding parameters per decision 6A) and say Henry is NMT, not LM. [Eoin, 05/12] QK-norm's small-model benefit is not unestablished: \citet{henry2020} introduced it
 in models of 31--48M parameters (Table~1; four of the five language pairs are $\sim$48M) and report
 +0.928 BLEU on average over five low-resource translation pairs ($p<0.01$, bootstrap). Caveats from the
 paper: NMT, not language modelling; their baseline also swaps ScaleNorm for LayerNorm, so QK-norm is
@@ -43,7 +45,7 @@ QK-norm is a modification to the transformer's self-attention step, first propos
 logits cannot grow without bound. Without it, the logits can grow until the softmax gives a near
 one-hot output, and the training loss can spike or diverge
 \citep{zhai2023, wortsman2024}. Popularised by the 22-billion-parameter ViT-22B \citep{vit22b},
-QK-norm has since become a near-standard component of frontier language models
+QK-norm has since been used in several recent open models % [08/12 Cormac: hedged; was "become a near-standard component of frontier language models"]
 (Section~\ref{sec:lit-qknorm}).
 
 Learning rate is the hyperparameter that these stability effects depend on. Maximal update
@@ -78,13 +80,11 @@ what model depth it becomes necessary.
 with and without qk-layernorm, all else fixed (z-loss 1e-4 on by default, Sec.~2.1), and Fig.~7/E.2
 scale depth and width with and without it. Say precisely what they don't do (e.g.\ locate a threshold
 learning rate per depth; seeds -- none reported; z-loss off; models as the object of study).}
-Second, most of this work relies on expensive GPUs, which makes
-it hard to reproduce; a laptop-reproducible study is a worthwhile contribution on its own.
+% [08/12 Cormac: uncited claim cut: "Second, most of this work relies on expensive GPUs, which makes it
+% hard to reproduce; a laptop-reproducible study is a worthwhile contribution on its own."]
 
-\todo{The CS6513 intro argued that the two literatures ``disagree at effectively the same scale''.
-\citet{slmtradeoffs} tests only RoPE (not RMSNorm or grouped-query attention), on $\sim$430K-parameter
-character-level models trained on Tiny Shakespeare (its $\sim$9M model is a WikiText-2 run with no
-technique comparison), so that argument no longer holds as written: restate the tension, or drop it.}
+% [08/12 Cormac: "disagreement" framing dropped (decision 4A); its \todo removed. The clause and the
+% "without objection" sentence it rested on are cut.]
 
 \section{Aim and objectives}
 \label{sec:objectives}
@@ -93,7 +93,7 @@ This study aims to isolate the effect of QK-norm and to determine when (at which
 model depths) a small language model benefits from it.
 
 \begin{itemize}
-  \item Objectives (candidates, measurable) \todo{choose and word}:
+  \item Objectives:
   \begin{enumerate}
     \item Complete the literature review through screening and full-text extraction (Chapter~\ref{chap:lit}).
     \item Fix and commit the pre-registration before the main sweep (Section~\ref{sec:prereg}).
@@ -113,7 +113,7 @@ model depths) a small language model benefits from it.
   \item[RQ2] At what learning rate does it become necessary?
   \item[RQ3] How does that threshold shift with model depth?
 \end{description}
-\todo{keep this wording, or switch to the ``how'' rewrite in protocol.md \S1; explain any change since the proposal}
+\todo{Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, and relabel the RQ column of Table~\ref{tab:hypotheses} (now H1, H2$\to$RQ1; H3$\to$RQ3)}
 
 \begin{table}[htbp]
   \centering
@@ -121,9 +121,9 @@ model depths) a small language model benefits from it.
   \label{tab:hypotheses}
   \begin{tabularx}{\textwidth}{@{}lXl@{}}\toprule
     & Hypothesis & RQ \\\midrule
-    H1 & QK-norm's effect is learning-rate-conditional: negligible or slightly negative at low learning rates, decisive at high ones. & \todo{} \\
-    H2 & QK-norm raises the maximum stable learning rate and lowers LR sensitivity at $<$100M parameters. & \todo{} \\
-    H3 & The learning rate at which QK-norm becomes necessary falls as model depth increases. & \todo{} \\\bottomrule
+    H1 & QK-norm's effect is learning-rate-conditional: negligible or slightly negative at low learning rates, decisive at high ones. & RQ1 \\
+    H2 & QK-norm raises the maximum stable learning rate and lowers LR sensitivity at $<$100M parameters. & RQ1 \\
+    H3 & The learning rate at which QK-norm becomes necessary falls as model depth increases. & RQ3 \\\bottomrule
   \end{tabularx}
 \end{table}
 \todo{[Eoin, 05/12] Motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR

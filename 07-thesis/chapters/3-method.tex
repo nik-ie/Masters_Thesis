@@ -14,8 +14,9 @@
 % [moved from intro; "10-15M parameters" replaced by a marker, since it doesn't match any parameter
 % count yet (the spike model is 16.03M in total, ~3M without embeddings)]
 The study investigates the hypotheses by running controlled ablations on nanoGPT \citep{nanogpt}, with
-maximal update parametrisation disabled and AdamW as the optimiser, toggling QK-norm as the sole
-independent variable across a dense sweep of learning rates and a small range of model depths, at a
+maximal update parametrisation disabled and AdamW as the optimiser, toggling QK-norm as the only
+architectural change across % [08/12 Cormac: was "the sole independent variable"]
+ a dense sweep of learning rates and a small range of model depths, at a
 model scale of \todo{N}M parameters (Section~\ref{sec:setup}).
 
 \begin{itemize}
@@ -23,7 +24,7 @@ model scale of \todo{N}M parameters (Section~\ref{sec:setup}).
   \item Method template: \citet{wortsman2024} -- dense learning-rate sweeps, each sweep summarised by LR sensitivity (Section~\ref{sec:metrics}). Differences: QK-norm only (Wortsman et al.\ also study z-loss, for a different instability); small models as the object of study, not a proxy; a depth axis; $\mu$P off; one laptop. \todo{confirm and word}
   \item \textbf{Pre-registration} (\path{06-experiments/preregistration.md}): hypotheses, definitions, predictions and analysis plan committed before the main sweep; the commit timestamp shows when, and later changes go in its amendments table. Supervisor, meeting 3: this shows the results were not fitted to the hypotheses.
   \item Exploratory analyses are kept separate and labelled (\path{06-experiments/analysis/}, Section~\ref{sec:results-exploratory}).
-  \item \todo{conditions compared: QK-norm alone vs nothing; or add a soft-capping arm, as in \citet{rybakov2024methods} -- say why or why not}
+  \item Conditions compared: QK-norm on vs off only; no soft-capping arm, so the QK-norm/capping comparison of \citet{rybakov2024methods} is related work, not a condition here.
 \end{itemize}
 
 \begin{figure}[htbp]\centering
@@ -46,7 +47,7 @@ logs distributed.
   \item \textbf{Model:} nanoGPT \citep{nanogpt}, vendored at upstream commit \texttt{3adf61e} (MIT licence) and committed unmodified first; the thesis changes are +32/$-$4 lines, each marked \texttt{[thesis]}. Decoder-only, GPT-2 style, pre-LN (\texttt{ln\_1}, \texttt{ln\_2}, final \texttt{ln\_f}).
   \item Why nanoGPT over HF Transformers / litGPT / OLMo: \you{small and readable; one place to change; QK-off is upstream bit for bit}
   \item \textbf{Data:} TinyStories V2, GPT-4 subset \citep{tinystories} (CDLA-Sharing-1.0), tokenised with GPT-2 BPE (tiktoken). The preparation script records the SHA-256 of the downloaded raw files, and each run copies these checksums into its record.
-  \item \textbf{Tokeniser and parameter count:} with GPT-2's 50,257-token vocabulary, $\sim$13M of the 16.03M parameters of the 4-layer, 256-wide spike model are embeddings. \todo{decide: smaller TinyStories tokeniser, or report non-embedding parameters (and which count the ``$<$100M'' refers to)}
+  \item \textbf{Tokeniser and parameter count:} with GPT-2's 50,257-token vocabulary, $\sim$13M of the 16.03M parameters of the 4-layer, 256-wide spike model are embeddings. GPT-2 BPE is kept; parameter counts are reported without embeddings, and ``$<$100M'' refers to non-embedding parameters.
   \item \textbf{Hardware and numerics:} MacBook Pro (14-inch), Apple M4 Pro, 48\,GB; PyTorch 2.15.0 on the MPS backend in fp32 (mixed precision is only used on CUDA). MPS is not bit-exact run to run $\to$ multiple seeds. $\sim$0.29\,s/step for the spike model.
   \item \textbf{Held fixed} \todo{confirm in the pre-registration}: AdamW ($\beta$ = 0.9, 0.95), weight decay 0.1, linear warmup then cosine decay, batch size, gradient clipping at 1.0, no bias in LayerNorm and Linear layers, $\mu$P off, fp32, steps/tokens per run. (The spike configuration uses these values.)
   \item Why $\mu$P is off: it makes the optimal learning rate transfer across widths \citep{mup}, which would mask the learning-rate effect under study (Section~\ref{sec:motivation}).
@@ -123,11 +124,11 @@ Results will be measured through the LR sensitivity \citep{wortsman2024}, the ma
 rate, steps to a loss threshold, perplexity, attention entropy and activation kurtosis.
 
 \begin{itemize}
-  \item \textbf{Diverged:} \todo{e.g.\ loss NaN/inf, or final loss above the initial loss.} Spike finding: at a learning rate of 0.1, QK-off was much worse but stayed finite (gradient clipping), so NaN alone is not enough.
-  \item \textbf{Maximum stable learning rate:} \todo{e.g.\ largest grid learning rate at which all seeds finish without diverging}
-  \item \textbf{LR sensitivity} \citep[\S2.2]{wortsman2024}: $\mathbb{E}_{\eta\in[a,b]}\big[\min(\ell(\mathcal{A}(\eta)), \ell_0) - \ell^*\big]$, where $\ell$ is the final validation loss, $\ell_0$ the loss at initialisation and $\ell^*$ the best loss over the range. \todo{range $[a,b]$; check the formula against the paper's PDF}
-  \item \textbf{Becomes necessary (threshold learning rate):} \todo{e.g.\ lowest learning rate at which QK-off diverges (or is worse by $>X$) and QK-on does not}
-  \item \textbf{Convergence speed:} \todo{steps to reach validation loss $L^*$}
+  \item \textbf{Diverged:} loss NaN/inf, or final validation loss above the initial loss $\ell_0$. Spike finding: at a learning rate of 0.1, QK-off was much worse but stayed finite (gradient clipping), so NaN alone is not enough.
+  \item \textbf{Maximum stable learning rate:} largest grid learning rate at which the majority of seeds finish without diverging; a 1--1 tie is broken by a third seed at that cell.
+  \item \textbf{LR sensitivity} \citep[\S2.2]{wortsman2024}: $\mathbb{E}_{\eta\in[a,b]}\big[\min(\ell(\mathcal{A}(\eta)), \ell_0) - \ell^*\big]$, where $\ell$ is the final validation loss, $\ell_0$ the loss at initialisation and $\ell^*$ the best loss over the range. $[a,b]$ is the full learning-rate grid, as in \citet{wortsman2024}. \todo{check the formula against the paper's PDF}
+  \item \textbf{Becomes necessary (threshold learning rate):} lowest grid learning rate at which QK-off diverges and QK-on does not.
+  \item \textbf{Convergence speed:} area under the validation-loss curve.
   \item \textbf{Also reported:} final validation loss and perplexity.
   \item \textbf{Mechanism metrics} (read-only, on a fixed validation batch, no RNG use, so training is unchanged -- tested): maximum attention logit, attention entropy, activation kurtosis (\path{nanogpt/attn_metrics.py}).
 \end{itemize}
@@ -152,7 +153,7 @@ Mechanism & \todo{} & -- & -- \\\bottomrule
   \item Final validation loss vs learning rate (log axis), QK-norm on/off, one panel per depth, seeds as points.
   \item Divergence counts per cell.
   \item Maximum stable learning rate and threshold learning rate per depth $\to$ H2, H3.
-  \item \todo{statistical test, or descriptive with seed spread (and why)}
+  \item Statistics: descriptive (medians and min--max across seeds, divergence counts), plus bootstrap confidence intervals on the maximum stable learning rate and LR sensitivity.
 \end{itemize}
 
 \section{Experiment apparatus and logging}

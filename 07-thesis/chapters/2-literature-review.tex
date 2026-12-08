@@ -27,11 +27,11 @@
     \item[RQ-L3] How do existing studies isolate QK-norm from confounds ($\mu$P, z-loss, soft-capping, optimiser, precision)? $\to$ the ``isolated'' claim
     \item[RQ-L4] How do authors explain why QK-norm stabilises training? $\to$ which mechanism metrics to log
   \end{description}
-  \item \textbf{Sources:} OpenAlex and arXiv (keyword search), Semantic Scholar (snowballing). Deviation logged: Semantic Scholar keyword search was rate-limited (HTTP 429). Google Scholar has no API and scraping it is against its terms, so a manual spot-check of the S1 string is planned. \todo{run the spot-check (top 50) and log it, or drop it from the protocol}
+  \item \textbf{Sources:} OpenAlex and arXiv (keyword search), Semantic Scholar (snowballing). Deviation logged: Semantic Scholar keyword search was rate-limited (HTTP 429). Google Scholar has no API and scraping it is against its terms, so a manual spot-check of the S1 string (top 50 results, logged) is planned.
   \item \textbf{Seed set} (the ``foundational six''): \citet{henry2020} (origin); \citet{vit22b} (popularised at 22B); \citet{zhai2023} (entropy-collapse mechanism); \citet{wortsman2024} (method template, LR sensitivity); \citet{imu1} (closest small-scale evidence, 70M); \citet{rybakov2024methods} (QK-norm vs softmax capping). \todo{one line each on why it is a seed}
   \item \textbf{Search strings} (Table~\ref{tab:search-strings}): seven logged keyword searches, plus a forward and a backward snowball step for each seed.
   \begin{itemize}
-    \item \todo{the strings use US spelling only (``normalization''): check whether OpenAlex/arXiv match ``normalisation'', and add British spellings if not}
+    \item The strings use US spelling only (``normalization''); British variants are to be added and S1/A1 re-run, logged as a deviation.
   \end{itemize}
   \item \textbf{Inclusion:} I1 published 2020 or later (QK-norm was introduced in October 2020; earlier work is cited as background only); I2 about transformers and QK-norm, attention-logit control, or training stability / LR sensitivity; I3 in English, full text available.
   \item \textbf{Exclusion codes:} E1 other domain, QK-norm incidental; E2 inference/systems only; E3 ``entropy collapse'' in the reinforcement-learning sense; E4 duplicate or fragment; E5 off-topic; E6 (LLM set) LLMs as the subject, not the tool.
@@ -110,7 +110,7 @@ Added by snowball iteration 2 & \todo{} & -- \\\bottomrule
 \begin{itemize}
   \item The domain: 2,127 records, 480 after the automatic filters. 1,804 (85\%) were found only by snowballing from the seeds; 59 came from the QK-norm keyword searches and 264 only from the LLM-for-review searches.
   \item \textbf{The titans:} the most-cited papers in the corpus are background reached by backward snowballing, not search results, e.g.\ \citet{vaswani2017attention} (cited by 778 papers in the corpus). \todo{name the others you want: Adam, ViT, BatchNorm/LayerNorm, \ldots}
-  \item \todo{snowball iteration 2: from which includes (suggest the \texttt{*} ones), and whether it reached saturation}
+  \item Snowball iteration 2 is seeded from all iteration-1 includes. \todo{whether it reached saturation}
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------------
@@ -125,7 +125,7 @@ QK-norm is a modification to the transformer's self-attention step, first propos
 \citet{henry2020} for low-resource neural machine translation. It scales both the query and key
 vectors to a fixed magnitude before their dot product is calculated to give the attention logits.
 QK-norm was popularised by the 22-billion-parameter Vision Transformer (ViT-22B) of
-\citet{vit22b}, and has since become a near-standard step in frontier language models. For example,
+\citet{vit22b}, and has since been used in several recent open models. For example, % [08/12 Cormac: hedged; was "become a near-standard step in frontier language models"]
 OLMo~2 applies RMSNorm to the query and key vectors to stop the attention logits growing too large
 \citep{olmo2}. The technique has also been adopted by Gemma~3 \citep{gemma3}, which replaced Gemma~2's
 soft-capping with it, by Qwen3 \citep{qwen3} and by Chameleon \citep{chameleon}.
@@ -133,7 +133,7 @@ soft-capping with it, by Qwen3 \citep{qwen3} and by Chameleon \citep{chameleon}.
 \begin{itemize}
   \item Henry et al.: L2-normalise q and k along the head dimension, then scale by a learnable parameter instead of dividing by $\sqrt{d}$ (initialised from the training sequence length, Eq.~3). Models of 31--48M parameters (Table~1) on five low-resource translation pairs; +0.928 BLEU on average over the Nguyen and Salazar (2019) baseline \todo{add to bib} ($p<0.01$). Not isolated: the baseline also uses ScaleNorm where theirs uses LayerNorm (Table~2 caption). No learning-rate sweep, no seeds; ``how much linear warmup matters for QKNorm \ldots{} [is a subject] for further investigation'' (\S4).
   \item ViT-22B: LayerNorm on q and k (``QK normalization''; ``qk-layernorm'' is \citeauthor{wortsman2024}'s name for it) after attention logits grew so large that attention became almost one-hot, ``observed for models with around 8B parameters'' (\S2).
-  \item Variants: L2 + learnable scale / LayerNorm / RMSNorm; per-head vs shared weights; before or after RoPE. \todo{which variant this thesis uses and why (Section~\ref{sec:qknorm-impl})}
+  \item Variants: L2 + learnable scale / LayerNorm / RMSNorm; per-head vs shared weights; before or after RoPE. This thesis uses LayerNorm (Section~\ref{sec:qknorm-impl}).
   \item \you{synthesis: RQ-L1 -- at what scales has it been evaluated?}
 \end{itemize}
 
@@ -154,8 +154,8 @@ the softmax to produce a near one-hot output. The training loss can then spike o
 the learning rate to be reduced \citep{zhai2023, wortsman2024}. Separate mechanistic studies describe
 ``massive activations'', in which a small number of tokens gain extreme-magnitude activations and
 attract a large share of the attention, forming ``attention sinks'' \citep{sun_massive, attnsink}.
-\todo{[Eoin, 05/12] Neither \citet{sun_massive} nor \citet{attnsink} tests QK-norm. Either find a source
-that tests QK-norm against massive activations / sinks (screening), or say the link is untested.}
+\todo{[Eoin, 05/12] Neither \citet{sun_massive} nor \citet{attnsink} tests QK-norm. Look for a source that tests
+QK-norm against massive activations / sinks during screening; if none, say the link is untested.}
 
 \begin{itemize}
   \item Attention entropy collapse as the measurable symptom \citep{zhai2023}. Entropy collapse ``tends to introduce high gradient norms rather than vanishing gradients'' (\citeauthor{zhai2023}, \S2); they treat it as distinct from the large-early-layer-gradient instability (\S4.2).
@@ -172,19 +172,16 @@ that tests QK-norm against massive activations / sinks (screening), or say the l
 % NormFormer is not a logit-control method: its stated motivation is the Pre-LN "gradient magnitude
 % mismatch: gradients at early layers are much larger than at later layers" (abstract); the paper does
 % not discuss attention-logit growth. Moved out of the list rather than reworded as an argument.]
+% [08/12 Cormac: NormFormer dropped from this section (sentence, \todo and bullet removed).]
 QK-norm stands among several logit-control techniques: Gemma~2 soft-caps its attention logits with a
 smooth saturating function \citep{softcap}, and z-loss keeps the log of the output softmax normaliser
-close to zero to stop it drifting \citep{zloss}. NormFormer adds extra normalisation layers inside each
-block \citep{normformer}, but to correct a mismatch in gradient magnitude between early and later
-layers. \todo{[Eoin, 05/12] Say whether NormFormer stays in this section, as an indirect effect only
-(see bullet).} These techniques are frequently studied together, so the effect of QK-norm alone
+close to zero to stop it drifting \citep{zloss}. These techniques are frequently studied together, so the effect of QK-norm alone
 is difficult to observe.
 
 \begin{itemize}
   \item Gemma~2 caps attention logits at 50 and final logits at 30 \citep{softcap}.
-  \item NormFormer \citep{normformer}: LayerNorm after self-attention, head-wise scaling of attention outputs, LayerNorm after the first FFN layer; 125M--2.7B. Only logit-related remark: the baseline's ``activations from multiplying the query and key features at layer 0 overflowing the FP16 range. The down scaling of the attention outputs allows NormFormer to avoid this issue'' (\S4.1) -- an indirect effect, not its motivation.
   \item \citet{rybakov2024methods} (830M parameters; number of seeds not reported, runs share one initialisation seed, \S5) compare QK-norm alone, soft-capping alone, their combination, and QKV-norm and other variants. QK-norm with capping, and QKV-norm, train without divergence at a learning rate 1.5$\times$ higher than QK-norm alone (60e-3 vs 40e-3, adjacent grid points); QK-norm alone has the lowest perplexity, but only just (10.84 vs 10.85 for QKV-norm; reported CI $\pm$0.1, Table~4).
-  \item \todo{say which of these conditions this study tests (Section~\ref{sec:design})}
+  \item This study compares QK-norm on vs off only, with no capping arm (Section~\ref{sec:design}).
   \item \you{synthesis: RQ-L3 -- how (if at all) does each study isolate QK-norm?}
 \end{itemize}
 
@@ -210,7 +207,8 @@ model, QK-norm was the most beneficial of the architectural changes tested, meas
 loss. However, each ablation is a single reported result, with no seeds or error bars, against a
 baseline that already uses z-loss.
 
-These papers do not stand without objection. \citet{slmtradeoffs} finds that techniques successful in
+% [08/12 Cormac: cut "These papers do not stand without objection."]
+\citet{slmtradeoffs} finds that techniques successful in
 large language models do not necessarily transfer to small models: in $\sim$430K-parameter
 character-level models trained on Tiny Shakespeare, rotary position embeddings slightly underperformed
 learned position embeddings. Neither
