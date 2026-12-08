@@ -21,7 +21,7 @@ model scale of \todo{N}M parameters (Section~\ref{sec:setup}).
 
 \begin{itemize}
   \item Controlled experiment; independent variable: QK-norm on/off. Crossed with: learning-rate grid $\times$ depth $\times$ seed.
-  \item Method template: \citet{wortsman2024} -- dense learning-rate sweeps, each sweep summarised by LR sensitivity (Section~\ref{sec:metrics}). Differences: QK-norm only (Wortsman et al.\ also study z-loss, for a different instability); small models as the object of study, not a proxy; a depth axis; $\mu$P off; one laptop. \todo{confirm and word}
+  \item Method template: \citet{wortsman2024} -- dense learning-rate sweeps, each sweep summarised by LR sensitivity (Section~\ref{sec:metrics}). Differences: QK-norm only (Wortsman et al.\ also study z-loss, for a different instability); small models as the object of study, not a proxy; a depth axis; $\mu$P off; one laptop; seeds (Wortsman et al.\ report none); a threshold learning rate per depth; z-loss off.
   \item \textbf{Pre-registration} (\path{06-experiments/preregistration.md}): hypotheses, definitions, predictions and analysis plan committed before the main sweep; the commit timestamp shows when, and later changes go in its amendments table. Supervisor, meeting 3: this shows the results were not fitted to the hypotheses.
   \item Exploratory analyses are kept separate and labelled (\path{06-experiments/analysis/}, Section~\ref{sec:results-exploratory}).
   \item Conditions compared: QK-norm on vs off only; no soft-capping arm, so the QK-norm/capping comparison of \citet{rybakov2024methods} is related work, not a condition here.

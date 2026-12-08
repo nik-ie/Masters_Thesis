@@ -125,28 +125,21 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 ## 6. Every remaining marker
 
 <!-- markers:start -->
-71 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
+64 `\todo` (decision or fact needed) and 35 `\you` (your writing) markers.
 
-**`08-interim-report/interim.tex`** (18)
+**`08-interim-report/interim.tex`** (11)
 
 - [ ] `08-interim-report/interim.tex:36` TODO: date
 - [ ] `08-interim-report/interim.tex:50` TODO: fill at the end; brief: 3,000--4,500 excl.\ references and appendices
-- [ ] `08-interim-report/interim.tex:54` TODO: Decided 08/12 (Cormac): subtitle dropped. One line on why the title changed
 - [ ] `08-interim-report/interim.tex:68` WRITE: write 150--250 words
-- [ ] `08-interim-report/interim.tex:80` TODO: [Eoin] acknowledge \citet{henry2020}: QK-norm helped at 31--48M parameters in low-resource NMT (+0.928 BLEU mean; not isolated, one LR, no seeds); and/or define ``small''. Also \citet{wortsman2024} already sweep LR with …
-- [ ] `08-interim-report/interim.tex:95` TODO: Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, relabel the H$\to$RQ mapping
-- [ ] `08-interim-report/interim.tex:96` TODO: [Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)
-- [ ] `08-interim-report/interim.tex:136` WRITE: why this level of use is defensible
-- [ ] `08-interim-report/interim.tex:181` WRITE: critical comparison in your words
-- [ ] `08-interim-report/interim.tex:203` TODO: how this study differs
-- [ ] `08-interim-report/interim.tex:216` TODO: [Eoin] rewrite all scaffold text in your words before submission, or declare it
-- [ ] `08-interim-report/interim.tex:303` WRITE: account for this candidly; brief asks for it
-- [ ] `08-interim-report/interim.tex:315` TODO: date sent
-- [ ] `08-interim-report/interim.tex:318` WRITE: your sentence on when each will be done
-- [ ] `08-interim-report/interim.tex:361` WRITE: interpretation; keep it hedged
-- [ ] `08-interim-report/interim.tex:386` TODO: likelihood / impact are yours (Eoin: definitely include)
-- [ ] `08-interim-report/interim.tex:405` WRITE: your argument
-- [ ] `08-interim-report/interim.tex:420` WRITE: short, yours entirely
+- [ ] `08-interim-report/interim.tex:133` WRITE: why this level of use is defensible
+- [ ] `08-interim-report/interim.tex:178` WRITE: critical comparison in your words
+- [ ] `08-interim-report/interim.tex:213` TODO: [Eoin] rewrite all scaffold text in your words before submission, or declare it
+- [ ] `08-interim-report/interim.tex:300` WRITE: account for this candidly; brief asks for it
+- [ ] `08-interim-report/interim.tex:312` TODO: date sent
+- [ ] `08-interim-report/interim.tex:358` WRITE: interpretation; keep it hedged
+- [ ] `08-interim-report/interim.tex:402` WRITE: your argument
+- [ ] `08-interim-report/interim.tex:417` WRITE: short, yours entirely
 
 **`07-thesis/thesis.tex`** (2)
 
@@ -198,10 +191,9 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/2-literature-review.tex:234` TODO: table: one row per \texttt{*} paper -- scale, QK-norm isolated?, learning-rate points, depth varied?, $\mu$P? -- and two sentences on how this study differs (from the extraction table)
 - [ ] `07-thesis/chapters/2-literature-review.tex:235` WRITE: closing paragraph: the gap, stated once, leading into the method
 
-**`07-thesis/chapters/3-method.tex`** (16)
+**`07-thesis/chapters/3-method.tex`** (15)
 
 - [ ] `07-thesis/chapters/3-method.tex:20` TODO: N
-- [ ] `07-thesis/chapters/3-method.tex:24` TODO: confirm and word
 - [ ] `07-thesis/chapters/3-method.tex:48` WRITE: small and readable; one place to change; QK-off is upstream bit for bit
 - [ ] `07-thesis/chapters/3-method.tex:81` TODO: check notation; put in your words
 - [ ] `07-thesis/chapters/3-method.tex:107` TODO: (empty)

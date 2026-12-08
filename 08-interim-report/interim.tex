@@ -51,7 +51,7 @@ Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and ap
 \end{tabularx}
 
 \begin{itemize}
-  \item Title change since the proposal: ``Small Model'' $\to$ ``Small Language Model''. \todo{Decided 08/12 (Cormac): subtitle dropped. One line on why the title changed}
+  \item Title change since the proposal: ``Small Model'' $\to$ ``Small Language Model''. The study is limited to decoder-only language models, so the title says so.
 \end{itemize}
 
 % =====================================================================================================
@@ -77,7 +77,8 @@ Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and ap
   \item \textbf{QK-norm:} normalises queries and keys before the dot product so attention logits can't grow without bound \citep{henry2020}; popularised for stability at 22B \citep{vit22b}.
   \item \textbf{What's known:} QK-norm helps stability, especially at high learning rates \citep{wortsman2024, rybakov2024methods}; top single architectural win in 70M ablations \citep{imu1}.
   \item \textbf{Gap:} no dense LR-sensitivity measurement of \emph{isolated} QK-norm at 10--100M; how the LR at which it becomes necessary moves with depth is uncharted. Small-scale evidence is patchy and uses looser metrics.
-  \todo{[Eoin] acknowledge \citet{henry2020}: QK-norm helped at 31--48M parameters in low-resource NMT (+0.928 BLEU mean; not isolated, one LR, no seeds); and/or define ``small''. Also \citet{wortsman2024} already sweep LR with and without qk-layernorm in small models (z-loss on, no seeds): say what is still missing.}
+  \item Here, small means decoder-only language models under 100M non-embedding parameters; \citet{henry2020}'s 31--48M result is for NMT, not language modelling.
+  \item \citet{wortsman2024} already sweep the learning rate with and without qk-layernorm in small models, but with z-loss on, no seeds, and small models as a proxy for large ones; what is missing is the isolated, seeded threshold learning rate per depth (Section~\ref{sec:design}).
   \item \textbf{Who is affected / why it matters:} the field is moving to small models (on-device, cost, energy, reproducibility). Small-model builders need a concrete rule: ``below this LR you can skip it; above it you can't''.
   \item This study tests QK-norm alone vs nothing; no softmax-capping arm (\citet{rybakov2024methods} compare both).
 \end{itemize}
@@ -86,14 +87,10 @@ Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and ap
 \section{Aims, objectives and research questions}
 \begin{itemize}
   \item \textbf{Aim:} characterise when (at which learning rates and depths) isolated QK-norm becomes necessary for training stability in $<$100M-parameter LMs.
-  \item \textbf{Research questions} (draft, from the research notebook; supervisor: ask ``how'', not ``if''):
-  \begin{description}[leftmargin=3em]
-    \item[RQ1] At $<$100M parameters, does isolated QK-norm improve training convergence and raise the maximum stable learning rate?
-    \item[RQ2] At what learning rate does it become necessary?
-    \item[RQ3] How does that threshold shift with model depth?
-  \end{description}
-  \todo{Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, relabel the H$\to$RQ mapping}
-  \item \textbf{Hypotheses:} H1 QK-norm's effect is LR-conditional (negligible at low LR, decisive at high LR); H2 it raises the max stable LR and lowers LR-sensitivity; H3 the threshold LR falls as depth increases. H1, H2 $\to$ RQ1; H3 $\to$ RQ3. \todo{[Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)}
+  \item \textbf{Research question:} How does isolated QK-norm change the maximum stable learning rate and LR-sensitivity of $<$100M-parameter language models, and how does the learning rate at which it becomes necessary vary with depth?
+  \item Change since the proposal: the notebook's three questions (RQ1 ``does isolated QK-norm improve training convergence and raise the maximum stable learning rate?'', RQ2 ``at what learning rate does it become necessary?'', RQ3 ``how does that threshold shift with model depth?'') became one ``how'' question, following supervisor advice to ask ``how'', not ``if''.
+  \item \textbf{Hypotheses:} H1 QK-norm's effect is LR-conditional (negligible at low LR, decisive at high LR); H2 it raises the max stable LR and lowers LR-sensitivity; H3 the threshold LR falls as depth increases. H1, H2 $\to$ the first part of the question; H3 $\to$ the second.
+  \item H3 follows \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (depth scaled at width 512, width at 6 layers; no seeds or error bars).
   \item \textbf{Pre-registration:} hypotheses, definitions, analysis plan and \emph{predictions} written and committed before the main runs (\path{06-experiments/preregistration.md}); the commit timestamp proves when. Shows results weren't fitted to the hypotheses (supervisor, meeting 3).
   \begin{itemize}
     \item \textbf{H1:} At LR $\le$ 1e-3, $|$median on $-$ median off$|$ $\le$ 0.05 nats; at LR $\ge$ 3e-2, QK-on lower by $\ge$ 0.5 nats; at every depth. Supported if both parts hold at every depth; not supported if either part fails at any depth.
@@ -200,7 +197,7 @@ OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API;
 \subsection{Research design}\label{sec:design}
 \begin{itemize}
   \item Controlled experiment, one independent variable (QK-norm on/off), crossed with LR grid $\times$ depth $\times$ seeds; everything else fixed.
-  \item \textbf{Method template: \citet{wortsman2024}} -- reproduce large-scale instabilities (attention-logit growth, output-logit divergence) in small models; dense LR sweeps across sizes; summarise each sweep with \textbf{LR-sensitivity} $\mathbb{E}_{\eta\in[a,b]}[\min(\ell(\eta),\ell_0)-\ell^*]$ (their \S2.2; adopted in the pre-registration). \todo{how this study differs}
+  \item \textbf{Method template: \citet{wortsman2024}} -- reproduce large-scale instabilities (attention-logit growth, output-logit divergence) in small models; dense LR sweeps across sizes; summarise each sweep with \textbf{LR-sensitivity} $\mathbb{E}_{\eta\in[a,b]}[\min(\ell(\eta),\ell_0)-\ell^*]$ (their \S2.2; adopted in the pre-registration). Differences: QK-norm only (\citeauthor{wortsman2024} also study z-loss, for a different instability); small models as the object of study, not a proxy; a depth axis; $\mu$P off; one laptop; seeds (\citeauthor{wortsman2024} report none); a threshold learning rate per depth; z-loss off.
   \item Pre-registered choices (decided 08/12, to commit in the pre-registration): diverged = loss NaN/inf or final loss $>\ell_0$; max stable LR = largest LR where the majority of seeds don't diverge (1--1 tie $\to$ third seed); LR-sensitivity over the full grid; ``becomes necessary'' = lowest LR where QK-off diverges and QK-on doesn't; convergence speed = area under the val-loss curve; depths \{2, 4, 8, 12\}; width 512, 8 heads; LR grid = Wortsman's 7 points (3e-4..3e-1) + refinement between last stable and first diverged; 2 seeds; held-fixed settings as in the spike (AdamW 0.9/0.95, wd 0.1, cosine, grad clip 1.0, fp32, $\mu$P off); QK-norm on vs off only. Still open: steps per run (from the pilot).
   \item Spike finding that shaped this: at LR 0.1 QK-off was clearly worse but did \emph{not} diverge (grad clipping kept loss finite) $\to$ ``diverged'' needs a threshold definition, not just NaN.
   \item Analysis plan: final val loss vs LR (log axis), QK on/off, panel per depth, seeds as points; divergence counts per cell. Statistics: descriptive (medians, min--max, divergence counts) + bootstrap CIs on max stable LR and LR-sensitivity.
@@ -315,7 +312,7 @@ Pilot run at full size & 24--30 Nov & -- & not started, behind \\
 Interim report & 1 Dec & \todo{date sent} & \\\bottomrule
 \end{tabularx}\end{center}
 \begin{itemize}
-  \item \textbf{Where screening and the pre-registration stand} (Eoin): screening -- 480 records ranked, AI first pass in a separate column (33 + 6 ``include'' suggestions), 0 human decisions; all 480 to be screened (\path{decisions.md} item 13). Pre-registration -- draft v0.1 in \path{06-experiments/preregistration.md}, not committed as final; design choices decided 08/12 (\path{decisions.md} items 5--9, 11, 12); predictions and success criteria decided 08/12 (item 10); open: steps per run (from the pilot). \you{your sentence on when each will be done}
+  \item \textbf{Where screening and the pre-registration stand} (Eoin): screening -- 480 records ranked, AI first pass in a separate column (33 + 6 ``include'' suggestions), 0 human decisions; all 480 to be screened (\path{decisions.md} item 13). Pre-registration -- draft v0.1 in \path{06-experiments/preregistration.md}, not committed as final; design choices decided 08/12 (\path{decisions.md} items 5--9, 11, 12); predictions and success criteria decided 08/12 (item 10); open: steps per run (from the pilot). Screening by 18 Dec 2026; pre-registration committed by 23 Dec 2026, once the pilot (15 Dec) fixes the steps per run; see the timeline.
 \end{itemize}
 \begin{figure}[htbp]
 \lstset{language=Python, numbers=left, basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible}
@@ -383,12 +380,12 @@ Screening backlog & time & rank, then screen top-down \\
 Scope creep (capping arm, probe follow-ups, variants) & scope & pre-reg ``conditions compared''; exploratory label \\\bottomrule
 \end{tabularx}\end{center}
 
-\textbf{Risk register} \todo{likelihood / impact are yours (Eoin: definitely include)}
+\textbf{Risk register} (L = likelihood, I = impact; H/M/L)
 \begin{center}\small
 \begin{tabularx}{\textwidth}{@{}XccX@{}}\toprule
 Risk & L & I & Mitigation \\\midrule
 Sweep doesn't fit the time left (2 $\times$ LRs $\times$ depths $\times$ seeds; e.g.\ 160 runs $\approx$ 160\,h) & M & M & pilot first; fewer LR points/depths; divergence stop \\
-Lit review not finished & ? & ? & ranked screening; prioritise close papers \\
+Screening misses its 18 Dec target (delays extraction and the RQ revisit) & L & M & ranked screening; prioritise close papers \\
 Results within seed noise & M & M & $\ge$2--3 seeds; report spread \\
 Definitions chosen after seeing data & L & M & commit pre-reg before sweep; amendments table \\
 Scope creep & M & M & pre-reg; exploratory label \\
@@ -412,7 +409,7 @@ Hardware failure / data loss & L & M & git remote + GitHub mirror; run logs and 
   \item \textbf{Professional codes:} ACM Code of Ethics 1.1 (contribute to society, all people are stakeholders), 1.2 (avoid harm), 2.5 (evaluate impacts and risks); BCS Code of Conduct (public interest).
   \item \textbf{Licences:} nanoGPT MIT (kept); TinyStories CDLA-Sharing-1.0; PyTorch/numpy BSD, tiktoken MIT, matplotlib PSF-based; OpenAlex metadata CC0; Semantic Scholar API terms; repo licence MIT.
   \item \textbf{Data protection / security:} no personal data, GDPR not engaged (author names are public metadata); API key from environment, never committed; QK-norm has no security implications.
-  \item \textbf{Responsible AI within the project:} TinyStories V2 (GPT-4 subset) generated by GPT-4 $\to$ inherits its biases, limits generalisation. \textbf{Use of generative AI:} Claude Code (Anthropic, Claude Opus 5.5) was used for code and tooling (experiment code, tests, literature-search and ranking scripts, bibliography metadata), with the explicit permission of both supervisors (10/11/2026, \path{00-supervisor/ai-use-approval.md}). It was also used, beyond that approval and declared here, for first-pass screening suggestions kept in a separate column, for checking cited claims against the papers, and for drafting the bullet-point scaffold of this report from facts in the repository. It was not used to make design or screening decisions, to extract or interpret findings, or to write the argument. Every session is logged with its date and scope in \path{AI-USE-LOG.md}. UL sets no fixed declaration wording.
+  \item \textbf{Responsible AI within the project:} TinyStories V2 (GPT-4 subset) generated by GPT-4 $\to$ inherits its biases, limits generalisation. \textbf{Use of generative AI:} Claude Code (Anthropic, Claude Opus 5.5) was used for code and tooling (experiment code, tests, literature-search and ranking scripts, bibliography metadata), with the explicit permission of both supervisors (10/11/2026, \path{00-supervisor/ai-use-approval.md}). It was also used, beyond that approval and declared here, for first-pass screening suggestions kept in a separate column, for checking cited claims against the papers, and for drafting the bullet-point scaffold of this report from facts in the repository. It was not used to make design or screening decisions, to extract or interpret findings, or to write the argument. Every session is logged with its date and scope in \path{AI-USE-LOG.md}.
 \end{itemize}
 
 % =====================================================================================================
