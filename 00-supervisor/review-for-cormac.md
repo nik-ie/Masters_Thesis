@@ -125,9 +125,9 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 ## 6. Every remaining marker
 
 <!-- markers:start -->
-89 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
+83 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
 
-**`08-interim-report/interim.tex`** (24)
+**`08-interim-report/interim.tex`** (18)
 
 - [ ] `08-interim-report/interim.tex:36` TODO: date
 - [ ] `08-interim-report/interim.tex:50` TODO: fill at the end; brief: 3,000--4,500 excl.\ references and appendices
@@ -147,12 +147,6 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `08-interim-report/interim.tex:386` TODO: likelihood / impact are yours (Eoin: definitely include)
 - [ ] `08-interim-report/interim.tex:405` WRITE: your argument
 - [ ] `08-interim-report/interim.tex:420` WRITE: short, yours entirely
-- [ ] `08-interim-report/interim.tex:451` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:452` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:453` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:454` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:455` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:456` TODO: (empty)
 
 **`07-thesis/thesis.tex`** (2)
 
