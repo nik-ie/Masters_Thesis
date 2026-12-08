@@ -108,36 +108,14 @@ A literature-review protocol has been followed. Logged searches and snowballing 
   \item 4 ``how'' review questions (RQ-L1..L4): how QK-norm is evaluated and at what scales; how benefits depend on LR/depth/size; how studies isolate it from confounds; how authors explain why it works.
   \item \textbf{Every step is a script + a log} (supervisor, meeting 4: mention the scripts, helps in defence and review):
 \end{itemize}
-\begin{center}\small
-\begin{tabularx}{\textwidth}{@{}XlX@{}}\toprule
-Step & Script (\path{02-literature/tools/}) & Output \\\midrule
-Keyword search, OpenAlex + arXiv & \path{search.py} & results CSV + row in \path{search-log.csv} \\
-Snowballing, Semantic Scholar & \path{s2.py} refs / cites & results CSV + log row \\
-De-duplicate, date + keyword filters & \path{merge.py} & \path{screening.csv} \\
-AI first-pass suggestion & \path{ai_first_pass.py} & separate \path{ai_proposal} column \\
-Citation graph + attributes & \path{citation_graph.py} & \path{paper-attributes.csv}, \path{citation-edges.csv} \\
-Rank for screening & \path{rank.py} & \path{screening-ranked.csv} \\
-Map / figure & \path{citation_map.py}, \path{citation_figure.py} & interactive map, Fig.~\ref{fig:graph} \\
-BibTeX & \path{arxiv2bib.py}, \path{candidates2bib.py} & \path{references.bib} \\\bottomrule
-\end{tabularx}\end{center}
+(Table in Appendix~\ref{app:lit-scripts}.)
 \begin{itemize}
   \item Reproducible: query strings, dates and hit counts logged; API responses cached so searches re-run identically; the cache ships with the repo (\path{search/search-cache-2026-11-27.tar.gz}, 74 responses).
 \end{itemize}
 The review uses AI at two points: to build the search and ranking scripts, and to give first-pass screening suggestions. It is never used to decide inclusion. This follows the line in the GUEST guidelines that generative AI ``cannot be relied upon to perform unsupervised systematic reviews'' and that researchers ``remain responsible for the SLR'' \citep{kitchenham2026guest}. The scripts are ordinary, inspectable code: every query string, date and hit count is logged, and the API responses are cached and shipped with the repository, so the searches re-run identically and can be audited line by line. The first-pass suggestions sit in a separate \texttt{ai\_proposal} column. They are kept apart from the human decision column and are not counted as screening; all 480 records will be screened by hand. \citet{khraisha2024llm} report uneven LLM screening accuracy, which is why the suggestions are only used as a cross-check: 23 of the 33 AI ``include'' suggestions fall in the top 50 of the independently computed ranking. The ranking itself only orders the screening. It does not decide inclusion, so its worst failure is that a relevant paper is reached later rather than missed. Using AI for search-string support has precedent \citep{wang2023chatgpt}. The level of use is therefore limited to work that can be checked, logged and redone by hand.
 
 \subsection{Progress}
-\begin{center}\small
-\begin{tabular}{@{}lr@{}}\toprule
-Stage & Count \\\midrule
-Logged searches / snowball steps (5 OpenAlex, 2 arXiv, 12 Semantic Scholar) & 19 \\
-Unique records after de-duplication (the domain) & 2,127 \\
-\quad dropped: before 2020 (QK-norm introduced Oct 2020) & 129 \\
-\quad dropped: keyword filter & 1,518 \\
-To title/abstract screening: QK-norm set + LLM-for-review set & 237 + 243 \\
-Human screening decisions & \textbf{0} \\
-Extraction table: candidate rows / annotated & 58 / \textbf{0} \\
-Snowball iterations & 1 of $\ge$2 \\\bottomrule
-\end{tabular}\end{center}
+(Counts in Appendix~\ref{app:lit-counts}.)
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.8\textwidth]{citation-graph.pdf}
@@ -157,16 +135,7 @@ Snowball iterations & 1 of $\ge$2 \\\bottomrule
 \end{itemize}
 
 \subsection{Technology choices}
-\begin{center}\small
-\begin{tabularx}{\textwidth}{@{}lXX@{}}\toprule
-Choice & Alternatives & Why (facts) \\\midrule
-nanoGPT \citep{nanogpt}, vendored & HF Transformers, litGPT, OLMo & small, readable; QK-off proven bit-identical to upstream; change is 32 lines \\
-TinyStories \citep{tinystories} & OpenWebText, FineWeb & small models learn fluent text on it; fits a laptop \\
-GPT-2 BPE & small TinyStories tokenizer & standard; $\sim$13M of 16M spike params are embeddings, so params reported without embeddings; ``$<$100M'' = non-embedding \\
-LayerNorm QK-norm & L2 + learnable scale \citep{henry2020}; RMSNorm \citep{olmo2} & as in \citet{wortsman2024}; \citet{vit22b} use LayerNorm without centring or bias. Chosen \\
-M4 Pro, PyTorch MPS, fp32 & cloud GPU & free, always available; $\sim$0.29\,s/step at 4$\times$256 \\
-OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API; S2 search rate-limited \\\bottomrule
-\end{tabularx}\end{center}
+(Table in Appendix~\ref{app:tech}.)
 The main trade-off in choosing the model code is between readability and features. HF Transformers, litGPT and OLMo offer more architectures and tooling, but the QK-norm change would sit inside layers of abstraction, and proving that ``QK-off'' equals an unmodified baseline would be harder. In vendored nanoGPT the change is 32 lines, and a test shows QK-off is bit-identical to upstream, which is what ``isolated'' depends on. The cost is that nanoGPT lacks modern defaults (RoPE, RMSNorm, SwiGLU), so the results describe a GPT-2-style block, not a current production architecture. TinyStories was chosen over OpenWebText or FineWeb because models under 100M parameters learn fluent text on it within a laptop budget. Its weakness is that it is synthetic and narrow, which limits how far the findings generalise. For the QK-norm variant, LayerNorm follows \citet{wortsman2024}, the study this one is closest to methodologically, so results can be compared directly. The L2-plus-scale variant of \citet{henry2020} and RMSNorm (OLMo 2) remain untested here. Local MPS compute is free and always available, but it is limited to fp32 and not bit-exact between runs; seeds and reported spread compensate for that.
 
 Among the closest studies, Wortsman et al.\ sweep learning rate with and without qk-layernorm in small models, but with z-loss on, no seeds, and small models treated as a proxy for large ones. IMU-1 ablates QK-norm alone at 70M parameters, but at one learning rate with no seeds or error bars. Rybakov et al.\ show that combinations tolerate 1.5$\times$ the learning rate of QK-norm alone, but at 830M parameters. None reports a seeded threshold learning rate per depth for QK-norm in isolation, and this study is designed to fill that gap.
@@ -176,7 +145,7 @@ Among the closest studies, Wortsman et al.\ sweep learning rate with and without
 \begin{itemize}
   \item Brief's FR/NFR framing fits loosely: this pins down the behaviour of a technique for researchers, not a system.
   \item \textbf{Personas:} ML researchers; LLM developers building small models who need a learning-rate rule.
-  \item \textbf{Functional requirements = concrete answers per hypothesis:} H1 on/off difference at low vs high LR; H2 max stable LR on vs off + LR-sensitivity; H3 threshold LR per depth. Concretely (pre-registered definitions, Section~\ref{sec:design}): H1 final val loss on vs off at each grid LR; H2 max stable LR (largest LR where the majority of seeds don't diverge) and LR-sensitivity over the full grid, on vs off; H3 threshold LR (lowest LR where QK-off diverges and QK-on doesn't) per depth.
+  \item \textbf{Functional requirements = concrete answers per hypothesis:} H1 on/off difference at low vs high LR; H2 max stable LR on vs off + LR-sensitivity; H3 threshold LR per depth.
   \item \textbf{Performance:} QK-norm is \emph{added on top of} the existing pre-LN LayerNorms (two extra LayerNorms per layer, on q and k). Spike config: +512 params on 16.03M (0.003\%); $\sim$+2\% wall time (single runs, not a benchmark).
   \item \textbf{Scalability:} per-vector normalisation, linear in width; attention is quadratic in sequence length, so QK-norm's share should shrink with model size (analytical, not measured).
   \item \textbf{Usability:} one switch (\path{qk_norm=True}). \textbf{Security:} not affected.
@@ -249,46 +218,11 @@ Among the closest studies, Wortsman et al.\ sweep learning rate with and without
 \caption{Data model (ER) of the files the project produces.}\label{fig:er}
 \end{figure}
 
-\begin{center}\small
-\begin{tabular}{@{}lll@{}}\toprule
-Layer & Choice & Version \\\midrule
-Language & Python & 3.12 (uv); literature tools stdlib only \\
-ML framework & PyTorch, MPS, fp32 & 2.15.0 \\
-Model & nanoGPT (vendored, MIT) & upstream \texttt{3adf61e}, +32/$-$4 lines \\
-Tokenizer & GPT-2 BPE (tiktoken) & 0.14.0 \\
-Numerics / plots & numpy, matplotlib & 2.5.4, 3.11.2 \\
-Testing & pytest & 9.2.0 \\
-Data & TinyStories V2 (GPT-4 subset) & CDLA-Sharing-1.0 \\
-Literature APIs & OpenAlex, arXiv, Semantic Scholar & cached \\
-Writing & LaTeX (UL template), Harvard & \\
-AI assistant & Claude Code, Claude Opus 5.5 & sessions logged \\
-Hardware & Apple M4 Pro & \\\bottomrule
-\end{tabular}\end{center}
+(Table in Appendix~\ref{app:stack}.)
 
 % =====================================================================================================
 \section{Implementation progress to date}
-\begin{center}\small
-\begin{tabularx}{\textwidth}{@{}Xll@{}}\toprule
-Item & Status & Date \\\midrule
-Literature protocol (+ one-page) & draft done & 28/10 \\
-Searches + snowball iteration 1 (19 steps, 2,127 records) & done & 28/10 \\
-Screening tooling + AI first pass & done & 28/10 \\
-Bibliography (74 entries) + citation check of CS6513 paper (9 errors found) & done & 28/10--27/11 \\
-Citation graph, attribute table, map, figure, ranking & done & 12/11--27/11 \\
-Screening decisions & \textbf{0 / 480} & -- \\
-Extraction annotations & \textbf{0 / 58} & -- \\
-nanoGPT vendored + \texttt{qk\_norm} flag & done & 28/10 \\
-TinyStories prep with checksums & done & 28/10 \\
-Run logging + divergence stop & done & 28/10 \\
-Tech spike: 4 runs + stop test & done & 28/10 \\
-Test suite (33, incl.\ snapshots) & done & 10/11 \\
-Mechanism metrics (max logit, entropy, kurtosis) & done & 10/11 \\
-Large-logit probe; logit/weight plot (exploratory) & done & 12/11, 27/11 \\
-LaTeX thesis skeleton & done & 10/11 \\
-Pre-registration & draft v0.1; design choices and predictions decided 08/12, not yet committed & -- \\
-Pilot run at full size & not started & -- \\
-Main sweep & not started & -- \\\bottomrule
-\end{tabularx}\end{center}
+(Table in Appendix~\ref{app:status}.)
 \begin{itemize}
   \item Code: experiments 830 lines + 495 lines of tests; literature tools 1,341 lines; changes to upstream nanoGPT +32/$-$4 lines.
   \item \textbf{Against the plan} (Eoin: include a progress table vs the plan): The engineering ran ahead of plan and the literature work fell behind it. The tech spike, logging, divergence stop, 33-test suite and mechanism metrics were finished by 10--12 November. In the plan, the spike came after the literature review, and the tests and metrics were not in it at all. Over the same period, screening (planned 10--16 November) has not started: 0 of 480 records have human decisions, 0 of 58 extraction rows are annotated, and snowball iteration 2 has not begun. The pre-registration is at draft v0.1. Its design choices and predictions were decided on 8 December but have not been committed, and the pilot (planned 24--30 November) has not run. Some of the early work was not wasted: the spike showed that gradient clipping keeps a failing run finite, which forced a loss-threshold definition of ``diverged'' into the pre-registration. That would have been a costly discovery mid-sweep. The revised targets are: pilot 15 December, screening 18 December, pre-registration committed 23 December, sweep complete 17 January. The main schedule risk is the sweep's compute. The fallback is to drop the refinement learning rates and keep all four depths.
@@ -335,19 +269,8 @@ Interim report & 1 Dec & \todo{date sent} & \\\bottomrule
 \end{itemize}
 \subsection{Preliminary results (pipeline checks and exploratory only)}
 All one seed, 4 layers $\times$ 256 wide (16M params), 4.9M-token subset. Not evidence for or against any hypothesis.
-\begin{center}\small
-\begin{tabular}{@{}lccrr@{}}\toprule
-Run & QK-norm & LR & Steps & Best val loss \\\midrule
-spike & off & 1e-3 & 300 & 3.459 \\
-spike & on & 1e-3 & 300 & 3.430 \\
-spike & off & 1e-1 & 300 & 5.295 \\
-spike & on & 1e-1 & 300 & 3.903 \\
-probe & off & 1e-1 & 40 & 5.944 \\
-probe & on & 1e-1 & 40 & 5.954 \\\bottomrule
-\end{tabular}\end{center}
+(Table in Appendix~\ref{app:runs}.)
 \begin{itemize}
-  \item Reproducibility: re-running a config gave the same val loss (3.4590). MPS not bit-exact run to run in general (a 31,000 logit re-ran as 28,708).
-  \item At LR 0.1 without QK-norm, max attention logits reach 28,708 (step 40) and 97,100 (step 300) vs $\le$20 with it; 99--100\% of layer-1 attention rows are one-hot. Knocking out the single max logit changes the loss by 0.000.
   \item Weights (Fig.~\ref{fig:weights}): at LR 0.1, $W_q, W_k$ grow 9--23$\times$ their initial norm, across most entries (72--98\% beyond 3 init std), with or without QK-norm; QK-norm keeps the growth out of the logits. At LR 1e-3 weights stay $\sim$1.1$\times$ init.
 \end{itemize}
 These runs are one seed, one configuration (4 layers $\times$ 256, 16M parameters, 4.9M tokens, 300 steps), so they show at most what the main sweep should look for. At learning rate 1e-3 the two arms are indistinguishable (3.459 vs 3.430), which is consistent with H1's prediction of a negligible effect at low learning rate. At 0.1, QK-off ends clearly worse (5.295 vs 3.903) but does not produce NaN. The attention logits behave as the attention-logit-growth account \citep{wortsman2024, zhai2023} would predict: up to about 97,000 without QK-norm against at most 20 with it, with nearly every layer-1 attention row one-hot. The weight measurements suggest where the effect comes from: $W_q$ and $W_k$ grow 9--23$\times$ in both arms, so QK-norm does not prevent the growth but keeps it out of the logits.
@@ -361,20 +284,7 @@ Two observations argue against reading too much into the logit magnitude. First,
 
 % =====================================================================================================
 \section{Challenges, risks and issues}
-\begin{center}\small
-\begin{tabularx}{\textwidth}{@{}XlX@{}}\toprule
-Issue & Type & Handling \\\midrule
-Semantic Scholar search rate-limited (HTTP 429) & 3rd-party API & keyword search via OpenAlex + arXiv; S2 for snowballing; logged deviation \\
-OpenAlex lacks reference lists for arXiv preprints & data access & snowball via S2 only \\
-Google Scholar: no API, scraping against terms & 3rd-party API & manual spot-check only \\
-Live APIs change over time & reproducibility & cached responses; results CSVs committed \\
-``Diverged'' ill-defined (grad clipping) & method & loss-threshold definition in pre-reg \\
-Embeddings dominate param count & method & report non-embedding params (decided) \\
-MPS: fp32 only, not bit-exact & hardware & state in methods; multiple seeds \\
-One laptop for all compute & time & pilot sets budget; divergence stop \\
-Screening backlog & time & rank, then screen top-down \\
-Scope creep (capping arm, probe follow-ups, variants) & scope & pre-reg ``conditions compared''; exploratory label \\\bottomrule
-\end{tabularx}\end{center}
+(Table in Appendix~\ref{app:issues}.)
 
 \textbf{Risk register} (L = likelihood, I = impact; H/M/L)
 \begin{center}\small
@@ -451,6 +361,111 @@ Word budgets are ballpark figures against an assumed 20,000-word target (the lim
 \bibliography{../07-thesis/references}
 
 \appendix
+\section{Supporting tables}
+Moved here from the body to keep the report within the word limit.
+\subsection{Literature search and screening counts}\label{app:lit-counts}
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Stage & Count \\\midrule
+Logged searches / snowball steps (5 OpenAlex, 2 arXiv, 12 Semantic Scholar) & 19 \\
+Unique records after de-duplication (the domain) & 2,127 \\
+\quad dropped: before 2020 (QK-norm introduced Oct 2020) & 129 \\
+\quad dropped: keyword filter & 1,518 \\
+To title/abstract screening: QK-norm set + LLM-for-review set & 237 + 243 \\
+Human screening decisions & \textbf{0} \\
+Extraction table: candidate rows / annotated & 58 / \textbf{0} \\
+Snowball iterations & 1 of $\ge$2 \\\bottomrule
+\end{tabular}\end{center}
+\subsection{Technology choices, alternatives and reasons}\label{app:tech}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}\toprule
+Choice & Alternatives & Why (facts) \\\midrule
+nanoGPT \citep{nanogpt}, vendored & HF Transformers, litGPT, OLMo & small, readable; QK-off proven bit-identical to upstream; change is 32 lines \\
+TinyStories \citep{tinystories} & OpenWebText, FineWeb & small models learn fluent text on it; fits a laptop \\
+GPT-2 BPE & small TinyStories tokenizer & standard; $\sim$13M of 16M spike params are embeddings, so params reported without embeddings; ``$<$100M'' = non-embedding \\
+LayerNorm QK-norm & L2 + learnable scale \citep{henry2020}; RMSNorm \citep{olmo2} & as in \citet{wortsman2024}; \citet{vit22b} use LayerNorm without centring or bias. Chosen \\
+M4 Pro, PyTorch MPS, fp32 & cloud GPU & free, always available; $\sim$0.29\,s/step at 4$\times$256 \\
+OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API; S2 search rate-limited \\\bottomrule
+\end{tabularx}\end{center}
+\subsection{Exploratory runs}\label{app:runs}
+\begin{center}\small
+\begin{tabular}{@{}lccrr@{}}\toprule
+Run & QK-norm & LR & Steps & Best val loss \\\midrule
+spike & off & 1e-3 & 300 & 3.459 \\
+spike & on & 1e-3 & 300 & 3.430 \\
+spike & off & 1e-1 & 300 & 5.295 \\
+spike & on & 1e-1 & 300 & 3.903 \\
+probe & off & 1e-1 & 40 & 5.944 \\
+probe & on & 1e-1 & 40 & 5.954 \\\bottomrule
+\end{tabular}\end{center}
+\subsection{Literature pipeline: one script and one log per step}\label{app:lit-scripts}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}XlX@{}}\toprule
+Step & Script (\path{02-literature/tools/}) & Output \\\midrule
+Keyword search, OpenAlex + arXiv & \path{search.py} & results CSV + row in \path{search-log.csv} \\
+Snowballing, Semantic Scholar & \path{s2.py} refs / cites & results CSV + log row \\
+De-duplicate, date + keyword filters & \path{merge.py} & \path{screening.csv} \\
+AI first-pass suggestion & \path{ai_first_pass.py} & separate \path{ai_proposal} column \\
+Citation graph + attributes & \path{citation_graph.py} & \path{paper-attributes.csv}, \path{citation-edges.csv} \\
+Rank for screening & \path{rank.py} & \path{screening-ranked.csv} \\
+Map / figure & \path{citation_map.py}, \path{citation_figure.py} & interactive map, Fig.~\ref{fig:graph} \\
+BibTeX & \path{arxiv2bib.py}, \path{candidates2bib.py} & \path{references.bib} \\\bottomrule
+\end{tabularx}\end{center}
+\subsection{Technology stack}\label{app:stack}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Layer & Choice & Version \\\midrule
+Language & Python & 3.12 (uv); literature tools stdlib only \\
+ML framework & PyTorch, MPS, fp32 & 2.15.0 \\
+Model & nanoGPT (vendored, MIT) & upstream \texttt{3adf61e}, +32/$-$4 lines \\
+Tokenizer & GPT-2 BPE (tiktoken) & 0.14.0 \\
+Numerics / plots & numpy, matplotlib & 2.5.4, 3.11.2 \\
+Testing & pytest & 9.2.0 \\
+Data & TinyStories V2 (GPT-4 subset) & CDLA-Sharing-1.0 \\
+Literature APIs & OpenAlex, arXiv, Semantic Scholar & cached \\
+Writing & LaTeX (UL template), Harvard & \\
+AI assistant & Claude Code, Claude Opus 5.5 & sessions logged \\
+Hardware & Apple M4 Pro & \\\bottomrule
+\end{tabular}\end{center}
+\subsection{Status of each work item}\label{app:status}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Xll@{}}\toprule
+Item & Status & Date \\\midrule
+Literature protocol (+ one-page) & draft done & 28/10 \\
+Searches + snowball iteration 1 (19 steps, 2,127 records) & done & 28/10 \\
+Screening tooling + AI first pass & done & 28/10 \\
+Bibliography (74 entries) + citation check of CS6513 paper (9 errors found) & done & 28/10--27/11 \\
+Citation graph, attribute table, map, figure, ranking & done & 12/11--27/11 \\
+Screening decisions & \textbf{0 / 480} & -- \\
+Extraction annotations & \textbf{0 / 58} & -- \\
+nanoGPT vendored + \texttt{qk\_norm} flag & done & 28/10 \\
+TinyStories prep with checksums & done & 28/10 \\
+Run logging + divergence stop & done & 28/10 \\
+Tech spike: 4 runs + stop test & done & 28/10 \\
+Test suite (33, incl.\ snapshots) & done & 10/11 \\
+Mechanism metrics (max logit, entropy, kurtosis) & done & 10/11 \\
+Large-logit probe; logit/weight plot (exploratory) & done & 12/11, 27/11 \\
+LaTeX thesis skeleton & done & 10/11 \\
+Pre-registration & draft v0.1; design choices and predictions decided 08/12, not yet committed & -- \\
+Pilot run at full size & not started & -- \\
+Main sweep & not started & -- \\\bottomrule
+\end{tabularx}\end{center}
+\subsection{Issues encountered and how they were handled}\label{app:issues}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}XlX@{}}\toprule
+Issue & Type & Handling \\\midrule
+Semantic Scholar search rate-limited (HTTP 429) & 3rd-party API & keyword search via OpenAlex + arXiv; S2 for snowballing; logged deviation \\
+OpenAlex lacks reference lists for arXiv preprints & data access & snowball via S2 only \\
+Google Scholar: no API, scraping against terms & 3rd-party API & manual spot-check only \\
+Live APIs change over time & reproducibility & cached responses; results CSVs committed \\
+``Diverged'' ill-defined (grad clipping) & method & loss-threshold definition in pre-reg \\
+Embeddings dominate param count & method & report non-embedding params (decided) \\
+MPS: fp32 only, not bit-exact & hardware & state in methods; multiple seeds \\
+One laptop for all compute & time & pilot sets budget; divergence stop \\
+Screening backlog & time & rank, then screen top-down \\
+Scope creep (capping arm, probe follow-ups, variants) & scope & pre-reg ``conditions compared''; exploratory label \\\bottomrule
+\end{tabularx}\end{center}
+
 \section{Appendices (candidates)}
 \begin{itemize}
   \item Supervisor meeting log (\path{00-supervisor/meeting-notes-todo.md})
