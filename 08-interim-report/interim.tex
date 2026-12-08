@@ -76,7 +76,7 @@ Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and ap
   \item \textbf{Domain:} modern LMs are built from many add-on components (RoPE, RMSNorm, GQA, SwiGLU, QK-norm), most validated at large scale.
   \item \textbf{QK-norm:} normalises queries and keys before the dot product so attention logits can't grow without bound \citep{henry2020}; popularised for stability at 22B \citep{vit22b}.
   \item \textbf{What's known:} QK-norm helps stability, especially at high learning rates \citep{wortsman2024, rybakov2024methods}; top single architectural win in 70M ablations \citep{imu1}.
-  \item \textbf{Gap:} no dense LR-sensitivity measurement of \emph{isolated} QK-norm at 10--100M; how the LR at which it becomes necessary moves with depth is uncharted. Small-scale evidence is patchy and uses looser metrics.
+  \item \textbf{Gap:} how the LR at which it becomes necessary moves with depth is uncharted. Small-scale evidence is patchy and uses looser metrics.
   \item Here, small means decoder-only language models under 100M non-embedding parameters; \citet{henry2020}'s 31--48M result is for NMT, not language modelling.
   \item \citet{wortsman2024} already sweep the learning rate with and without qk-layernorm in small models, but with z-loss on, no seeds, and small models as a proxy for large ones; what is missing is the isolated, seeded threshold learning rate per depth (Section~\ref{sec:design}).
   \item \textbf{Who is affected / why it matters:} the field is moving to small models (on-device, cost, energy, reproducibility). Small-model builders need a concrete rule: ``below this LR you can skip it; above it you can't''.
