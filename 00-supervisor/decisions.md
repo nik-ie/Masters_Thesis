@@ -1,7 +1,7 @@
 # Open decisions for the thesis
 
 *Set out 27/11/2026 (Claude Code) from the thesis review. Each entry gives the options, the evidence
-already in the repo, and what each choice changes. **No choice is made here.** Cormac's choices of 08/12/2026 are recorded under each heading as "Decided"; 10 (predictions) is still open, and 18 was skipped. Record your decision in
+already in the repo, and what each choice changes. **No choice is made here.** Cormac's choices of 08/12/2026 are recorded under each heading as "Decided"; 18 was skipped. Record your decision in
 the place listed under "Where it lands", and for anything pre-registered, commit before the main sweep.*
 
 Legend: 🔒 blocks the pilot or sweep · 📝 needed for the write-up · ⚙️ admin
@@ -93,6 +93,7 @@ Spike values: AdamW (0.9, 0.95), wd 0.1, warmup then cosine, clip 1.0, no bias, 
 | Convergence speed | steps to val loss L* (L* from the QK-off best at the lowest LR?) vs area under the loss curve |
 
 ### 10. Predictions and success criteria 🔒
+> **Decided 08/12/2026 (Cormac, in chat):** H1: at LR ≤ 1e-3 the absolute on−off difference in median final val loss ≤ 0.05 nats; at LR ≥ 3e-2 QK-on lower by ≥ 0.5 nats; every depth. H2: QK-on max stable LR ≥ 1 grid step higher and LR sensitivity lower, every depth. H3: threshold LR non-increasing over {2, 4, 8, 12}. Mechanism: where QK-off diverges, its max attention logit ≥ 100× QK-on's and entropy collapses before the loss diverges. Supported if the prediction holds at every depth; not supported if it fails at any. "Why" column in preregistration.md still yours.
 Write expected numbers before the sweep (supervisor, meeting 3). For each of H1–H3 and the mechanism: a prediction, "supported if", "not supported if". The pilot gives a basis for numbers; the spike already shows QK-off much worse at LR 0.1 (5.29 vs 3.90) and equal at 1e-3.
 
 ### 11. Statistics 🔒

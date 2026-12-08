@@ -8,8 +8,8 @@ known yet, so get them from the handbook / supervisor, then fill in the dates.*
 | Milestone | Date | Source |
 |---|---|---|
 | **Interim report**, 20% of the block grade, 3,000–4,500 words, PDF | **1 December 2026** | supervisor, Nov 2026; brief `interim-brief.md` |
-| Thesis submission | `[ ]` | |
-| Viva / presentation | `[ ]` | |
+| Thesis submission | TBC | programme office |
+| Viva / presentation | TBC | programme office |
 
 ## Plan
 
@@ -17,17 +17,17 @@ known yet, so get them from the handbook / supervisor, then fill in the dates.*
 |---|---|---|---|
 | Organise project | `thesis/` repo, git | ✅ 28/10 | |
 | Lit: protocol | `02-literature/protocol.md` reviewed and owned | draft ✅ | `[ ]` |
-| Lit: survey + snowball round 1 | screening decisions made in `screening.csv` | AI first pass ✅, your decisions pending | next meeting |
-| Lit: snowball round 2 | from the `*` includes | not started | `[ ]` |
-| Lit: extraction table | full-text read of includes, "how mine differs" for each `*` | not started | `[ ]` |
-| Revisit research questions | after extraction | | `[ ]` |
+| Lit: survey + snowball round 1 | screening decisions made in `screening.csv` | AI first pass ✅, your decisions pending | 18 Dec 2026 |
+| Lit: snowball round 2 | from all iteration-1 includes (decided 08/12) | not started | 10 Jan 2027 |
+| Lit: extraction table | full-text read of includes, "how mine differs" for each `*` | not started | 10 Jan 2027 |
+| Revisit research questions | after extraction | | 15 Jan 2027 |
 | Tech spike | nanoGPT + TinyStories on MPS, run logging | ✅ 28/10 (smoke tests only) | |
 | Writing framework | LaTeX thesis skeleton (`07-thesis/`), bibliography, Zotero | ✅ skeleton 10/11; Zotero + Overleaf yours | |
-| Pre-registration | `06-experiments/preregistration.md` decisions filled + committed | draft ✅ | `[ ]` before main runs |
-| Pilot | time one full-size run; fix per-run budget | | `[ ]` |
+| Pre-registration | `06-experiments/preregistration.md` decisions filled + committed | draft ✅; design choices decided 08/12 | 23 Dec 2026 |
+| Pilot | time one full-size run; fix per-run budget | | 15 Dec 2026 |
 | Mechanism logging | attention-logit / entropy / kurtosis hooks | ✅ built + tested 10/11; which to use is a pre-reg decision | |
-| Main sweep | QK on/off × LR grid × depth × seeds | | `[ ]` |
-| Analysis + write-up | | | `[ ]` |
+| Main sweep | QK on/off × LR grid × depth × seeds | | 17 Jan 2027 |
+| Analysis + write-up | first full draft | | 14 Feb 2027 (feedback + buffer to 14 Mar 2027) |
 
 ## Run-up to the interim (1 Dec) — suggestion only, the dates are your call
 

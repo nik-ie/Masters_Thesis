@@ -20,9 +20,9 @@ would count against it, so a surprise is recognisable as a surprise.
 
 | | Hypothesis | Supported if… | Not supported if… |
 |---|---|---|---|
-| H1 | QK-norm's effect is LR-conditional: negligible or slightly negative at low LR, decisive at high LR | `[Your call: e.g. |Δ final val loss| < X at the lowest LRs AND QK-on clearly better or alone stable at the highest LRs]` | `[…]` |
-| H2 | QK-norm raises the maximum stable LR and lowers LR-sensitivity | `[e.g. max stable LR(on) > max stable LR(off) across all seeds; LR-sensitivity(on) < (off)]` | `[…]` |
-| H3 | The LR at which QK-norm becomes necessary falls as depth increases | `[e.g. the threshold LR decreases monotonically over the depths tested]` | `[…]` |
+| H1 | QK-norm's effect is LR-conditional: negligible or slightly negative at low LR, decisive at high LR | both parts hold at every depth (decided 08/12) | either part fails at any depth |
+| H2 | QK-norm raises the maximum stable LR and lowers LR-sensitivity | both hold at every depth (decided 08/12) | either fails at any depth |
+| H3 | The LR at which QK-norm becomes necessary falls as depth increases | non-increasing over all four depths (decided 08/12) | it rises between any two consecutive depths |
 
 ## Predictions (what I think will happen)
 
@@ -31,10 +31,10 @@ expected *numbers* down before the main sweep, so the results can be compared ag
 
 | | Prediction | Why (paper / pilot evidence) |
 |---|---|---|
-| H1 | `[Your call: e.g. the LR below which on/off differ by < X nats, and the LR above which only QK-on finishes]` | `[ ]` |
-| H2 | `[Your call: expected max stable LR with and without QK-norm, and the expected LR-sensitivity ratio]` | `[ ]` |
-| H3 | `[Your call: expected threshold LR at each depth]` | `[ ]` |
-| Mechanism | `[Your call: e.g. whether QK-off max logit grows before loss diverges, and by how much]` | `[ ]` |
+| H1 | At LR ≤ 1e-3, the absolute difference in median final val loss (on − off) ≤ 0.05 nats; at LR ≥ 3e-2, QK-on lower by ≥ 0.5 nats; at every depth. (decided 08/12) | `[ ]` |
+| H2 | QK-on's maximum stable LR is ≥ 1 grid step (half a decade) higher, and its LR sensitivity lower, at every depth. (decided 08/12) | `[ ]` |
+| H3 | The threshold LR is non-increasing across depths {2, 4, 8, 12}. (decided 08/12) | `[ ]` |
+| Mechanism | At LRs where QK-off diverges, its maximum attention logit is ≥ 100× QK-on's, and attention entropy collapses before the loss diverges. (decided 08/12) | `[ ]` |
 
 ## Definitions to fix before running
 

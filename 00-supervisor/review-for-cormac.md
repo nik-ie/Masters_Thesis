@@ -80,7 +80,6 @@ others ~48M; baseline also swaps ScaleNorm → LayerNorm. For Rybakov: QK-norm's
 
 **Design decisions:** decided 08/12/2026 in chat; each choice is recorded under its heading in
 `decisions.md` and in the relevant `\todo`. Still open:
-- [ ] 10: predictions and success criteria (numbers, before the sweep).
 - [ ] 18: Chapter 3 split (skipped).
 - [ ] When writing up, give the reasons for the chosen variant (LayerNorm), conditions (no capping arm) and
       statistics (descriptive + bootstrap); the bullets now state the choices without reasons.
@@ -100,7 +99,7 @@ submitted commit (Appendix A).
 
 ## 4. Couldn't verify (check by hand)
 
-- ACM Code of Ethics wording for 1.1, 1.2, 2.5 (acm.org refused automated access). Ch3 quotes them.
+- ~~ACM Code of Ethics wording~~ checked 08/12 against Cormac's saved copy: Ch3 quotes are exact.
 - Venues the papers' own pages don't state: Wortsman (ICLR 2024), ViT-22B, Zhai, Cramming (ICML
   2023), Henry (Findings of EMNLP 2020), Wang (SIGIR 2023), Khraisha (Research Synthesis Methods).
   Check on OpenReview / PMLR / ACL Anthology / the DOI.
@@ -126,66 +125,34 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 ## 6. Every remaining marker
 
 <!-- markers:start -->
-132 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
+89 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
 
-**`08-interim-report/interim.tex`** (56)
+**`08-interim-report/interim.tex`** (24)
 
-- [ ] `08-interim-report/interim.tex:35` TODO: date
-- [ ] `08-interim-report/interim.tex:49` TODO: fill at the end; brief: 3,000--4,500 excl.\ references and appendices
-- [ ] `08-interim-report/interim.tex:53` TODO: Decided 08/12 (Cormac): subtitle dropped. One line on why the title changed
-- [ ] `08-interim-report/interim.tex:67` WRITE: write 150--250 words
-- [ ] `08-interim-report/interim.tex:79` TODO: [Eoin] acknowledge \citet{henry2020}: QK-norm helped at 31--48M parameters in low-resource NMT (+0.928 BLEU mean; not isolated, one LR, no seeds); and/or define ``small''. Also \citet{wortsman2024} already sweep LR with …
-- [ ] `08-interim-report/interim.tex:94` TODO: Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, relabel the H$\to$RQ mapping
-- [ ] `08-interim-report/interim.tex:95` TODO: [Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)
-- [ ] `08-interim-report/interim.tex:98` TODO: predictions for H1, H2, H3, mechanism (all empty)
-- [ ] `08-interim-report/interim.tex:99` TODO: success criteria: ``supported if / not supported if'' per hypothesis
-- [ ] `08-interim-report/interim.tex:133` WRITE: why this level of use is defensible
-- [ ] `08-interim-report/interim.tex:152` TODO: caption
-- [ ] `08-interim-report/interim.tex:158` TODO: which others to name: Adam, ViT, CLIP, BatchNorm ...
-- [ ] `08-interim-report/interim.tex:163` TODO: confirm
-- [ ] `08-interim-report/interim.tex:178` WRITE: critical comparison in your words
-- [ ] `08-interim-report/interim.tex:185` TODO: make concrete via the pre-reg definitions
-- [ ] `08-interim-report/interim.tex:191` TODO: confirm
-- [ ] `08-interim-report/interim.tex:200` TODO: how this study differs
-- [ ] `08-interim-report/interim.tex:210` TODO: why: single developer, laptop
-- [ ] `08-interim-report/interim.tex:213` TODO: [Eoin] rewrite all scaffold text in your words before submission, or declare it
-- [ ] `08-interim-report/interim.tex:224` TODO: confirm vs L2+scale / RMSNorm
-- [ ] `08-interim-report/interim.tex:235` TODO: caption
-- [ ] `08-interim-report/interim.tex:239` TODO: caption
-- [ ] `08-interim-report/interim.tex:243` TODO: caption
-- [ ] `08-interim-report/interim.tex:247` TODO: caption
-- [ ] `08-interim-report/interim.tex:251` TODO: caption
-- [ ] `08-interim-report/interim.tex:255` TODO: caption
-- [ ] `08-interim-report/interim.tex:300` WRITE: account for this candidly; brief asks for it
-- [ ] `08-interim-report/interim.tex:312` TODO: date sent
-- [ ] `08-interim-report/interim.tex:315` WRITE: your sentence on when each will be done
-- [ ] `08-interim-report/interim.tex:316` TODO: code excerpt: the \texttt{[thesis]} QK-norm lines from \path{model.py}
-- [ ] `08-interim-report/interim.tex:334` TODO: success criteria per hypothesis -- the brief: ``if you cannot say how the project will be evaluated, the plan is not yet complete''
-- [ ] `08-interim-report/interim.tex:352` WRITE: interpretation; keep it hedged
-- [ ] `08-interim-report/interim.tex:356` TODO: caption
-- [ ] `08-interim-report/interim.tex:377` TODO: likelihood / impact are yours (Eoin: definitely include)
-- [ ] `08-interim-report/interim.tex:386` TODO: checkpoint backups?
-- [ ] `08-interim-report/interim.tex:389` TODO: e.g.\ one depth, coarser LR grid, 2 seeds still answers RQ1--RQ2; RQ3 is what shrinks
-- [ ] `08-interim-report/interim.tex:396` WRITE: your argument
-- [ ] `08-interim-report/interim.tex:403` TODO: check exact wording before quoting
-- [ ] `08-interim-report/interim.tex:406` TODO: UL GenAI declaration wording?
-- [ ] `08-interim-report/interim.tex:411` WRITE: short, yours entirely
-- [ ] `08-interim-report/interim.tex:426` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:427` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:428` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:429` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:430` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:431` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:432` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:433` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:434` TODO: dates unknown
-- [ ] `08-interim-report/interim.tex:436` TODO: [Eoin] dated timeline required: fill every Target date above (a Gantt chart is optional)
-- [ ] `08-interim-report/interim.tex:443` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:444` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:445` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:446` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:447` TODO: (empty)
-- [ ] `08-interim-report/interim.tex:448` TODO: (empty)
+- [ ] `08-interim-report/interim.tex:36` TODO: date
+- [ ] `08-interim-report/interim.tex:50` TODO: fill at the end; brief: 3,000--4,500 excl.\ references and appendices
+- [ ] `08-interim-report/interim.tex:54` TODO: Decided 08/12 (Cormac): subtitle dropped. One line on why the title changed
+- [ ] `08-interim-report/interim.tex:68` WRITE: write 150--250 words
+- [ ] `08-interim-report/interim.tex:80` TODO: [Eoin] acknowledge \citet{henry2020}: QK-norm helped at 31--48M parameters in low-resource NMT (+0.928 BLEU mean; not isolated, one LR, no seeds); and/or define ``small''. Also \citet{wortsman2024} already sweep LR with …
+- [ ] `08-interim-report/interim.tex:95` TODO: Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, relabel the H$\to$RQ mapping
+- [ ] `08-interim-report/interim.tex:96` TODO: [Eoin] motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width'' (caveats in Ch.~2 bullets)
+- [ ] `08-interim-report/interim.tex:136` WRITE: why this level of use is defensible
+- [ ] `08-interim-report/interim.tex:181` WRITE: critical comparison in your words
+- [ ] `08-interim-report/interim.tex:203` TODO: how this study differs
+- [ ] `08-interim-report/interim.tex:216` TODO: [Eoin] rewrite all scaffold text in your words before submission, or declare it
+- [ ] `08-interim-report/interim.tex:303` WRITE: account for this candidly; brief asks for it
+- [ ] `08-interim-report/interim.tex:315` TODO: date sent
+- [ ] `08-interim-report/interim.tex:318` WRITE: your sentence on when each will be done
+- [ ] `08-interim-report/interim.tex:361` WRITE: interpretation; keep it hedged
+- [ ] `08-interim-report/interim.tex:386` TODO: likelihood / impact are yours (Eoin: definitely include)
+- [ ] `08-interim-report/interim.tex:405` WRITE: your argument
+- [ ] `08-interim-report/interim.tex:420` WRITE: short, yours entirely
+- [ ] `08-interim-report/interim.tex:451` TODO: (empty)
+- [ ] `08-interim-report/interim.tex:452` TODO: (empty)
+- [ ] `08-interim-report/interim.tex:453` TODO: (empty)
+- [ ] `08-interim-report/interim.tex:454` TODO: (empty)
+- [ ] `08-interim-report/interim.tex:455` TODO: (empty)
+- [ ] `08-interim-report/interim.tex:456` TODO: (empty)
 
 **`07-thesis/thesis.tex`** (2)
 
@@ -240,7 +207,7 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/2-literature-review.tex:234` TODO: table: one row per \texttt{*} paper -- scale, QK-norm isolated?, learning-rate points, depth varied?, $\mu$P? -- and two sentences on how this study differs (from the extraction table)
 - [ ] `07-thesis/chapters/2-literature-review.tex:235` WRITE: closing paragraph: the gap, stated once, leading into the method
 
-**`07-thesis/chapters/3-method.tex`** (34)
+**`07-thesis/chapters/3-method.tex`** (23)
 
 - [ ] `07-thesis/chapters/3-method.tex:20` TODO: N
 - [ ] `07-thesis/chapters/3-method.tex:24` TODO: confirm and word
@@ -259,22 +226,11 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/3-method.tex:116` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:129` TODO: check the formula against the paper's PDF
 - [ ] `07-thesis/chapters/3-method.tex:139` TODO: all cells: yours, before the main sweep
-- [ ] `07-thesis/chapters/3-method.tex:143` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:143` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:143` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:144` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:144` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:144` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:145` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:145` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:145` TODO: (empty)
-- [ ] `07-thesis/chapters/3-method.tex:146` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:170` TODO: caption
 - [ ] `07-thesis/chapters/3-method.tex:176` TODO: caption
 - [ ] `07-thesis/chapters/3-method.tex:190` TODO: no CI (single developer, one laptop): say why that is acceptable
 - [ ] `07-thesis/chapters/3-method.tex:197` WRITE: your argument
 - [ ] `07-thesis/chapters/3-method.tex:201` TODO: total for the main sweep; energy estimate needs a power figure for the laptop
-- [ ] `07-thesis/chapters/3-method.tex:204` TODO: ACM wording is from memory: acm.org blocked automated access, so check it before submission
 - [ ] `07-thesis/chapters/3-method.tex:205` TODO: repository licence
 
 **`07-thesis/chapters/4-results.tex`** (16)
