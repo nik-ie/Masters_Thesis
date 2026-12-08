@@ -103,13 +103,13 @@ Added by snowball iteration 2 & \todo{} & -- \\\bottomrule
 
 \begin{figure}[htbp]\centering
 \maybefig{2-literature-pipeline.pdf}{0.85\textwidth}{\path{figures/diagrams/2-literature-pipeline.mmd}}
-\caption{Literature pipeline with counts. \todo{caption}}
+\caption{Literature pipeline with counts.}
 \label{fig:lit-pipeline}
 \end{figure}
 
 \begin{itemize}
   \item The domain: 2,127 records, 480 after the automatic filters. 1,804 (85\%) were found only by snowballing from the seeds; 59 came from the QK-norm keyword searches and 264 only from the LLM-for-review searches.
-  \item \textbf{The titans:} the most-cited papers in the corpus are background reached by backward snowballing, not search results, e.g.\ \citet{vaswani2017attention} (cited by 778 papers in the corpus). \todo{name the others you want: Adam, ViT, BatchNorm/LayerNorm, \ldots}
+  \item \textbf{The titans:} the most-cited papers in the corpus are background reached by backward snowballing, not search results, e.g.\ \citet{vaswani2017attention} (cited by 778 papers in the corpus). Others in the top ten: ViT \citep{dosovitskiy2021vit} (587 in-corpus citations), CLIP \citep{radford2021clip} (403), RoFormer \citep{su2024roformer} (305), scaling laws \citep{kaplan2020scaling} (262), RMSNorm \citep{zhang2019rmsnorm} (244).
   \item Snowball iteration 2 is seeded from all iteration-1 includes. \todo{whether it reached saturation}
 \end{itemize}
 

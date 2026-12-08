@@ -125,7 +125,7 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 ## 6. Every remaining marker
 
 <!-- markers:start -->
-83 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
+71 `\todo` (decision or fact needed) and 36 `\you` (your writing) markers.
 
 **`08-interim-report/interim.tex`** (18)
 
@@ -160,9 +160,9 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 **`07-thesis/frontmatter/declaration.tex`** (2)
 
 - [ ] `07-thesis/frontmatter/declaration.tex:2` TODO: UL declaration of originality: use the wording your programme handbook requires.
-- [ ] `07-thesis/frontmatter/declaration.tex:5` TODO: Your declaration of AI use, in your own words (Chris, 10/11/2026: ``just declare and be upfront''). Facts to draw on: AI-USE-LOG.md at the repo root --- tools, dates, what AI did (code, search scripts, screening suggesti…
+- [ ] `07-thesis/frontmatter/declaration.tex:7` TODO: [Eoin, 05/12] any scaffold text still present at submission must be rewritten or declared here (parked).
 
-**`07-thesis/chapters/1-introduction.tex`** (8)
+**`07-thesis/chapters/1-introduction.tex`** (7)
 
 - [ ] `07-thesis/chapters/1-introduction.tex:24` TODO: Decided 08/12 (Cormac): narrow this sentence to QK-norm only, citing \citet{vit22b} and \citet{olmo2} (ViT-22B covers QK-norm only; GQA is only in OLMo~2 32B). Reword.
 - [ ] `07-thesis/chapters/1-introduction.tex:32` TODO: Decided 08/12 (Cormac): define ``small'' (decision 4b A: e.g.\ $<$100M decoder-only LMs, non-embedding parameters per decision 6A) and say Henry is NMT, not LM. [Eoin, 05/12] QK-norm's small-model benefit is not unestabl…
@@ -170,10 +170,9 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/1-introduction.tex:116` TODO: Decided 08/12 (Cormac): switch to a ``how'' question (protocol.md \S1 has a candidate). Word it, explain the change since the proposal, and relabel the RQ column of Table~\ref{tab:hypotheses} (now H1, H2$\to$RQ1; H3$\to$…
 - [ ] `07-thesis/chapters/1-introduction.tex:129` TODO: [Eoin, 05/12] Motivate H3 with \citet[\S3.2.3, Fig.~7]{wortsman2024}: ``scaling depth increases LR sensitivity at a faster rate than scaling width''. Caveats they state: depth scaled at width 512, width scaled at 6 layer…
 - [ ] `07-thesis/chapters/1-introduction.tex:137` TODO: e.g.\ isolated, dense learning-rate characterisation of QK-norm at $<$100M; threshold learning rate vs depth; laptop-reproducible, public, fully logged apparatus; scripted and logged literature review. Match Chapter~\ref…
-- [ ] `07-thesis/chapters/1-introduction.tex:143` TODO: caption
 - [ ] `07-thesis/chapters/1-introduction.tex:153` WRITE: one paragraph
 
-**`07-thesis/chapters/2-literature-review.tex`** (25)
+**`07-thesis/chapters/2-literature-review.tex`** (23)
 
 - [ ] `07-thesis/chapters/2-literature-review.tex:15` WRITE: 1 paragraph: what this chapter does (how the review was done, what the literature says, where the gap is). Structure follows the review questions RQ-L1 to RQ-L4.
 - [ ] `07-thesis/chapters/2-literature-review.tex:22` WRITE: reproducibility, defensibility in the viva, the domain is small enough to enumerate
@@ -188,8 +187,6 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/2-literature-review.tex:93` TODO: (empty)
 - [ ] `07-thesis/chapters/2-literature-review.tex:94` TODO: (empty)
 - [ ] `07-thesis/chapters/2-literature-review.tex:100` TODO: caption in your words; say what the reader should see (seed clusters, the titans in the middle)
-- [ ] `07-thesis/chapters/2-literature-review.tex:106` TODO: caption
-- [ ] `07-thesis/chapters/2-literature-review.tex:112` TODO: name the others you want: Adam, ViT, BatchNorm/LayerNorm, \ldots
 - [ ] `07-thesis/chapters/2-literature-review.tex:113` TODO: whether it reached saturation
 - [ ] `07-thesis/chapters/2-literature-review.tex:134` TODO: add to bib
 - [ ] `07-thesis/chapters/2-literature-review.tex:137` WRITE: synthesis: RQ-L1 -- at what scales has it been evaluated?
@@ -201,16 +198,12 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/2-literature-review.tex:234` TODO: table: one row per \texttt{*} paper -- scale, QK-norm isolated?, learning-rate points, depth varied?, $\mu$P? -- and two sentences on how this study differs (from the extraction table)
 - [ ] `07-thesis/chapters/2-literature-review.tex:235` WRITE: closing paragraph: the gap, stated once, leading into the method
 
-**`07-thesis/chapters/3-method.tex`** (23)
+**`07-thesis/chapters/3-method.tex`** (16)
 
 - [ ] `07-thesis/chapters/3-method.tex:20` TODO: N
 - [ ] `07-thesis/chapters/3-method.tex:24` TODO: confirm and word
-- [ ] `07-thesis/chapters/3-method.tex:32` TODO: caption
 - [ ] `07-thesis/chapters/3-method.tex:48` WRITE: small and readable; one place to change; QK-off is upstream bit for bit
-- [ ] `07-thesis/chapters/3-method.tex:52` TODO: confirm in the pre-registration
-- [ ] `07-thesis/chapters/3-method.tex:58` TODO: caption
 - [ ] `07-thesis/chapters/3-method.tex:81` TODO: check notation; put in your words
-- [ ] `07-thesis/chapters/3-method.tex:87` TODO: confirm the variant vs L2 + learnable scale \citep{henry2020} and RMSNorm \citep{olmo2}, and say why
 - [ ] `07-thesis/chapters/3-method.tex:107` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:108` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:109` TODO: (empty)
@@ -220,12 +213,9 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/3-method.tex:116` TODO: (empty)
 - [ ] `07-thesis/chapters/3-method.tex:129` TODO: check the formula against the paper's PDF
 - [ ] `07-thesis/chapters/3-method.tex:139` TODO: all cells: yours, before the main sweep
-- [ ] `07-thesis/chapters/3-method.tex:170` TODO: caption
-- [ ] `07-thesis/chapters/3-method.tex:176` TODO: caption
-- [ ] `07-thesis/chapters/3-method.tex:190` TODO: no CI (single developer, one laptop): say why that is acceptable
-- [ ] `07-thesis/chapters/3-method.tex:197` WRITE: your argument
-- [ ] `07-thesis/chapters/3-method.tex:201` TODO: total for the main sweep; energy estimate needs a power figure for the laptop
-- [ ] `07-thesis/chapters/3-method.tex:205` TODO: repository licence
+- [ ] `07-thesis/chapters/3-method.tex:196` WRITE: your argument
+- [ ] `07-thesis/chapters/3-method.tex:200` TODO: total for the main sweep; energy estimate needs a power figure for the laptop
+- [ ] `07-thesis/chapters/3-method.tex:204` TODO: repository licence
 
 **`07-thesis/chapters/4-results.tex`** (16)
 
@@ -246,7 +236,7 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/4-results.tex:89` TODO: caption in your words
 - [ ] `07-thesis/chapters/4-results.tex:108` WRITE: interpretation
 
-**`07-thesis/chapters/5-discussion.tex`** (15)
+**`07-thesis/chapters/5-discussion.tex`** (13)
 
 - [ ] `07-thesis/chapters/5-discussion.tex:13` WRITE: RQ1: does isolated QK-norm improve convergence and raise the max stable LR at $<$100M?
 - [ ] `07-thesis/chapters/5-discussion.tex:14` WRITE: RQ2: at what LR does it become necessary?
@@ -259,9 +249,7 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 - [ ] `07-thesis/chapters/5-discussion.tex:32` TODO: which of these limit the claim most
 - [ ] `07-thesis/chapters/5-discussion.tex:33` TODO: descriptive vs statistical
 - [ ] `07-thesis/chapters/5-discussion.tex:34` TODO: how you mitigated it
-- [ ] `07-thesis/chapters/5-discussion.tex:40` TODO: per the tokeniser decision
 - [ ] `07-thesis/chapters/5-discussion.tex:41` TODO: numbers
-- [ ] `07-thesis/chapters/5-discussion.tex:42` TODO: per the conditions decision
 - [ ] `07-thesis/chapters/5-discussion.tex:48` WRITE: short and yours
 
 **`07-thesis/chapters/6-conclusion.tex`** (6)

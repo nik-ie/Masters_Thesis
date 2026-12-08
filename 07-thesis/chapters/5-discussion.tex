@@ -37,9 +37,9 @@
 \section{Limitations}
 \label{sec:limitations}
 \begin{itemize}
-  \item Embedding-dominated parameter counts at this scale (GPT-2 vocabulary). \todo{per the tokeniser decision}
+  \item Embedding-dominated parameter counts at this scale (GPT-2 vocabulary); GPT-2 BPE is kept and parameters are reported without embeddings.
   \item Laptop compute limited the grid (depths, seeds, steps). \todo{numbers}
-  \item Softmax capping / z-loss not compared, or compared only \ldots \todo{per the conditions decision}
+  \item Softmax capping / z-loss not compared: QK-norm on vs off only.
 \end{itemize}
 
 \section{Reflection}
