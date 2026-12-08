@@ -125,21 +125,13 @@ fixed in the thesis (vanishing gradients, Bhatti, NormFormer, IMU-1).
 ## 6. Every remaining marker
 
 <!-- markers:start -->
-64 `\todo` (decision or fact needed) and 35 `\you` (your writing) markers.
+63 `\todo` (decision or fact needed) and 28 `\you` (your writing) markers.
 
-**`08-interim-report/interim.tex`** (11)
+**`08-interim-report/interim.tex`** (3)
 
 - [ ] `08-interim-report/interim.tex:36` TODO: date
 - [ ] `08-interim-report/interim.tex:50` TODO: fill at the end; brief: 3,000--4,500 excl.\ references and appendices
-- [ ] `08-interim-report/interim.tex:68` WRITE: write 150--250 words
-- [ ] `08-interim-report/interim.tex:133` WRITE: why this level of use is defensible
-- [ ] `08-interim-report/interim.tex:178` WRITE: critical comparison in your words
-- [ ] `08-interim-report/interim.tex:213` TODO: [Eoin] rewrite all scaffold text in your words before submission, or declare it
-- [ ] `08-interim-report/interim.tex:300` WRITE: account for this candidly; brief asks for it
-- [ ] `08-interim-report/interim.tex:312` TODO: date sent
-- [ ] `08-interim-report/interim.tex:358` WRITE: interpretation; keep it hedged
-- [ ] `08-interim-report/interim.tex:402` WRITE: your argument
-- [ ] `08-interim-report/interim.tex:417` WRITE: short, yours entirely
+- [ ] `08-interim-report/interim.tex:306` TODO: date sent
 
 **`07-thesis/thesis.tex`** (2)
 

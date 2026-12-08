@@ -33,7 +33,7 @@
 \title{When Does a Small Language Model Need QK-Norm?\\[0.6em]  % subtitle dropped 08/12 (Cormac)
   \normalsize MSc Dissertation Interim Report}
 \author{Cormac Shannon (23366303)}
-\date{\todo{date} \quad\textcolor{red}{SCAFFOLD -- bullet points to be rewritten}}
+\date{\todo{date}}
 
 \begin{document}
 \maketitle
@@ -56,17 +56,9 @@ Word count & \todo{fill at the end; brief: 3,000--4,500 excl.\ references and ap
 
 % =====================================================================================================
 \section*{2\quad Abstract} % 150-250 words
-\begin{itemize}
-  \item Start from the submitted CS6513 abstract (\path{07-thesis/frontmatter/abstract.tex}, $\sim$60 words): problem + aim.
-  \item Add (brief asks for approach so far + progress/preliminary results):
-  \begin{itemize}
-    \item lit review: protocol, 2,127 records from logged searches + snowballing from 6 seeds, 480 to screen, ranked for screening
-    \item apparatus: nanoGPT + TinyStories, QK-norm as one on/off switch (QK-off proven identical to upstream), every run logged with commit SHA, 33 tests
-    \item preliminary (exploratory, 1 seed, 16M params): at LR 0.1 without QK-norm, attention logits reach $\sim$97,000 vs $\le$20 with it
-    \item next: pre-registration $\to$ pilot $\to$ LR $\times$ depth $\times$ seed sweep
-  \end{itemize}
-  \item \you{write 150--250 words}
-\end{itemize}
+Modern language-model architectures ship many components which have been validated using large models. This thesis aims to produce a controlled, isolated study of one such component, query--key normalisation (QK-norm), in sub-100M-parameter models, defining when it becomes necessary (at which learning rates and model depths).
+
+A literature-review protocol has been followed. Logged searches and snowballing from six seed papers yielded 2,127 records, of which 480 are ranked for screening. The apparatus is nanoGPT trained on TinyStories, with QK-norm as a single on/off switch. With the switch off, the model is verified identical to upstream. Every run is logged with its commit SHA, and the code is covered by 33 tests. In one exploratory single-seed run at 16M parameters and a learning rate of 0.1, attention logits reached about 97,000 without QK-norm, against at most 20 with it. Next come pre-registration, a pilot, and a learning-rate $\times$ depth $\times$ seed sweep.
 
 % =====================================================================================================
 \setcounter{section}{2} % numbering follows the brief: 1 admin, 2 abstract, 3 introduction ...
@@ -130,8 +122,8 @@ BibTeX & \path{arxiv2bib.py}, \path{candidates2bib.py} & \path{references.bib} \
 \end{tabularx}\end{center}
 \begin{itemize}
   \item Reproducible: query strings, dates and hit counts logged; API responses cached so searches re-run identically; the cache ships with the repo (\path{search/search-cache-2026-11-27.tar.gz}, 74 responses).
-  \item LLM assistance in the review, and the papers that back it: GenAI ``cannot be relied upon to perform unsupervised systematic reviews''; researchers ``remain responsible for the SLR'' \citep{kitchenham2026guest}; caution on LLM screening accuracy \citep{khraisha2024llm}; LLM help with search strings \citep{wang2023chatgpt}. \you{why this level of use is defensible}
 \end{itemize}
+The review uses AI at two points: to build the search and ranking scripts, and to give first-pass screening suggestions. It is never used to decide inclusion. This follows the line in the GUEST guidelines that generative AI ``cannot be relied upon to perform unsupervised systematic reviews'' and that researchers ``remain responsible for the SLR'' \citep{kitchenham2026guest}. The scripts are ordinary, inspectable code: every query string, date and hit count is logged, and the API responses are cached and shipped with the repository, so the searches re-run identically and can be audited line by line. The first-pass suggestions sit in a separate \texttt{ai\_proposal} column. They are kept apart from the human decision column and are not counted as screening; all 480 records will be screened by hand. \citet{khraisha2024llm} report uneven LLM screening accuracy, which is why the suggestions are only used as a cross-check: 23 of the 33 AI ``include'' suggestions fall in the top 50 of the independently computed ranking. The ranking itself only orders the screening. It does not decide inclusion, so its worst failure is that a relevant paper is reached later rather than missed. Using AI for search-string support has precedent \citep{wang2023chatgpt}. The level of use is therefore limited to work that can be checked, logged and redone by hand.
 
 \subsection{Progress}
 \begin{center}\small
@@ -175,7 +167,9 @@ LayerNorm QK-norm & L2 + learnable scale \citep{henry2020}; RMSNorm \citep{olmo2
 M4 Pro, PyTorch MPS, fp32 & cloud GPU & free, always available; $\sim$0.29\,s/step at 4$\times$256 \\
 OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API; S2 search rate-limited \\\bottomrule
 \end{tabularx}\end{center}
-\you{critical comparison in your words}
+The main trade-off in choosing the model code is between readability and features. HF Transformers, litGPT and OLMo offer more architectures and tooling, but the QK-norm change would sit inside layers of abstraction, and proving that ``QK-off'' equals an unmodified baseline would be harder. In vendored nanoGPT the change is 32 lines, and a test shows QK-off is bit-identical to upstream, which is what ``isolated'' depends on. The cost is that nanoGPT lacks modern defaults (RoPE, RMSNorm, SwiGLU), so the results describe a GPT-2-style block, not a current production architecture. TinyStories was chosen over OpenWebText or FineWeb because models under 100M parameters learn fluent text on it within a laptop budget. Its weakness is that it is synthetic and narrow, which limits how far the findings generalise. For the QK-norm variant, LayerNorm follows \citet{wortsman2024}, the study this one is closest to methodologically, so results can be compared directly. The L2-plus-scale variant of \citet{henry2020} and RMSNorm (OLMo 2) remain untested here. Local MPS compute is free and always available, but it is limited to fp32 and not bit-exact between runs; seeds and reported spread compensate for that.
+
+Among the closest studies, Wortsman et al.\ sweep learning rate with and without qk-layernorm in small models, but with z-loss on, no seeds, and small models treated as a proxy for large ones. IMU-1 ablates QK-norm alone at 70M parameters, but at one learning rate with no seeds or error bars. Rybakov et al.\ show that combinations tolerate 1.5$\times$ the learning rate of QK-norm alone, but at 830M parameters. None reports a seeded threshold learning rate per depth for QK-norm in isolation, and this study is designed to fill that gap.
 
 % =====================================================================================================
 \section{Requirements and scope}
@@ -210,7 +204,7 @@ OpenAlex, arXiv, Semantic Scholar & Google Scholar, Scopus & Scholar has no API;
   \item Testing: pytest, 33 tests incl.\ snapshot tests (Section~\ref{sec:testing}).
   \item Environment pinned (\path{pyproject.toml} + \path{uv.lock}, Python 3.12 via uv); data SHA-256 recorded.
   \item Project management: meeting notes + status tables (\path{00-supervisor/}), timeline.
-  \item AI assistance: Claude Code (Claude Opus 5.5) for code and tooling, approved by both supervisors 10/11/2026 (\path{00-supervisor/ai-use-approval.md}), every session logged in \path{AI-USE-LOG.md}. It also drafted this bullet scaffold and checked cited facts against the papers. \todo{[Eoin] rewrite all scaffold text in your words before submission, or declare it}
+  \item AI assistance: Claude Code (Claude Opus 5.5) for code and tooling, approved by both supervisors 10/11/2026 (\path{00-supervisor/ai-use-approval.md}), every session logged in \path{AI-USE-LOG.md}. It also drafted this bullet scaffold and checked cited facts against the papers. The bullet-point scaffold of this report was drafted by Claude Code from facts in the repository and is declared here rather than rewritten: kept in this form, the report stays within the brief's 3,000--4,500 words, whereas the same material written out as full prose in the thesis draft runs well past that limit.
   \item Ethics approval: not required (Section~\ref{sec:ethics}).
 \end{itemize}
 
@@ -297,7 +291,7 @@ Main sweep & not started & -- \\\bottomrule
 \end{tabularx}\end{center}
 \begin{itemize}
   \item Code: experiments 830 lines + 495 lines of tests; literature tools 1,341 lines; changes to upstream nanoGPT +32/$-$4 lines.
-  \item \textbf{Against the plan} (Eoin: include a progress table vs the plan): \you{account for this candidly; brief asks for it}
+  \item \textbf{Against the plan} (Eoin: include a progress table vs the plan): The engineering ran ahead of plan and the literature work fell behind it. The tech spike, logging, divergence stop, 33-test suite and mechanism metrics were finished by 10--12 November. In the plan, the spike came after the literature review, and the tests and metrics were not in it at all. Over the same period, screening (planned 10--16 November) has not started: 0 of 480 records have human decisions, 0 of 58 extraction rows are annotated, and snowball iteration 2 has not begun. The pre-registration is at draft v0.1. Its design choices and predictions were decided on 8 December but have not been committed, and the pilot (planned 24--30 November) has not run. Some of the early work was not wasted: the spike showed that gradient clipping keeps a failing run finite, which forced a loss-threshold definition of ``diverged'' into the pre-registration. That would have been a costly discovery mid-sweep. The revised targets are: pilot 15 December, screening 18 December, pre-registration committed 23 December, sweep complete 17 January. The main schedule risk is the sweep's compute. The fallback is to drop the refinement learning rates and keep all four depths.
 \end{itemize}
 \begin{center}\small
 \begin{tabularx}{\textwidth}{@{}Xlll@{}}\toprule
@@ -355,8 +349,10 @@ probe & on & 1e-1 & 40 & 5.954 \\\bottomrule
   \item Reproducibility: re-running a config gave the same val loss (3.4590). MPS not bit-exact run to run in general (a 31,000 logit re-ran as 28,708).
   \item At LR 0.1 without QK-norm, max attention logits reach 28,708 (step 40) and 97,100 (step 300) vs $\le$20 with it; 99--100\% of layer-1 attention rows are one-hot. Knocking out the single max logit changes the loss by 0.000.
   \item Weights (Fig.~\ref{fig:weights}): at LR 0.1, $W_q, W_k$ grow 9--23$\times$ their initial norm, across most entries (72--98\% beyond 3 init std), with or without QK-norm; QK-norm keeps the growth out of the logits. At LR 1e-3 weights stay $\sim$1.1$\times$ init.
-  \item \you{interpretation; keep it hedged}
 \end{itemize}
+These runs are one seed, one configuration (4 layers $\times$ 256, 16M parameters, 4.9M tokens, 300 steps), so they show at most what the main sweep should look for. At learning rate 1e-3 the two arms are indistinguishable (3.459 vs 3.430), which is consistent with H1's prediction of a negligible effect at low learning rate. At 0.1, QK-off ends clearly worse (5.295 vs 3.903) but does not produce NaN. The attention logits behave as the attention-logit-growth account \citep{wortsman2024, zhai2023} would predict: up to about 97,000 without QK-norm against at most 20 with it, with nearly every layer-1 attention row one-hot. The weight measurements suggest where the effect comes from: $W_q$ and $W_k$ grow 9--23$\times$ in both arms, so QK-norm does not prevent the growth but keeps it out of the logits.
+
+Two observations argue against reading too much into the logit magnitude. First, removing the single largest logit changes the loss by 0.000. Once the softmax saturates, the exact magnitude seems not to matter, so the size of the logit may be a marker of saturation rather than the cause of the loss gap. Second, at step 40 the arms have equal loss (5.944 vs 5.954) even though the logits have already reached about 28,700, so the loss gap appears later than the logit growth. Neither observation has been tested. Two further caveats: MPS is not bit-exact between runs (one logit of 31,000 re-ran as 28,708), and the pre-registered mechanism prediction ($\ge$100$\times$ the logit ratio) was set after these runs were seen, so it should not be presented as a blind prediction.
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{logits-weights.pdf}
 \caption{Exploratory: attention logits, $|w|$ of $W_q, W_k, W_v$, and $|q|, |k|$ per layer for five spike-size checkpoints.}
@@ -399,13 +395,7 @@ Hardware failure / data loss & L & M & git remote + GitHub mirror; run logs and 
 \section{Professional, legal, ethical and security considerations}\label{sec:ethics}
 \begin{itemize}
   \item \textbf{Ethics approval: not required} (confirmed with supervisors, 27/11/2026): no human participants, no personal data.
-  \item \textbf{Broader impact:} not just ``no participants'' -- contributing to AI development affects people worldwide, through how AI is changing work and politics. \you{your argument}
-  \begin{itemize}
-    \item this project: a training-stability finding for $<$100M models, not a deployed system or capability jump; models $\le$16M so far, trained on synthetic children's stories, not released as a product
-    \item small models cut both ways: cheaper, lower energy, on-device (privacy, access) -- and cheaper for everyone, misuse included
-    \item compute: laptop-scale by design; wall time per run recorded, total reportable
-    \item openness: code, configs, run logs public -- checkable, same double edge
-  \end{itemize}
+  \item \textbf{Broader impact:} I first treated this section as not applicable, because the project has no participants and no personal data. That framing is too narrow. Contributing to AI development affects people worldwide, through how AI is changing work and politics, and ACM 1.1 counts ``all people'' as stakeholders in computing. This project's contribution is small and indirect: a training-stability rule for models under 100M parameters, not a deployed system or a capability jump. The models trained here are at most 16M parameters, trained on synthetic children's stories, and not released. Its effect, if any, is to make small models slightly cheaper and more reliable to train, and that cuts both ways. Smaller models lower cost and energy use and allow on-device use, with gains for privacy and access. They also lower the barrier for everyone, including people who would misuse them. Publishing code, configs and logs makes the result checkable, with the same double edge. On balance, I judge the benefit to outweigh the risk, because the finding concerns training mechanics rather than capability, and small models are already widely available, so the marginal uplift to misuse is negligible. Following ACM 2.5, I will report the total compute used, since every run's wall time is already logged.
   \item \textbf{Professional codes:} ACM Code of Ethics 1.1 (contribute to society, all people are stakeholders), 1.2 (avoid harm), 2.5 (evaluate impacts and risks); BCS Code of Conduct (public interest).
   \item \textbf{Licences:} nanoGPT MIT (kept); TinyStories CDLA-Sharing-1.0; PyTorch/numpy BSD, tiktoken MIT, matplotlib PSF-based; OpenAlex metadata CC0; Semantic Scholar API terms; repo licence MIT.
   \item \textbf{Data protection / security:} no personal data, GDPR not engaged (author names are public metadata); API key from environment, never committed; QK-norm has no security implications.
@@ -414,14 +404,15 @@ Hardware failure / data loss & L & M & git remote + GitHub mirror; run logs and 
 
 % =====================================================================================================
 \section{Reflection and critical evaluation}
-\you{short, yours entirely} Facts to reflect on:
-\begin{itemize}
-  \item tech spike done early instead of later; tooling and tests ahead of plan
-  \item screening behind plan
-  \item spike surprises that changed the method: no NaN divergence under grad clipping; embedding-dominated param count; MPS non-determinism
-  \item the probe raised a question the RQs don't cover (logit magnitude vs the model's dependence on it)
-  \item AI assistance: what it sped up, what stayed mine, where it needed checking
-\end{itemize}
+Front-loading gave me a ballpark idea of what i could expect to see in my outputs. It allowed me to gauge training time. However, the drawback is that it introduced bias into my decision making.
+
+I assumed an unstable run would show up as NaN. With gradient clipping, the run at LR 0.1 without QK-norm stayed finite and just ended worse, so I had to define ``diverged'' by a loss threshold. I also found that about 13M of the 16M parameters were embeddings, so the ``16M model'' was mostly vocabulary. That is why I now report non-embedding parameters. Finally, MPS isn't bit-exact (a 31,000 logit re-ran as 28,708), which made multiple seeds a requirement rather than a nice-to-have.
+
+I think the RQ is right for what I want to answer: a practical learning-rate rule for small-model builders. The knockout asks why the model fails, which is interesting but a different question. Chasing it now would be scope creep, so I've kept it as exploratory and as possible future work.
+
+It made the tooling much faster: the search, snowballing and ranking scripts, the tests and the logging would have taken me weeks. What needed checking was its handling of claims about papers. The citation check found 9 errors in my CS6513 references, and a claim about a ``dispute'' in the literature turned out to rest on a single small run, so I cut it.
+
+I would write the pre-registration before the spike, not after, so that the bias I mentioned above couldn't creep in. I would also run screening in parallel with the engineering instead of letting the engineering crowd it out.
 
 % =====================================================================================================
 \section{Plan for completion and timeline}
