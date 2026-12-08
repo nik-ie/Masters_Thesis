@@ -1,7 +1,6 @@
 # AI-use approval (email thread)
 
-*Filed 08/12/2026 from the thread Cormac pasted, verbatim. The top of Eoin's reply is cut off in the
-paste (it starts mid-sentence); add the missing opening lines and the date of his reply if you have them.*
+*Filed 08/12/2026 from the thread Cormac pasted, verbatim. The date of Eoin's reply is not in the paste.*
 
 **Scope approved:** AI for **code generation** ("writing code using agents"), declared openly. In the
 request Cormac states: "Design decisions, review, and the written paper would still be completed by me."
@@ -10,9 +9,11 @@ thread and are declared separately in `AI-USE-LOG.md`.
 
 ---
 
-**Eoin O'Brien, reply (date not in paste; opening cut off):**
+**Eoin O'Brien, reply (date not in paste):**
 
-> folder of ADRs or design docs in the repo to keep track of what's changing and why as the project progresses! Helps to counteract the loss of the generation effect with codegen.
+> Hi Cormac,
+>
+> I'm on the same page, happy to OK it for codegen. For transparency and for your own record-keeping, it's a good idea to keep a folder of ADRs or design docs in the repo to keep track of what's changing and why as the project progresses! Helps to counteract the loss of the generation effect with codegen.
 >
 > Best regards,
 > Eoin
